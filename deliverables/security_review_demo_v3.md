@@ -1,4 +1,4 @@
-# Security review — Yammic demo v3 backend (pre-Board)
+# Security review — Yamicc demo v3 backend (pre-Board)
 
 **Issue:** CEL-1780 · **Reviewer:** Security Engineer · **Date:** 2026-11-21
 **Scope:** `backend/` at `dev`, commit `4810f1f` (W1 + W5; no backend files were modified in the working tree)
