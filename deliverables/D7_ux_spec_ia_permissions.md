@@ -66,26 +66,9 @@ Portal D and F are not in the MVP (D5 §8.2: MTB and patient portal are "Could")
 
 ### 3.2 Navigation hierarchy
 
-```
-Shell (all portals)
-├── Start                      UI-001 (view depends on role: site / study / sponsor)
-├── Participants               UI-002 (list → participant)
-│   └── Participant
-│       ├── Overview           visit timeline, summary, open items
-│       ├── Capture            UI-004 (eCRF)
-│       ├── Review AI (n)      UI-005 filtered to participant
-│       └── Consent            UI-013 (participant scope)
-├── Review queue               UI-005 (all pending AI proposals, role-scoped)
-├── Quality                    UI-006 (queries, discrepancies, SDV)
-├── Screening                  UI-011 (candidates per cohort)
-├── Study setup                UI-003 (deferred for MVP; read-only protocol summary in MVP)
-├── Data sources               UI-007 (status, sync, failed records)
-│   └── Mappings               UI-008 (source field → standard concept)
-├── Consent                    UI-013 (list across participants)
-├── Cohorts                    UI-009 (deferred)
-├── Tumour board               UI-010 (deferred)
-└── Administration             UI-012 (users, roles, audit, retention)
-```
+![Rendered view](diagrams/d7-ux-spec-ia-permissions-01.svg)
+
+[Mermaid source](diagrams/d7-ux-spec-ia-permissions-01.mmd)
 
 Rules:
 - Navigation shows only the items the role may open. A hidden item is never the only control; the server denies the request regardless (FR-063).

@@ -419,17 +419,9 @@ Stop talking. Leave the last slide up. Invite questions. Use the Q&A prep; if yo
 
 ### 7.2 Slide 2 — The connected slice (one diagram, no bullets)
 
-```
- Hospital 1 EHR                 Yamicc platform (this laptop)                  Experience
- ┌──────────────────┐  FHIR  ┌────────────────────────────────────────┐  REST  ┌────────────────────┐
- │ HAPI FHIR R4     │ ─────▶ │ FastAPI · PostgreSQL 16                │ ◀────▶ │ Flutter web/macOS  │
- │ 11 synthetic GBM │        │ ingest · pseudonymise · screening      │        │ nurse · PI ·       │
- │ patients, 17 docs│        │ review · queries · timeline · forms    │        │ monitor (read-only)│
- ├──────────────────┤  FHIR  │ local AI (Ollama) · hash-chain audit   │        └────────────────────┘
- │ Hospital 2 EHR   │ ─────▶ │ exports: CDISC ODM · FHIR QR+Prov.     │
- │ 7 synthetic GBM  │        └────────────────────────────────────────┘
- └──────────────────┘
-```
+![Rendered view](diagrams/demo-script-v4-1-1-t21-01.svg)
+
+[Mermaid source](diagrams/demo-script-v4-1-1-t21-01.mmd)
 
 > **In:** FHIR R4 (mCODE-style) from two synthetic hospitals. **Out:** CDISC ODM 1.3.2 and FHIR QuestionnaireResponse + Provenance. **Every value:** evidence span, confidence, model + prompt version, human decision, audit hash.
 

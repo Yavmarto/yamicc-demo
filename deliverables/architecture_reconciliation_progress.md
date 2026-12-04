@@ -1,0 +1,9 @@
+# Demo architecture reconciliation — progress
+
+The recovered architecture branch is based on the committed demo code, not the uncommitted changes in the shared `dev` checkout. It is not yet a representation of a finalized delivery revision. Do not copy or commit the shared changes as part of this documentation branch without their owner's intended delivery boundary.
+
+On 2026-12-04, generated `app.openapi()` using the existing local Python environment and placeholder process-only secrets, with no database, container or device. The result is semantically identical to the branch's `backend/openapi.json` (JSON string escaping differs). A separate generation from the shared checkout is byte-identical to that checkout's `backend/openapi.json`; its only schema difference from the branch is the API title.
+
+The shared tracked changes under `app/lib`, `backend/app` and `backend/migrations` were inspected. They include renamed environment variables, database and audit-anchor defaults, database grant role, FHIR identifier namespaces and ODM labels, plus branding and a Flutter callback syntax change. These do not introduce new API routes but change operational settings and exported identifiers. Reconcile again against the actual delivery commit once those changes are committed or otherwise selected; do not assume the shared state is the final release.
+
+Two views are converted and locally rendered: the D7 information architecture and demo script context. The other 19 UI wireframes remain in their original form: a row-wise automated draft did not preserve their panel grouping and was discarded. They require layout-aware conversion, render inspection and links. Review the demo script view against the final code and synthetic dataset before marking the parent complete. Full parent acceptance, including all diagrams and links, remains outstanding.
