@@ -315,22 +315,9 @@ Wireframes are for layout and content order, not visual style. Dimensions: 1440 
 
 ### 7.1 UI-002 — Participant workspace
 
-```
-┌ Shell rail ┬──────────────────────────────────────────────────────────────────┐
-│ Start      │ SYN-0001 · Glioblastoma · Site A · Status: Enrolled              │
-│ Particip.* │ [Overview] [Capture] [Review AI (3)] [Consent] [Quality]         │
-│ Review (3) ├───────────────────────────────────────┬──────────────────────────┤
-│ Quality    │ Visit timeline                         │ Open items              │
-│ Screening  │ W0 ──● W2 ──● W4 ──○ W6 ──○ W8         │ • 3 AI proposals        │
-│ Consent    │ Surgery ─ RT ─ Chemo ─ Scan            │ • 1 query (answer)      │
-│ Data src.  ├───────────────────────────────────────┤ • Visit W4 due in 3 d   │
-│ Admin      │ Summary (verified values only)         │                         │
-│            │ Diagnosis      Glioblastoma, IDH-wt    │ Source documents        │
-│            │ Surgery        Partial resection  ✓    │ • Pathology 2026-10-02  │
-│            │ Tumour marker  Pending review          │ • MRI 2026-10-20        │
-│            │ Radiotherapy   Not stated  ─           │ • Letter 2026-11-03     │
-└────────────┴───────────────────────────────────────┴──────────────────────────┘
-```
+![Participant Workspace](diagrams/ui-ux-participant-workspace.svg)
+
+[Mermaid source](diagrams/ui-ux-participant-workspace.mmd)
 
 Notes: the summary shows verified values only (default). A field with a pending AI value shows "Pending review" and no AI value. Q-D7-10 decides whether an unverified AI value may appear in the summary with its marker. Tabs are the same across roles; disabled tabs stay visible.
 
@@ -338,89 +325,41 @@ Notes: the summary shows verified values only (default). A field with a pending 
 
 Layout is the three-pane review in D7 §2.2 (source | proposed | target, widths 512/360/408 at 1440 px). Low-fidelity:
 
-```
-┌ Toolbar: SYN-0001 · Visit W4 · [All fields ▾] [Batch] [Shortcuts ?] ──────────┐
-│ SOURCE (document, highlighted span)  │ PROPOSED (per field)  │ TARGET eCRF    │
-│ Pathology report 2026-10-02          │ Tumour grade  WHO 4   │ Grade [____]   │
-│ ┌──────────────────────────────────┐ │ ✦ AI · 0.92  ☐ A ☐ C  │  Not entered   │
-│ │ …microvascular proliferation     │ │ ─────────────────────│ ──────────────  │
-│ │ and necrosis consistent with…    │ │ Extent resection      │ Extent [____]  │
-│ │ ▓▓▓▓ evidence highlight ▓▓▓▓     │ │ ✦ AI · 0.61  ☐ A ☐ C  │  Not entered   │
-│ └──────────────────────────────────┘ │ "partial" (uncertain) │               │
-│ Page 2 of 3   ‹ ›                    │ 3 of 7 pending        │ Provenance ▸   │
-├──────────────────────────────────────┴───────────────────────┴────────────────┤
-│ [Accept A] [Correct C] [Reject X + reason] [Defer D]        Next pending J ▸  │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
+![Extraction Review](diagrams/ui-ux-extraction-review.svg)
+
+[Mermaid source](diagrams/ui-ux-extraction-review.mmd)
 
 Notes: a field can be accepted only with an evidence link. A low-confidence value (0.61 here) shows the uncertainty label, not just a number. Target pane shows "Not entered" until a verified value exists.
 
 ### 7.3 UI-006 — Data quality workbench
 
-```
-┌ Quality · Study GBM-NL-2026-01 ─────────────────────────────────────────────────┐
-│ Open 14 · Answered 5 · Closed (30 d) 22 · Overdue 2       [New query] [Export] │
-│ Filter: [Site ▾] [Type ▾] [Assignee ▾] [Status ▾]     Search [_____________]  │
-├──────────────────────────────┬────────────────────────────┬─────────────────────┤
-│ Queue (sorted by due date)   │ Thread                     │ Field context      │
-│ ● Q-031 Conflict · SYN-0004  │ R5 · 2026-11-18            │ SYN-0004 · Extent   │
-│   Extent: MRI vs op note     │ MRI says partial. Op note  │ eCRF: Complete      │
-│ ○ Q-029 Missing · SYN-0007   │ says complete. Which?      │ MRI: partial  ✦AI   │
-│   Radiotherapy dose          │ R4 · 2026-11-19            │ Op note: complete   │
-│ ◐ Q-027 Answered · SYN-0002  │ Op note was typed late;    │ ─────────────────── │
-│   …                          │ correct value is partial   │ [Answer]  [Close]   │
-│                              │ [Reply ____________] [Send]│ SDV: ☐ (monitor)    │
-└──────────────────────────────┴────────────────────────────┴─────────────────────┘
-```
+![Quality Workbench](diagrams/ui-ux-quality-workbench.svg)
+
+[Mermaid source](diagrams/ui-ux-quality-workbench.mmd)
 
 Notes: the monitor sees the same queue and can raise, comment and tick SDV, but cannot answer or close a query. The coordinator's view of the same screen hides SDV. The "Answer" and "Close" buttons change with role and query state (for example, Close needs the query to be answered).
 
 ### 7.4 UI-008 — Mapping workspace
 
-```
-┌ Mappings · Source: Hospital A (FHIR R4) · Version 3 (draft) ───────────────────┐
-│ Unmapped 23 · Proposed 41 · Approved 388 · Stale 2        [Propose] [Submit]  │
-├─────────────────────────────┬───────────────────────────┬──────────────────────┤
-│ Source field                │ Proposed concept           │ Decision             │
-│ Observation: 2.16.840…/IDH  │ SNOMED CT 1234567 IDH1     │ ✦ AI suggestion      │
-│   sample 2026-10-02         │ mutation status            │ Confidence 0.88      │
-│   "IDH1 R132H detected"     │ (Terminology: SNOMED)      │ [Approve] [Edit] [✕] │
-│                             │                            │ Approver: R5 (pending)│
-│ Condition: GBM (C71.9)      │ ICD-O-3 9440/3             │ Stale? no            │
-│                             │                            │ Approved 2026-11-10  │
-└─────────────────────────────┴───────────────────────────┴──────────────────────┘
-```
+![Mapping Workspace](diagrams/ui-ux-mapping-workspace.svg)
+
+[Mermaid source](diagrams/ui-ux-mapping-workspace.mmd)
 
 Notes: the source sample and the source text sit next to the proposed concept. Approve is the data manager's action; the steward only proposes (§4.2). Codes shown with their system name. Terminology (SNOMED CT, ICD-O-3, LOINC, HGNC) is FR-043.
 
 ### 7.5 UI-011 — Screening list
 
-```
-┌ Screening · Cohort: Newly diagnosed GBM (protocol v2) ─────────────────────────┐
-│ New 6 · In progress 4 · Eligible 3 · Screen-failed 5 · Need data 2            │
-├──────────────────┬──────────────────────────────────────────┬───────────────────┤
-│ Candidate        │ Criteria checklist                        │ Decision          │
-│ SYN-0010 · 61 y  │ Age 18–75        ✓ met  · DOB source ▸    │ Prepared by: R2   │
-│ Dx 2026-11-03    │ Histology GBM    ✓ met  · Path. 11-05 ▸   │ Eligibility: R3   │
-│ Status: New      │ KPS ≥ 60         ? unknown · needs data   │ [Eligible]        │
-│                  │ No prior RT      ✗ unmet · RT 2024 ▸      │ [Screen-fail ▾]   │
-│ SYN-0011 · 58 y  │ Consent possible ✓ met  · not yet signed  │ Reason (required) │
-└──────────────────┴──────────────────────────────────────────┴───────────────────┘
-```
+![Screening List](diagrams/ui-ux-screening-list.svg)
+
+[Mermaid source](diagrams/ui-ux-screening-list.mmd)
 
 Notes: every criterion shows met, unmet or unknown, with its evidence link. "Unknown" is never shown as met. Eligibility is a clinician decision, with a required reason on screen-fail. Criteria read-only here (R7 V).
 
 ### 7.6 UI-013 — Consent (thin)
 
-```
-┌ Consent · SYN-0001 ──────────────────────────────────────────────────────────────┐
-│ Purpose                    Status        Since        Last change   Actor      │
-│ Treatment data use         Given         2026-09-14   —             R2         │
-│ Research data (trial)      Given         2026-09-14   —             R2         │
-│ Re-contact (future studies) Withdrawn    2026-11-01   Revoked       R2         │
-│ [Record change]  Form version 1.2 · Dutch · Signed (paper scan) ▸            │
-└──────────────────────────────────────────────────────────────────────────────┘
-```
+![Consent](diagrams/ui-ux-consent.svg)
+
+[Mermaid source](diagrams/ui-ux-consent.mmd)
 
 Consent drives data use (FR-027). A withdrawal stops new data use for that purpose and is audited; it does not delete existing data (legal basis to be confirmed, Q-D7-11).
 

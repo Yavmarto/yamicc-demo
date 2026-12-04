@@ -1,0 +1,9 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ subgraph BODY[" "]
+ direction LR
+ P0["Brand panel · #0E1B2C<br/>Yamicc<br/>Clinical research, connected.<br/>One connected record from hospital to regulator-ready evidence.<br/>Local backend healthy<br/>FHIR R4 · Postgres 16"]
+ P1["Sign in<br/>Local demo · synthetic data<br/>Research nurse · Monitor · PI<br/>Email: nurse@demo.yamicc<br/>Password · show<br/>Remember me on this machine<br/>Sign in<br/>Use demo account · Forgot password<br/>SSO is disabled in the local demo"]
+ P0 ~~~ P1
+ end
+ style BODY fill:transparent,stroke:transparent

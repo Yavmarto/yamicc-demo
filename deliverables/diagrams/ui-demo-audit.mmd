@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Banner"]
+ H1["Audit trail · All / AI / Human · Action · Search"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Rail<br/>80 px"]
+ P1["Table<br/>Time · Actor · Source · Action · Participant · Field · Change<br/>14:04 · SYN-JD · AI · correct · SYN-0001 · Hb · 7.1 → 7.2<br/>…"]
+ P2["Event detail<br/>Drawer · 400 / 360 px"]
+ P0 ~~~ P1 ~~~ P2
+ end
+ H0 ~~~ H1
+ H1 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

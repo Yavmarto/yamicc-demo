@@ -1,0 +1,15 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Research dashboard · Study: GBM-NL-2026-01 · 23 Nov"]
+ H1["ReDiReCCT-GB · 3 sites · last sync 2 min ago"]
+ H2["Enrolled 8/24 · Active 6 · eCRF 71% · Queries 9 · AI queue 46"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Main · 8 columns<br/>Recruitment: bars + cumulative line + target<br/>Site performance: site · enrolled · queries · completeness<br/>Tasks due · 7 columns"]
+ P1["Side · 4 columns<br/>AI review queue: 46 records · 1 below 0.70 confidence · Review queue →<br/>Alerts + next milestone<br/>Recent activity · 5 columns"]
+ P0 ~~~ P1
+ end
+ H0 ~~~ H1
+ H1 ~~~ H2
+ H2 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

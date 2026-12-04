@@ -1,0 +1,16 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Banner"]
+ H1["Research dashboard · Study: All · demoToday: 23 Nov"]
+ H2["Enrolled 42/120 · Active 31 · Open queries 7 · eCRF 86% · AI review 5"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Rail<br/>80 px"]
+ P1["Main<br/>Studies · DataTable<br/>Site performance"]
+ P2["Side<br/>Alerts (3)<br/>Milestones<br/>Tasks due"]
+ P0 ~~~ P1 ~~~ P2
+ end
+ H0 ~~~ H1
+ H1 ~~~ H2
+ H2 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

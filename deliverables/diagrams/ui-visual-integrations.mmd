@@ -1,0 +1,17 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Integrations · Add connection · Sync now"]
+ H1["Hospital connections and data sync · Local demo, no internet"]
+ H2["HAPI · Fictief Universitair Medisch Centrum Zuidhaven (fictional) · HAPI FHIR R4 · connected/latency inferred<br/>http://localhost:8090/fhir · copy<br/>Last sync / next sync inferred · 8 participants · 10 source documents<br/>Sync now · Test connection · …"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Sync history · 8 columns<br/>Started · trigger · resources · new · updated · errors · status"]
+ P1["Mapping coverage · 4 columns<br/>mCODE · LOINC · SNOMED: inferred<br/>Review mappings"]
+ P0 ~~~ P1
+ end
+ F0["Sync detail when selected: steps · counts · errors · logs"]
+ H0 ~~~ H1
+ H1 ~~~ H2
+ H2 ~~~ BODY
+ BODY ~~~ F0
+ style BODY fill:transparent,stroke:transparent

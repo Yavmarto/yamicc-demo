@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Banner"]
+ H1["SYN-0001 · Active · GBM-001 · Erasmus MC · 58 / F · Review AI (3) · eCRF"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Rail<br/>80 px"]
+ P1["Main<br/>Clinical summary<br/>Visit timeline<br/>eCRF status<br/>Quality issues<br/>Treatment history"]
+ P2["Side<br/>Tasks (2)<br/>AI review queue (3)<br/>Demographics<br/>Recent audit"]
+ P0 ~~~ P1 ~~~ P2
+ end
+ H0 ~~~ H1
+ H1 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

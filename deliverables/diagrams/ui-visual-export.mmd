@@ -1,0 +1,15 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Export · Export history · New export"]
+ H1["Regulator-ready package with provenance · Synthetic data only"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Format<br/>CDISC ODM XML 1.3.2 · FHIR R4 QR + Prov<br/>Scope: study · sites · participants · dates<br/>Options: audit trail · sign · push<br/>Validation: schema valid · 2 warnings (inferred)<br/>Generate export<br/>Collect → Transform → Validate → Package"]
+ P1["Summary<br/>8 participants · 10 source documents<br/>Observation count inferred<br/>File tree: manifest.json · data.xml · …<br/>SHA-256 after generation"]
+ P0 ~~~ P1
+ end
+ F0["Export history: date · format · scope · status · size · checksum · action"]
+ H0 ~~~ H1
+ H1 ~~~ BODY
+ BODY ~~~ F0
+ style BODY fill:transparent,stroke:transparent

@@ -35,4 +35,31 @@ This index separates the proposed reference design from the committed synthetic 
 | sync demo | [Source](diagrams/sync-demo.mmd) | [SVG](diagrams/sync-demo.svg) |
 | sdv sequence | [Source](diagrams/sdv-sequence.mmd) | [SVG](diagrams/sdv-sequence.svg) |
 
+## UI layouts
+
+Earlier converted views: [information architecture](diagrams/d7-ux-spec-ia-permissions-01.svg) ([source](diagrams/d7-ux-spec-ia-permissions-01.mmd)) and [demo script context](diagrams/demo-script-v4-1-1-t21-01.svg) ([source](diagrams/demo-script-v4-1-1-t21-01.mmd)).
+
+
+| View | Mermaid | Rendered SVG |
+|---|---|---|
+| ui demo audit | [Source](diagrams/ui-demo-audit.mmd) | [SVG](diagrams/ui-demo-audit.svg) |
+| ui demo dashboard | [Source](diagrams/ui-demo-dashboard.mmd) | [SVG](diagrams/ui-demo-dashboard.svg) |
+| ui demo participant | [Source](diagrams/ui-demo-participant.mmd) | [SVG](diagrams/ui-demo-participant.svg) |
+| ui demo review | [Source](diagrams/ui-demo-review.mmd) | [SVG](diagrams/ui-demo-review.svg) |
+| ui demo shell | [Source](diagrams/ui-demo-shell.mmd) | [SVG](diagrams/ui-demo-shell.svg) |
+| ui ux consent | [Source](diagrams/ui-ux-consent.mmd) | [SVG](diagrams/ui-ux-consent.svg) |
+| ui ux extraction review | [Source](diagrams/ui-ux-extraction-review.mmd) | [SVG](diagrams/ui-ux-extraction-review.svg) |
+| ui ux mapping workspace | [Source](diagrams/ui-ux-mapping-workspace.mmd) | [SVG](diagrams/ui-ux-mapping-workspace.svg) |
+| ui ux participant workspace | [Source](diagrams/ui-ux-participant-workspace.mmd) | [SVG](diagrams/ui-ux-participant-workspace.svg) |
+| ui ux quality workbench | [Source](diagrams/ui-ux-quality-workbench.mmd) | [SVG](diagrams/ui-ux-quality-workbench.svg) |
+| ui ux screening list | [Source](diagrams/ui-ux-screening-list.mmd) | [SVG](diagrams/ui-ux-screening-list.svg) |
+| ui visual ai review | [Source](diagrams/ui-visual-ai-review.mmd) | [SVG](diagrams/ui-visual-ai-review.svg) |
+| ui visual audit | [Source](diagrams/ui-visual-audit.mmd) | [SVG](diagrams/ui-visual-audit.svg) |
+| ui visual dashboard | [Source](diagrams/ui-visual-dashboard.mmd) | [SVG](diagrams/ui-visual-dashboard.svg) |
+| ui visual export | [Source](diagrams/ui-visual-export.mmd) | [SVG](diagrams/ui-visual-export.svg) |
+| ui visual integrations | [Source](diagrams/ui-visual-integrations.mmd) | [SVG](diagrams/ui-visual-integrations.svg) |
+| ui visual login | [Source](diagrams/ui-visual-login.mmd) | [SVG](diagrams/ui-visual-login.svg) |
+| ui visual participant | [Source](diagrams/ui-visual-participant.mmd) | [SVG](diagrams/ui-visual-participant.svg) |
+| ui visual shell | [Source](diagrams/ui-visual-shell.mmd) | [SVG](diagrams/ui-visual-shell.svg) |
+
 Sources are standalone Mermaid files. Render with `mmdc -i <source.mmd> -o <source.svg>` using a supported local Chromium browser. The demo uses synthetic data. Target trust zones are called Z1–Z3 in D8; D9 T1–T7 are transformation steps.

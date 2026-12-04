@@ -1,0 +1,16 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["AI review / GBM-NL-001 / Visit V8 · Participant · Batch · ?"]
+ H1["Review 46 AI values · 1 of 46 reviewed · 45 pending"]
+ H2["All · Needs review · Low confidence · Abstained"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Source<br/>Pathology report · DOC-001<br/>p.2 · 05 Jun 2026<br/>Text with amber evidence span, superscript marker and evidence navigator"]
+ P1["Proposed values<br/>46 extraction records<br/>Histology · confidence 0.98<br/>…"]
+ P2["Target eCRF<br/>Histology: Glioblastoma, IDH-wt<br/>AI · Unverified<br/>Evidence 1 of 2 · Provenance<br/>Accept · Correct · Reject · Defer"]
+ P0 ~~~ P1 ~~~ P2
+ end
+ H0 ~~~ H1
+ H1 ~~~ H2
+ H2 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

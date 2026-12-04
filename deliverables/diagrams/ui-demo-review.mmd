@@ -1,0 +1,15 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Synthetic banner · 36 px"]
+ H1["Toolbar · 52 px: SYN-0001 · Visit W4 · All fields · Batch · Shortcuts ?"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Rail<br/>80 px"]
+ P1["Source<br/>Pathology report · SYN-DOC-014 · p.2<br/>Text with highlighted span"]
+ P2["Proposed values<br/>3 of 7 pending<br/>Haemoglobin · 7.2 mmol/L · confidence 0.94<br/>A · C · X · D"]
+ P3["Target eCRF<br/>Haemoglobin · 7.2 mmol/L<br/>AI · Unverified<br/>Accept · Correct · Reject · Defer<br/>Provenance · Audit #0007"]
+ P0 ~~~ P1 ~~~ P2 ~~~ P3
+ end
+ H0 ~~~ H1
+ H1 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

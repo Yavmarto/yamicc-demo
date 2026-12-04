@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["SYN-0001 · Glioblastoma · Site A · Status: Enrolled"]
+ H1["Overview · Capture · Review AI (3) · Consent · Quality"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Shell rail<br/>Start<br/>Participants<br/>Review (3)<br/>Quality<br/>Screening<br/>Consent<br/>Data sources<br/>Admin"]
+ P1["Main<br/>Visit timeline: W0 ● W2 ● W4 ○ W6 ○ W8<br/>Surgery → RT → Chemo → Scan<br/>Summary: verified values only<br/>Diagnosis: Glioblastoma, IDH-wt<br/>Surgery: Partial resection ✓<br/>Tumour marker: Pending review<br/>Radiotherapy: Not stated"]
+ P2["Side panel<br/>Open items: 3 AI proposals · 1 query · W4 due in 3 days<br/>Source documents: Pathology 2026-10-02 · MRI 2026-10-20 · Letter 2026-11-03"]
+ P0 ~~~ P1 ~~~ P2
+ end
+ H0 ~~~ H1
+ H1 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

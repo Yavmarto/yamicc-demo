@@ -331,26 +331,9 @@ Rules:
 
 ### 4.1 Shell layout
 
-```
-┌ Synthetic data banner 28 ─────────────────────────────────────────────────────┐
-├──────────────┬────────────────────────────────────────────────────────────────┤
-│ Sidebar 232  │ Top context bar 56: breadcrumb · study · sync · role · user     │
-│              ├────────────────────────────────────────────────────────────────┤
-│ Yamicc       │ Screen content (page padding 24, max 1440)                      │
-│ Study        │                                                                │
-│  Dashboard   │                                                                │
-│  Participants│                                                                │
-│  AI review 5 │                                                                │
-│  Audit trail │                                                                │
-│ Platform     │                                                                │
-│  Integrations│                                                                │
-│  AI quality  │                                                                │
-│  Export      │                                                                │
-│              │                                                                │
-│ ● FHIR [INFERRED latency] │                                                                │
-│ SYN-JD nurse │                                                                │
-└──────────────┴────────────────────────────────────────────────────────────────┘
-```
+![Shell layout](diagrams/ui-visual-shell.svg)
+
+[Mermaid source](diagrams/ui-visual-shell.mmd)
 
 - Sidebar: 232 expanded, 72 collapsed. The review screen always uses the 72 px focus rail so the three panes fit at 1440. Background `surfaceSunken`, 1 px right border `line`. No shadow.
 - Wordmark: "Yamicc" in `h2` 20/500, with a 24 px square mark (ink background, white "Y" or a simple 3-node graph). Do not use a hospital cross.
@@ -404,23 +387,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** split 44/56 at ≥1200; single column below.
 
-```
-┌───────────────────────────────┬──────────────────────────────────────────────┐
-│ BRAND PANEL #0E1B2C           │  Sign in                                     │
-│                               │  Local demo · synthetic data                 │
-│ Yamicc                        │                                              │
-│ Clinical research,            │  [ Research nurse ] [ Monitor ] [ PI ]       │
-│ connected.                    │                                              │
-│                               │  Email        [ nurse@demo.yamicc         ]  │
-│ One connected record from     │  Password     [ ••••••••              ] [e]  │
-│ hospital to regulator-ready   │  [ ] Remember me on this machine            │
-│ evidence.                     │                                              │
-│                               │  [ Sign in                              ]    │
-│ ● Local backend healthy       │  Use demo account · Forgot password          │
-│ FHIR R4 · Postgres 16         │                                              │
-│                               │  SSO is disabled in the local demo.          │
-└───────────────────────────────┴──────────────────────────────────────────────┘
-```
+![Login layout](diagrams/ui-visual-login.svg)
+
+[Mermaid source](diagrams/ui-visual-login.mmd)
 
 - Brand panel: `#0E1B2C`, white text, a subtle 1 px grid or contour pattern at 4% white. No gradient. A 32 px wordmark, 32/40 `display` headline, 14/22 body at `#9FB3C8` (8.05:1).
 - Form card: white, 480 px wide, 40 px padding, 16 radius, 1 px `line`. Centered vertically.
@@ -442,22 +411,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** page header, metric strip, 12-col grid.
 
-```
-┌ Page header: Research dashboard        [Study: GBM-NL-2026-01 v] [23 Nov] ┐
-│ ReDiReCCT-GB · 3 sites · last sync 2 min ago                              │
-├──────────────────────────────────────────────────────────────────────────┤
-│ METRIC STRIP   Enrolled 8/24  Active 6  eCRF 71%  Queries 9  AI queue 46  │
-├─────────────────────────────────────────────┬────────────────────────────┤
-│ Recruitment (8 col)                         │ AI review queue (4 col)    │
-│  bars + cumulative line + target             │ 46 records · 1 below 0.70 confidence      │
-│                                             │ [Review queue →]           │
-├─────────────────────────────────────────────┼────────────────────────────┤
-│ Site performance (8 col)                    │ Alerts + next milestone    │
-│ table: site, enrolled, queries, completeness│ (one 4-col panel)          │
-├─────────────────────────────────────────────┴────────────────────────────┤
-│ Tasks due (7 col)                         │ Recent activity (5 col)      │
-└──────────────────────────────────────────────────────────────────────────┘
-```
+![Dashboard layout](diagrams/ui-visual-dashboard.svg)
+
+[Mermaid source](diagrams/ui-visual-dashboard.mmd)
 
 **Metric strip:** one continuous white panel with 5 segments separated by 1 px `line`, 92 px high. No 5 floating cards. Each segment: `label` 11/500 uppercase `ink3`, value `metric` 28/500 tabular `ink`, delta `small` with a 12 px arrow (`+3 this week` in `chartPositive`, `-2` in `mainNegative`), optional 48x18 sparkline. The Enrolled segment has a 2 px progress bar at the bottom (value/target). The AI queue segment has an amber dot and a chevron; it links to review.
 - Values from the API: enrolled, active, completeness (verified only), open queries, AI pending. Never add AI-pending to completeness.
@@ -516,25 +472,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** page header, main 8 col + right rail 4 col.
 
-```
-┌ Participants / GBM-NL-001        [Open eCRF] [Review AI (3)]  ⋯          ┐
-│ GBM-NL-001  [Active]  GBM-NL-2026-01 · Site 01 · 57 y · F               │
-├───────────────────────────────────────────────┬─────────────────────────┤
-│ Clinical summary (verified only)              │ AI review queue (3)     │
-│ 2 lines + "Source: FHIR · synced 2 min ago"   │ 3 rows + Review →       │
-│                                               ├─────────────────────────┤
-│ Visit timeline                                │ Demographics            │
-│  Screening  ● 22 May  ✓ completed   eCRF 100% │  Age, sex, site, study  │
-│  Baseline   ● 05 Jun  ✓ completed   eCRF 100% │  Pseudonym, consent     │
-│  ...                                          ├─────────────────────────┤
-│                                               │ Source & sync           │
-│ eCRF status                                   │  FHIR R4 · 2 min ago    │
-│  table: form, progress, status, pending       │  Provenance 4 records   │
-│                                               ├─────────────────────────┤
-│ Quality issues (2)                            │ Recent audit (3)        │
-│ Treatment history (Gantt)                     │  ...                    │
-└───────────────────────────────────────────────┴─────────────────────────┘
-```
+![Participant layout](diagrams/ui-visual-participant.svg)
+
+[Mermaid source](diagrams/ui-visual-participant.mmd)
 
 **Header:** breadcrumb `Participants / GBM-NL-001`. `display` ID + neutral status pill. Meta line 12.5 px `ink2`: study · site · age · sex · consent `Active`. Right: `Open eCRF` outline, `Review AI (3)` primary with the pending count, overflow menu (`Copy pseudonym`, `Open audit filtered`, `Flag for SDV`).
 - Withdrawn: a `ZetaInPageBanner(status: warning)` "Participant withdrawn. Data is read-only." Disable eCRF and review actions; keep audit visible.
@@ -579,23 +519,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** full-height workspace, no page scroll.
 
-```
-┌ AI review / GBM-NL-001 / Visit V8        [Participant v] [Batch] [?]      ┐
-│ Review 46 AI values      ▓▓▓▓▓░░░░░ 1 of 46 reviewed · 45 pending        │
-│ [All] [Needs review] [Low confidence] [Abstained]                         │
-├──────────────────────────────┬──────────────────┬────────────────────────┤
-│ SOURCE                       │ PROPOSED VALUES  │ TARGET eCRF            │
-│ Pathology report · DOC-001   │ 46 extraction records │ Histology              │
-│ p.2 · 05 Jun 2026            │ ┌──────────────┐ │ Glioblastoma, IDH-wt   │
-│                              │ │ Histology    │ │ [AI · Unverified]      │
-│ text with the evidence span  │ │ 0.98  ●●●    │ │                        │
-│ highlighted in amber, with   │ └──────────────┘ │ Evidence 1 of 2        │
-│ a superscript marker and the │ ...              │ Provenance ▾           │
-│ evidence navigator below.    │                  │ ─────────────────────  │
-│                              │                  │ [Accept] [Correct]     │
-│                              │                  │ [Reject] [Defer]       │
-└──────────────────────────────┴──────────────────┴────────────────────────┘
-```
+![Ai-Review layout](diagrams/ui-visual-ai-review.svg)
+
+[Mermaid source](diagrams/ui-visual-ai-review.mmd)
 
 **Top bar (72 px; the sidebar collapses to the 72 px focus rail on this screen):**
 - Breadcrumb 12 px `ink3`: `AI review / GBM-NL-001 / Visit V8`.
@@ -672,21 +598,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** header, chain badge, filters, table + detail side panel.
 
-```
-┌ Audit trail                         [Verify chain] [Export log]            ┐
-│ Append-only, hash-chained. event count [INFERRED].                                   │
-├────────────────────────────────────────────────────────────────────────────┤
-│ [shield] Chain verified · event count [INFERRED] · checked 12s ago  0x8f3a...c21d    │
-├────────────────────────────────────────────────────────────────────────────┤
-│ [All | AI | Human] [Action v] [Participant v] [Search]  [23 Nov v]        │
-│ Time    Actor   Source  Action  Participant  Field        Change      Hash │
-│ 14:04   JD      [AI]    correct GBM-NL-001   Histology    WT → IDH-wt  8f3a│
-│ ...                                                                        │
-├──────────────────────────────────────────────────────────┬─────────────────┤
-│ Table                                                    │ Event detail    │
-│                                                          │ chain, hashes   │
-└──────────────────────────────────────────────────────────┴─────────────────┘
-```
+![Audit layout](diagrams/ui-visual-audit.svg)
+
+[Mermaid source](diagrams/ui-visual-audit.mmd)
 
 **Chain badge:**
 - Verified: teal `#E7F7F7` panel, 1 px `#1A8080`, `verified_user` 20 teal, "Chain verified" `h3`, second line "event count [INFERRED] · last checked 12 s ago · SHA-256", short hash mono, `Verify again` text button. Height 64.
@@ -734,22 +648,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** header, connection card, two-column stats/history.
 
-```
-┌ Integrations                         [Add connection] [Sync now]          ┐
-│ Hospital connections and data sync. Local demo, no internet.              │
-├──────────────────────────────────────────────────────────────────────────┤
-│ [HAPI] Fictief Universitair Medisch Centrum Zuidhaven (fictional) · HAPI FHIR R4 · [INFERRED connected/latency]       │
-│ http://localhost:8090/fhir                                  [copy]       │
-│ Last sync / next sync [INFERRED] · 8 participants · 10 source documents      │
-│ [Sync now] [Test connection]                              ⋯             │
-├───────────────────────────────────────┬──────────────────────────────────┤
-│ Sync history (8 col)                  │ Mapping coverage (4 col)         │
-│ table: started, trigger, resources,   │ mCODE [INFERRED] · LOINC [INFERRED]            │
-│ new, updated, errors, status          │ SNOMED [INFERRED] · "Review mappings"   │
-├───────────────────────────────────────┴──────────────────────────────────┤
-│ Sync detail (when a row is selected): steps, counts, errors, logs         │
-└──────────────────────────────────────────────────────────────────────────┘
-```
+![Integrations layout](diagrams/ui-visual-integrations.svg)
+
+[Mermaid source](diagrams/ui-visual-integrations.mmd)
 
 **Connection card:**
 - 88-104 px tall, white panel, 12 radius, 1 px `line`. The static mock uses 104 to fit the metadata line.
@@ -799,22 +700,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** header, 7/5 form + preview, history.
 
-```
-┌ Export                         [Export history] [New export]             ┐
-│ Regulator-ready package with provenance. Synthetic data only.            │
-├──────────────────────────────────────────┬───────────────────────────────┤
-│ Format                                   │ Summary                       │
-│ [CDISC ODM XML 1.3.2]  [FHIR R4 QR + Prov]│ 8 participants                │
-│ Scope: study, sites, participants, dates │ 10 source documents                  │
-│ Options: audit trail, sign, push         │ observation count [INFERRED]            │
-│ Validation: ✓ schema valid · 2 warnings [INFERRED]  │ File tree preview             │
-│ [Generate export]                        │ manifest.json, data.xml, ...  │
-│ Steps: Collect → Transform → Validate →  │ SHA-256 after generation      │
-│ Package                                  │                               │
-├──────────────────────────────────────────┴───────────────────────────────┤
-│ Export history table: date, format, scope, status, size, checksum, action │
-└──────────────────────────────────────────────────────────────────────────┘
-```
+![Export layout](diagrams/ui-visual-export.svg)
+
+[Mermaid source](diagrams/ui-visual-export.mmd)
 
 **Header:** "Export", subtitle "Regulator-ready package with source provenance. Synthetic data only." Right: `Export history` text button + `New export` primary (or the form is the default and `New export` resets it).
 

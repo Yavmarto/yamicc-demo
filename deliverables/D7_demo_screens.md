@@ -13,14 +13,9 @@ Read with the existing scaffold: `app/lib/models/models.dart`, `app/lib/data/app
 
 ## 0. Shell, navigation, routes
 
-```
-┌ Synthetic banner — 36 px, every screen, not dismissible ───────────────┐
-├──────┬────────────────────────────────────────────────────────────────┤
-│ Rail │ AppBar 56 px (screen title + screen actions)                   │
-│ 80   ├────────────────────────────────────────────────────────────────┤
-│      │ Screen content                                                 │
-└──────┴────────────────────────────────────────────────────────────────┘
-```
+![Shell layout](diagrams/ui-demo-shell.svg)
+
+[Mermaid source](diagrams/ui-demo-shell.mmd)
 
 | Route | Screen | Rail destination | Icon |
 |---|---|---|---|
@@ -268,21 +263,9 @@ Journey: UI-002 "Review AI (n)" → UI-005 filtered to that participant → per-
 
 ### 2.2 Layout
 
-```
-┌ Synthetic banner (36) ─────────────────────────────────────────────────────────┐
-│Rail│ Toolbar (52): SYN-0001 · Visit W4 · [All fields ▾]  [Batch]  [Shortcuts ?] │
-│ 80 │ ┌───────────────────────┬─────────────────┬──────────────────────────────┐ │
-│    │ │ SOURCE                │ PROPOSED VALUES │ TARGET eCRF                  │ │
-│    │ │ Pathology report      │ 3 of 7 pending  │ Haemoglobin                  │ │
-│    │ │ SYN-DOC-014 · p.2     │ ┌─────────────┐ │ 7.2 mmol/L                   │ │
-│    │ │                       │ │ Haemoglobin │ │ AI · Unverified  ⚠           │ │
-│    │ │ …text with the        │ │ 7.2 mmol/L  │ │ [Accept] [Correct]           │ │
-│    │ │  highlighted span…    │ │ conf 0.94   │ │ [Reject] [Defer]             │ │
-│    │ │                       │ │ [A][C][X][D]│ │ Provenance ▾  Audit #0007    │ │
-│    │ │                       │ └─────────────┘ │                              │ │
-│    │ └───────────────────────┴─────────────────┴──────────────────────────────┘ │
-└─────────────────────────────────────────────────────────────────────────────────┘
-```
+![Review layout](diagrams/ui-demo-review.svg)
+
+[Mermaid source](diagrams/ui-demo-review.mmd)
 
 | Width | Rail | Page padding | Gap | Source | Proposed | Target |
 |---|---|---|---|---|---|---|
@@ -436,17 +419,9 @@ All values come from `AiExtraction.model`, `promptVersion`, `id`, and the `Audit
 
 ### 3.1 Layout
 
-```
-┌ banner ─────────────────────────────────────────────────────────────────────┐
-│Rail│ SYN-0001  [Active]  GBM-001 · Erasmus MC · 58 / F   [Review AI (3)] [eCRF]│
-│ 80 ├───────────────────────────────────────────────┬─────────────────────────┤
-│    │ Clinical summary                              │ Tasks (2)               │
-│    │ Visit timeline                                │ AI review queue (3)     │
-│    │ eCRF status                                   │ Demographics            │
-│    │ Quality issues                                │ Recent audit            │
-│    │ Treatment history                             │                         │
-└────┴───────────────────────────────────────────────┴─────────────────────────┘
-```
+![Participant layout](diagrams/ui-demo-participant.svg)
+
+[Mermaid source](diagrams/ui-demo-participant.mmd)
 
 | Width | Rail | Padding | Gap | Main | Right rail |
 |---|---|---|---|---|---|
@@ -521,17 +496,9 @@ Main column scrolls; right rail 416/384, also scrollable. Header is sticky under
 
 ### 4.1 Layout
 
-```
-┌ banner ─────────────────────────────────────────────────────────────────────┐
-│Rail│ Research dashboard                    [Study: All ▾]  [demoToday: 23 Nov]│
-│ 80 ├─────────────────────────────────────────────────────────────────────────┤
-│    │ [Enrolled 42/120] [Active 31] [Open queries 7] [eCRF 86%] [AI review 5]  │
-│    ├───────────────────────────────────────────────┬─────────────────────────┤
-│    │ Studies (DataTable)                           │ Alerts (3)              │
-│    │ Site performance                              │ Milestones              │
-│    │                                               │ Tasks due               │
-└────┴───────────────────────────────────────────────┴─────────────────────────┘
-```
+![Dashboard layout](diagrams/ui-demo-dashboard.svg)
+
+[Mermaid source](diagrams/ui-demo-dashboard.mmd)
 
 | Width | Rail | Padding | Gap | Left (studies + sites) | Right (alerts/milestones/tasks) |
 |---|---|---|---|---|---|
@@ -592,17 +559,9 @@ KPI strip: 5 cards, 16 gap. At 1440 each ≈ 249 px; at 1280 ≈ 219 px. Below 1
 
 ### 5.1 Layout
 
-```
-┌ banner ─────────────────────────────────────────────────────────────────────┐
-│Rail│ Audit trail                    [All | AI | Human]  [Action ▾]  [Search] │
-│ 80 ├──────────────────────────────────────────────────┬──────────────────────┤
-│    │ Time · Actor · Source · Action · Participant · Field · Change          │
-│    │ 14:04  SYN-JD  [AI]  correct  SYN-0001  Hb  7.1 → 7.2                 │
-│    │ …                                                                    │
-│    │                                                    │ Event detail       │
-│    │                                                    │ (drawer 400/360)   │
-└────┴──────────────────────────────────────────────────┴──────────────────────┘
-```
+![Audit layout](diagrams/ui-demo-audit.svg)
+
+[Mermaid source](diagrams/ui-demo-audit.mmd)
 
 | Width | Rail | Padding | Gap | Table | Detail panel |
 |---|---|---|---|---|---|
