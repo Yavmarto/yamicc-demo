@@ -1,0 +1,9 @@
+flowchart LR
+ E[Hospital source] -->|T1 normalise; identifiable| F[Local FHIR]
+ F -->|T2 de-identify| P[Pseudonymised FHIR]
+ P -->|T3 local ETL| O[Local OMOP]
+ P -->|T4 policy-filtered sync| C[Central FHIR]
+ C -->|T6 optional ETL| CO[Central OMOP]
+ C -->|T5 with ODM definitions| S[CDASH / SDTM / ADaM views]
+ C & S & CO -->|T7 with mapping version| EX[Approved export]
+ V[Versioned mappings and terminology] -.-> O & CO & S & EX

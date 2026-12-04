@@ -1,0 +1,6 @@
+flowchart LR
+ subgraph H[Hospital: Z1 / local pseudonymised data]
+ E[EHR] --> N[Node and local analytics]
+ end
+ N -->|Disclosure-controlled aggregates or model updates only| F[Federated coordination]
+ F --> R[Researchers]

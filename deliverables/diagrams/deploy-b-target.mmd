@@ -1,0 +1,9 @@
+flowchart LR
+ subgraph H[Hospital node: Z1]
+ E[EHR] -->|TB3 identifiable| N[Node, local stores and AI]
+ end
+ subgraph C[Central: Z2 research / Z3 operations]
+ P[Portal and API] --> D[(Central stores)]
+ end
+ N -->|TB2 outbound signed, filtered pseudonymised batches| P
+ U[Users] -->|TB1| P

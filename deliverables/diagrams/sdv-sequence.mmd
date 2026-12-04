@@ -1,0 +1,11 @@
+sequenceDiagram
+ actor Monitor
+ participant App as Flutter app
+ participant API as FastAPI
+ participant DB as PostgreSQL
+ Monitor->>App: Inspect source and verified eCRF
+ App->>API: Read participant, document and eCRF (synthetic data)
+ API->>DB: Fetch source and value
+ Monitor->>App: Mark field SDV or open query
+ App->>API: SDV / query request (monitor JWT)
+ API->>DB: Record SDV or query and audit event

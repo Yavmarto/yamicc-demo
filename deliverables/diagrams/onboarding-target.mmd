@@ -1,0 +1,11 @@
+sequenceDiagram
+ actor Admin as Site administrator
+ participant Node as Hospital node (Z1)
+ participant EHR as Hospital EHR
+ participant Central as Central coordination (Z2/Z3)
+ Admin->>Node: Configure connector and policy [TARGET]
+ Node->>EHR: Read clinical source (identifiable, TB3)
+ EHR-->>Node: Clinical records and documents (identifiable)
+ Node->>Node: Normalise, pseudonymise and filter
+ Node->>Central: Signed approved pseudonymised batch (TB2)
+ Central-->>Node: Acknowledge sync and policy version

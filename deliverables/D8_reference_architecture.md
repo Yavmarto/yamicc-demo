@@ -42,48 +42,16 @@
 
 ### 3.1 Context (L1)
 
-```
-  Research nurse / coordinator / data manager / PI / monitor / admin (portals, 05)
-                         │ HTTPS, OIDC
-                         ▼
- ┌────────────────────────────────────────────────────────────────────────┐
- │                    THE PLATFORM (this design)                          │
- │   Central coordination layer   ◄── pseudonymised, policy-filtered ──   │
- │                                         Hospital data node (per site)  │
- └───────▲──────────────────────────────────────▲────────────────▲───────┘
-         │ ODM/SDTM/FHIR export, REST (FR-035/036)│ FHIR R4 / HL7v2 / CSV │ DICOMweb (P2)
-         │                                        │ (read only `[INFERRED]` from the 06 no-write-back rule; FR-042 says "controlled retrieval and synchronization")   │
- External EDC (REDCap, OpenClinica,      Hospital EHR / lab / PACS /      Terminology sources
- Castor, LogiqSuite)                     document stores                  (SNOMED, LOINC, Athena…)
-```
+**[TARGET]** Mermaid source: [context-target.mmd](diagrams/context-target.mmd).
+
+![context-target](diagrams/context-target.svg)
 Hard rules carried from 06: the platform **never writes back to the EHR**; AI **never makes treatment decisions** (04 §2.6).
 
 ### 3.2 Containers (L2)
 
-```
- ┌─────────────────── HOSPITAL DATA NODE (inside site, one per site) ───────────────────┐
- │ Connectors ──► Normaliser(T1) ──► Local FHIR store (identifiable) ──► De-identify(T2)│
- │ (FHIR/HL7v2/CSV)                       │  ▲                              │           │
- │                                        ▼  │                              ▼           │
- │                                   Document store          Pseudonymised FHIR ──► OMOP ETL (T3) ──► local OMOP
- │                                        │                         │                    │
- │                                        ▼                         │            [P2] vantage6 node
- │                                Local AI extraction service       │
- │                                (text never leaves node)          │
- │ Node agent: policy cache · sync (T4) · metrics/logs (OTel) · pseudonym key vault     │
- └───────────────────────────────────────┬──────────────────────────────────────────────┘
-                              mTLS, signed batches (consent-filtered, Provenance per batch)
- ┌─────────────────────────────────────▼─── CENTRAL COORDINATION LAYER ────────────────┐
- │ Web portals (React) ─► API gateway / Application API (FastAPI, modular monolith)     │
- │      │                  modules: study config · participants · eCRF/review · queries │
- │      │                  · tasks · dashboards · exports · audit · terminology proxy   │
- │      ▼                                                                               │
- │ Keycloak (OIDC, MFA) · Policy engine (OpenFGA or Cerbos)                             │
- │ Temporal (workflows) · Postgres (operational + audit) · Central FHIR store (pseud.)  │
- │ Object store (MinIO) · Terminology service · AI service (central docs only, if any)  │
- │ Observability: OTel Collector → Grafana stack · Model/prompt registry (git + table)  │
- └──────────────────────────────────────────────────────────────────────────────────────┘
-```
+**[TARGET]** Mermaid source: [containers-target.mmd](diagrams/containers-target.mmd).
+
+![containers-target](diagrams/containers-target.svg)
 
 ### 3.3 Container responsibilities
 
@@ -142,6 +110,8 @@ Architecture constraints for every AI feature (apply to D10): provider interface
 ---
 
 ## 6. Deployment options and trust boundaries
+
+**[TARGET] Deployment diagrams:** [A central SaaS](diagrams/deploy-a-target.svg) · [B hybrid](diagrams/deploy-b-target.svg) · [C hospital only](diagrams/deploy-c-target.svg) · [D federated](diagrams/deploy-d-target.svg) · [E private cloud](diagrams/deploy-e-target.svg). These use Z1–Z3 from §4; T1–T7 in D9 denote transformations, not trust zones. The diagram sources are linked in the [architecture index](architecture_index.md).
 
 Five options were compared (06 §2 asks for each). "Z1/Z2/Z3" are the zones in §4.
 

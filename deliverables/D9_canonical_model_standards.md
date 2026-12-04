@@ -34,21 +34,9 @@ Why (a): FHIR is the only candidate that is both the hospital ingestion format (
 
 ## 2. Where each transformation happens
 
-```
-Hospital node (inside site)                          Central (only what policy permits)
- HL7v2 / CSV / FHIR R4 / docs                         
-   │ connector                                        
-   ▼                                                  
- [T1] normalise → local FHIR store (identifiable)    
-   │ [T2] de-identify / pseudonymise (07, NEN 7510)   
-   ▼                                                  
- pseudonymised FHIR ──[T3] FHIR→OMOP ETL (local)──▶ local OMOP ──▶ federated (vantage6 / Strategus)
-   │                                                  
-   └──[T4] push approved subset ─────────────────────▶ central FHIR (pseudonymised research store)
-                                                       │ [T5] FHIR+ODM → CDASH/SDTM → ADaM
-                                                       │ [T6] FHIR → OMOP (central, where pooling allowed)
-                                                       ▼ [T7] export (ODM / SDTM / FHIR Bulk)
-```
+**[TARGET]** Mermaid source: [canonical-target.mmd](diagrams/canonical-target.mmd).
+
+![canonical-target](diagrams/canonical-target.svg)
 
 | # | Step | Location | Input → output | Loss risk | Control |
 |---|---|---|---|---|---|
@@ -129,6 +117,8 @@ OMOP is therefore **never an input** to the operational system.
 ---
 
 ## 5. Mapping versioning strategy
+
+The [transformation diagram](diagrams/canonical-target.svg) shows where versioned mapping packages and terminology apply. This is a target design, not a demo capability.
 1. **Mapping spec = code.** Each mapping (T1, T3, T5) is a file (FHIR Mapping Language / SQL / YAML; FML fit for OMOP is `[INFERRED]`, untested) in git with semver `MAJOR.MINOR.PATCH`. MAJOR = output meaning changes; MINOR = new target; PATCH = fix.
 2. **Pin the world.** Every mapping release records code-system versions (SNOMED edition date, LOINC, ICD-O-3 revision, Athena vocabulary version) and the profile IG version it targets.
 3. **Stamp every derived row** with `mappingId`, `mappingVersion`, `sourceResourceId`, `sourceVersionId`, run id. In FHIR: `Provenance.entity` + `meta.tag`; in OMOP: a sidecar `etl_lineage` table keyed on row id; in SDTM: dataset-level metadata plus a lineage file.

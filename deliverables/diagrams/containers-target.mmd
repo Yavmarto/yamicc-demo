@@ -1,0 +1,17 @@
+flowchart LR
+ subgraph Hospital[Hospital data node — Z1]
+ E[EHR] --> C[Connectors and normaliser]
+ C --> F[Local FHIR and document stores]
+ F --> AI[Local AI extraction]
+ F --> X[De-identification and policy filter]
+ X --> O[Local OMOP ETL and store]
+ end
+ subgraph Central[Central coordination — Z2 research / Z3 operations]
+ W[Web portals] --> API[Application API]
+ API --> DB[(Operational and audit database)]
+ API --> CF[(Pseudonymised FHIR store)]
+ API --> S[Identity, policy and workflow services]
+ end
+ X -->|TB2: approved pseudonymised data| CF
+ AI -->|TB4: validated proposals| API
+ API -->|TB6: approved export| EDC[External EDC]
