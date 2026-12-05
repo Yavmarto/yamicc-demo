@@ -1,0 +1,105 @@
+direction: right
+
+"HospitalZone": {
+  label: "Zone Z1 — Hospital Data Node (On-Prem · Identifiable PII Never Leaves)"
+
+  "NodeStack": {
+    label: "Hospital Node Bundle (Docker Compose / Helm)"
+
+    "NodeAi": {
+      label: "Local Text-Level AI Extractor · TB4"
+
+      "AiWorker": {
+        label: "AI Extraction Worker"
+      }
+    }
+    "NodeLlm": {
+      label: "Hospital-Local Open-Weight LLM"
+
+      "Ollama": {
+        label: "Local Ollama LLM Runtime"
+      }
+    }
+    "NodeFhir": {
+      label: "Local Identifiable FHIR Store + Connectors (T1)"
+
+      "HapiFhir": {
+        label: "HAPI FHIR R4 Server"
+      }
+    }
+  }
+  "HospitalEhrHost": {
+    label: "Hospital Clinical Network · TB3 (Read-Only)"
+
+    "HospitalEhr": {
+      label: "Hospital EHR & Clinical Systems"
+    }
+  }
+}
+"EuCentralZone": {
+  label: "Zones Z2 & Z3 — Central Coordination Layer (EU Sovereign Cloud · Pseudonymised Only)"
+
+  "CentralPortalHost": {
+    label: "Web Portal Tier · TB1 (OIDC + MFA)"
+
+    "FlutterApp": {
+      label: "Flutter Web / Desktop App"
+    }
+  }
+  "CentralCore": {
+    label: "Central Application & Policy Tier · TB2 (Outbound-Only mTLS from Node)"
+
+    "CentralApi": {
+      label: "Application API + RBAC / Purpose Policy Engine"
+
+      "BackendApi": {
+        label: "FastAPI Backend API"
+      }
+    }
+    "CentralDb": {
+      label: "Operational, Pseudonymised & Audit PostgreSQL · TB5"
+
+      "Postgres": {
+        label: "PostgreSQL 16"
+        shape: cylinder
+      }
+    }
+    "CentralAnchor": {
+      label: "Off-System Audit Head Anchor"
+
+      "AuditAnchor": {
+        label: "External Audit Head Anchor"
+        shape: stored_data
+      }
+    }
+  }
+}
+"ExternalZone": {
+  label: "External Consumers · TB6 (Service Boundary Only)"
+
+  "VocabHost": {
+    label: "Pinned Clinical Terminology Service"
+
+    "TerminologySvc": {
+      label: "Terminology Services"
+    }
+  }
+  "SponsorHost": {
+    label: "Sponsor EDC / Regulatory Portal"
+
+    "ExternalEdc": {
+      label: "External EDC / Regulatory Consumer"
+    }
+  }
+}
+
+"HospitalZone"."NodeStack"."NodeAi"."AiWorker" -> "HospitalZone"."NodeStack"."NodeLlm"."Ollama": "[...]"
+"HospitalZone"."HospitalEhrHost"."HospitalEhr" -> "HospitalZone"."NodeStack"."NodeFhir"."HapiFhir": "exposes clinical resources (FHIR\nR4 / HL7v2 / CSV in target)"
+"HospitalZone"."NodeStack"."NodeAi"."AiWorker" -> "EuCentralZone"."CentralCore"."CentralApi"."BackendApi": "[...]"
+"HospitalZone"."NodeStack"."NodeFhir"."HapiFhir" -> "EuCentralZone"."CentralCore"."CentralDb"."Postgres": "stores FHIR JPA entities\n(hapi DB, role hapi)"
+"EuCentralZone"."CentralCore"."CentralApi"."BackendApi" -> "EuCentralZone"."CentralCore"."CentralDb"."Postgres": "[...]"
+"EuCentralZone"."CentralCore"."CentralApi"."BackendApi" -> "EuCentralZone"."CentralCore"."CentralAnchor"."AuditAnchor": "[...]"
+"EuCentralZone"."CentralPortalHost"."FlutterApp" -> "EuCentralZone"."CentralCore"."CentralApi"."BackendApi": "[...]"
+"EuCentralZone"."CentralCore"."CentralApi"."BackendApi" -> "HospitalZone"."NodeStack"."NodeFhir"."HapiFhir": "[...]"
+"EuCentralZone"."CentralCore"."CentralApi"."BackendApi" -> "ExternalZone"."SponsorHost"."ExternalEdc": "[...]"
+"HospitalZone"."NodeStack"."NodeAi"."AiWorker" -> "ExternalZone"."VocabHost"."TerminologySvc": "references pinned\nclinical code systems"

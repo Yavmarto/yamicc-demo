@@ -1,0 +1,108 @@
+---
+title: "C4 L3 — FastAPI Backend & AI Worker Components"
+---
+graph LR
+  subgraph YamiccFlutterApp["`Flutter Web / Desktop App`"]
+    YamiccFlutterApp.ApiClient@{ shape: rectangle, label: "HTTP / SSE API Client" }
+  end
+  subgraph YamiccAiWorker["`AI Extraction Worker`"]
+    YamiccAiWorker.WorkerService@{ shape: rectangle, label: "Run Queue Poller & Orchestrator" }
+    YamiccAiWorker.ApiBridge@{ shape: rectangle, label: "Service API Client" }
+    YamiccAiWorker.OllamaProvider@{ shape: rectangle, label: "Ollama LLM Provider" }
+    YamiccAiWorker.RulesProvider@{ shape: rectangle, label: "Deterministic Rules Provider" }
+    YamiccAiWorker.PromptRegistry@{ shape: rectangle, label: "Versioned Prompt Registry" }
+    YamiccAiWorker.SpanVerifier@{ shape: rectangle, label: "Evidence Span Locator" }
+    YamiccAiWorker.TerminologyMapper@{ shape: rectangle, label: "Clinical Terminology Mapper" }
+  end
+  subgraph YamiccBackendApi["`FastAPI Backend API`"]
+    YamiccBackendApi.FastapiApp@{ shape: rectangle, label: "FastAPI Application & CORS" }
+    YamiccBackendApi.CoreRoutes@{ shape: rectangle, label: "Core Clinical & Review Router" }
+    YamiccBackendApi.AiRoutes@{ shape: rectangle, label: "AI Control Router" }
+    YamiccBackendApi.IngestRoutes@{ shape: rectangle, label: "FHIR Ingest Router" }
+    YamiccBackendApi.ExportRoutes@{ shape: rectangle, label: "Export Router" }
+    YamiccBackendApi.Schemas@{ shape: rectangle, label: "Pydantic Schemas & Seed" }
+    YamiccBackendApi.FhirSync@{ shape: rectangle, label: "FHIR Sync & Normaliser" }
+    YamiccBackendApi.SecurityAuth@{ shape: rectangle, label: "Auth & RBAC Guard" }
+    YamiccBackendApi.OdmExporter@{ shape: rectangle, label: "CDISC ODM 1.3.2 Exporter" }
+    YamiccBackendApi.FhirExporter@{ shape: rectangle, label: "FHIR R4 Bundle Exporter" }
+    YamiccBackendApi.Pseudonymiser@{ shape: rectangle, label: "HMAC Pseudonymiser" }
+    YamiccBackendApi.AuditChain@{ shape: rectangle, label: "Hash-Chained Audit Service" }
+    YamiccBackendApi.DbLayer@{ shape: rectangle, label: "Database Access & Migrations" }
+  end
+  Ollama@{ shape: rectangle, label: "Local Ollama LLM Runtime" }
+  ExternalEdc@{ shape: rectangle, label: "External EDC / Regulatory Consumer" }
+  YamiccHapiFhir@{ shape: rectangle, label: "HAPI FHIR R4 Server" }
+  YamiccAuditAnchor@{ shape: disk, label: "External Audit Head Anchor" }
+  subgraph YamiccPostgres["`PostgreSQL 16`"]
+    YamiccPostgres.AuditStore@{ shape: disk, label: "Append-Only Audit Chain Table" }
+    YamiccPostgres.ClinicalOperationalDb@{ shape: disk, label: "Operational Study & eCRF Tables" }
+    YamiccPostgres.AiExtractionDb@{ shape: disk, label: "AI Runs & Review Tables" }
+    YamiccPostgres.IngestStore@{ shape: disk, label: "FHIR Ingest & Pseudonym Tables" }
+  end
+  YamiccBackendApi.FastapiApp -. "`mounts`" .-> YamiccBackendApi.CoreRoutes
+  YamiccBackendApi.FastapiApp -. "`mounts`" .-> YamiccBackendApi.AiRoutes
+  YamiccBackendApi.FastapiApp -. "`mounts`" .-> YamiccBackendApi.IngestRoutes
+  YamiccBackendApi.FastapiApp -. "`mounts`" .-> YamiccBackendApi.ExportRoutes
+  YamiccBackendApi.CoreRoutes -. "`enforces JWT & RBAC`" .-> YamiccBackendApi.SecurityAuth
+  YamiccBackendApi.AiRoutes -. "`enforces JWT & RBAC`" .-> YamiccBackendApi.SecurityAuth
+  YamiccBackendApi.IngestRoutes -. "`enforces JWT & RBAC`" .-> YamiccBackendApi.SecurityAuth
+  YamiccBackendApi.ExportRoutes -. "`enforces JWT & RBAC`" .-> YamiccBackendApi.SecurityAuth
+  YamiccBackendApi.CoreRoutes -. "`appends human/AI audit events`" .-> YamiccBackendApi.AuditChain
+  YamiccBackendApi.CoreRoutes -. "`reads/writes clinical
+& review tables`" .-> YamiccBackendApi.DbLayer
+  YamiccBackendApi.CoreRoutes -. "`validates camelCase payloads`" .-> YamiccBackendApi.Schemas
+  YamiccBackendApi.AiRoutes -. "`queues & lists extraction runs`" .-> YamiccBackendApi.DbLayer
+  YamiccBackendApi.IngestRoutes -. "`triggers FHIR sync`" .-> YamiccBackendApi.FhirSync
+  YamiccBackendApi.ExportRoutes -. "`generates ODM XML`" .-> YamiccBackendApi.OdmExporter
+  YamiccBackendApi.ExportRoutes -. "`generates FHIR Bundle`" .-> YamiccBackendApi.FhirExporter
+  YamiccBackendApi.ExportRoutes -. "`logs export events`" .-> YamiccBackendApi.AuditChain
+  YamiccBackendApi.FhirSync -. "`pseudonymises hospital MRN`" .-> YamiccBackendApi.Pseudonymiser
+  YamiccBackendApi.FhirSync -. "`logs sync & ingest events`" .-> YamiccBackendApi.AuditChain
+  YamiccBackendApi.FhirSync -. "`stores fhir_fact,
+source_document, sync_run`" .-> YamiccBackendApi.DbLayer
+  YamiccBackendApi.OdmExporter -. "`queries verified ecrf_value only`" .-> YamiccBackendApi.DbLayer
+  YamiccBackendApi.FhirExporter -. "`queries verified ecrf_value & audit`" .-> YamiccBackendApi.DbLayer
+  YamiccBackendApi.AuditChain -. "`appends & verifies audit_event`" .-> YamiccBackendApi.DbLayer
+  YamiccBackendApi.FhirSync -- "`GET Patient, Condition,
+Observation, DocumentReference`" --> YamiccHapiFhir
+  YamiccBackendApi.OdmExporter -. "`CDISC ODM 1.3.2 XML download`" .-> ExternalEdc
+  YamiccBackendApi.FhirExporter -- "`POST verified FHIR R4
+Transaction Bundle`" --> YamiccHapiFhir
+  YamiccBackendApi.AuditChain -- "`appends headHash anchor`" --> YamiccAuditAnchor
+  YamiccFlutterApp.ApiClient -- "`REST & SSE over localhost:8000`" --> YamiccBackendApi.FastapiApp
+  YamiccAiWorker.ApiBridge -- "`GET /runs, GET /documents,
+PATCH /runs, POST /extractions`" --> YamiccBackendApi.CoreRoutes
+  YamiccAiWorker.WorkerService -. "`polls runs & posts proposals`" .-> YamiccAiWorker.ApiBridge
+  YamiccAiWorker.WorkerService -. "`invokes live LLM extraction`" .-> YamiccAiWorker.OllamaProvider
+  YamiccAiWorker.WorkerService -. "`falls back /
+deterministic extraction`" .-> YamiccAiWorker.RulesProvider
+  YamiccAiWorker.OllamaProvider -. "`loads pinned prompt
+& SHA-256 tag`" .-> YamiccAiWorker.PromptRegistry
+  YamiccAiWorker.OllamaProvider -. "`verifies quote offsets in source text`" .-> YamiccAiWorker.SpanVerifier
+  YamiccAiWorker.OllamaProvider -. "`assigns proposed clinical codes`" .-> YamiccAiWorker.TerminologyMapper
+  YamiccAiWorker.RulesProvider -. "`verifies quote offsets in source text`" .-> YamiccAiWorker.SpanVerifier
+  YamiccAiWorker.RulesProvider -. "`assigns proposed clinical codes`" .-> YamiccAiWorker.TerminologyMapper
+  YamiccBackendApi.AuditChain -- "`advisory-locked
+INSERT & chain verify`" --> YamiccPostgres.AuditStore
+  YamiccBackendApi.DbLayer -- "`SQL CRUD`" --> YamiccPostgres.ClinicalOperationalDb
+  YamiccBackendApi.DbLayer -- "`SQL CRUD`" --> YamiccPostgres.AiExtractionDb
+  YamiccBackendApi.DbLayer -- "`SQL CRUD`" --> YamiccPostgres.IngestStore
+  YamiccAiWorker.OllamaProvider -. "`POST /api/chat
+(qwen2.5:7b-instruct)`" .-> Ollama
+  YamiccHapiFhir -- "`stores FHIR JPA entities
+(hapi DB, role hapi)`" --> YamiccPostgres
+  classDef secondary fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterApp.ApiClient,YamiccAiWorker.WorkerService,YamiccAiWorker.ApiBridge,YamiccAiWorker.OllamaProvider,YamiccAiWorker.RulesProvider,YamiccAiWorker.PromptRegistry,YamiccAiWorker.SpanVerifier,YamiccAiWorker.TerminologyMapper,YamiccBackendApi.FastapiApp,YamiccBackendApi.CoreRoutes,YamiccBackendApi.AiRoutes,YamiccBackendApi.IngestRoutes,YamiccBackendApi.ExportRoutes,YamiccBackendApi.Schemas,YamiccBackendApi.FhirSync,YamiccBackendApi.SecurityAuth,YamiccBackendApi.OdmExporter,YamiccBackendApi.FhirExporter,YamiccBackendApi.Pseudonymiser,YamiccBackendApi.AuditChain,YamiccBackendApi.DbLayer secondary
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class Ollama,ExternalEdc muted
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class YamiccHapiFhir blue
+  classDef gray fill:#737373,stroke:#525252,color:#fafafa
+  class YamiccAuditAnchor,YamiccPostgres.AuditStore,YamiccPostgres.ClinicalOperationalDb,YamiccPostgres.AiExtractionDb,YamiccPostgres.IngestStore gray
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,28,29,30,31,32,33,34,35 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 22,24 stroke:#15803d
+  linkStyle 23 stroke:#15803d,stroke-dasharray:8 4
+  linkStyle 25,36 stroke:#b45309
+  linkStyle 26,27 stroke:#3b82f6
+  linkStyle 37,38,39,41 stroke:#64748b
+  linkStyle 40 stroke:#6366f1,stroke-dasharray:8 4

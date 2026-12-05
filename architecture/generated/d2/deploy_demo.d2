@@ -1,0 +1,69 @@
+direction: down
+
+"DemoLocalHostProcesses": {
+  label: "Host Runtime Processes (Makefile)"
+
+  "WorkerProc": {
+    label: "Untrusted AI Worker · TB4 (role: service, no DB creds)"
+
+    "AiWorker": {
+      label: "AI Extraction Worker"
+    }
+  }
+  "OllamaProc": {
+    label: "Local Ollama :11434 (qwen2.5:7b-instruct)"
+
+    "Ollama": {
+      label: "Local Ollama LLM Runtime"
+    }
+  }
+  "ApiProc": {
+    label: "Uvicorn :8000 · TB1 / TB4 / TB5"
+
+    "BackendApi": {
+      label: "FastAPI Backend API"
+    }
+  }
+  "AnchorFile": {
+    label: "Host Filesystem (ops/audit-anchor.log)"
+
+    "AuditAnchor": {
+      label: "External Audit Head Anchor"
+      shape: stored_data
+    }
+  }
+}
+"DemoLocalUserBrowser": {
+  label: "Browser / Desktop Client · TB1 (JWT HS256)"
+
+  "FlutterApp": {
+    label: "Flutter Web / Desktop App"
+  }
+}
+"DemoLocalDockerNet": {
+  label: "Docker Compose Network (yammic-demo)"
+
+  "HapiContainer": {
+    label: "yammic-hapi · HAPI FHIR R4 (:8090)"
+
+    "HapiFhir": {
+      label: "HAPI FHIR R4 Server"
+    }
+  }
+  "PgContainer": {
+    label: "yammic-postgres · postgres:16 (:5433) · TB5"
+
+    "Postgres": {
+      label: "PostgreSQL 16"
+      shape: cylinder
+    }
+  }
+}
+
+"DemoLocalHostProcesses"."ApiProc"."BackendApi" -> "DemoLocalHostProcesses"."AnchorFile"."AuditAnchor": "[...]"
+"DemoLocalHostProcesses"."WorkerProc"."AiWorker" -> "DemoLocalHostProcesses"."ApiProc"."BackendApi": "[...]"
+"DemoLocalHostProcesses"."WorkerProc"."AiWorker" -> "DemoLocalHostProcesses"."OllamaProc"."Ollama": "[...]"
+"DemoLocalDockerNet"."HapiContainer"."HapiFhir" -> "DemoLocalDockerNet"."PgContainer"."Postgres": "stores FHIR JPA entities\n(hapi DB, role hapi)"
+"DemoLocalUserBrowser"."FlutterApp" -> "DemoLocalHostProcesses"."ApiProc"."BackendApi": "[...]"
+"DemoLocalHostProcesses"."ApiProc"."BackendApi" -> "DemoLocalDockerNet"."PgContainer"."Postgres": "[...]"
+"DemoLocalHostProcesses"."ApiProc"."BackendApi" -> "DemoLocalDockerNet"."HapiContainer"."HapiFhir": "[...]"

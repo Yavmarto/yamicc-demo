@@ -1,0 +1,177 @@
+@startuml
+title "Deployment — D8 Reference Hybrid Architecture (Option B)"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam rectangle<<HospitalZoneNodeStackNodeAiAiWorker>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<HospitalZoneHospitalEhrHostHospitalEhr>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<EuCentralZoneCentralPortalHostFlutterApp>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<HospitalZoneNodeStackNodeLlmOllama>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<HospitalZoneNodeStackNodeFhirHapiFhir>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<EuCentralZoneCentralCoreCentralApiBackendApi>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam database<<EuCentralZoneCentralCoreCentralDbPostgres>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam database<<EuCentralZoneCentralCoreCentralAnchorAuditAnchor>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+skinparam rectangle<<ExternalZoneSponsorHostExternalEdc>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<ExternalZoneVocabHostTerminologySvc>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+rectangle "Zone Z1 — Hospital Data Node (On-Prem · Identifiable PII Never Leaves)" <<HospitalZone>> as HospitalZone {
+  skinparam RectangleBorderColor<<HospitalZone>> #64748b
+  skinparam RectangleFontColor<<HospitalZone>> #64748b
+  skinparam RectangleBorderStyle<<HospitalZone>> dashed
+
+  rectangle "Hospital Node Bundle (Docker Compose / Helm)" <<HospitalZoneNodeStack>> as HospitalZoneNodeStack {
+    skinparam RectangleBorderColor<<HospitalZoneNodeStack>> #0284c7
+    skinparam RectangleFontColor<<HospitalZoneNodeStack>> #0284c7
+    skinparam RectangleBorderStyle<<HospitalZoneNodeStack>> dashed
+
+    rectangle "Local Text-Level AI Extractor · TB4" <<HospitalZoneNodeStackNodeAi>> as HospitalZoneNodeStackNodeAi {
+      skinparam RectangleBorderColor<<HospitalZoneNodeStackNodeAi>> #6366f1
+      skinparam RectangleFontColor<<HospitalZoneNodeStackNodeAi>> #6366f1
+      skinparam RectangleBorderStyle<<HospitalZoneNodeStackNodeAi>> dashed
+
+      rectangle "==AI Extraction Worker\n<size:10>[Python Process (python -m app.ai) · backend/app/ai]</size>\n\nUntrusted separate worker process (role: service). Holds zero DB credentials; polls queued runs and posts evidence-grounded proposals via REST." <<HospitalZoneNodeStackNodeAiAiWorker>> as HospitalZoneNodeStackNodeAiAiWorker
+    }
+    rectangle "Hospital-Local Open-Weight LLM" <<HospitalZoneNodeStackNodeLlm>> as HospitalZoneNodeStackNodeLlm {
+      skinparam RectangleBorderColor<<HospitalZoneNodeStackNodeLlm>> #6366f1
+      skinparam RectangleFontColor<<HospitalZoneNodeStackNodeLlm>> #6366f1
+      skinparam RectangleBorderStyle<<HospitalZoneNodeStackNodeLlm>> dashed
+
+      rectangle "==Local Ollama LLM Runtime\n<size:10>[Ollama HTTP API (:11434) · qwen2.5:7b-instruct]</size>\n\nSelf-hosted local open-weight LLM for JSON-schema constrained eCRF extraction. Zero data leaves the machine." <<HospitalZoneNodeStackNodeLlmOllama>> as HospitalZoneNodeStackNodeLlmOllama
+    }
+    rectangle "Local Identifiable FHIR Store + Connectors (T1)" <<HospitalZoneNodeStackNodeFhir>> as HospitalZoneNodeStackNodeFhir {
+      skinparam RectangleBorderColor<<HospitalZoneNodeStackNodeFhir>> #6366f1
+      skinparam RectangleFontColor<<HospitalZoneNodeStackNodeFhir>> #6366f1
+      skinparam RectangleBorderStyle<<HospitalZoneNodeStackNodeFhir>> dashed
+
+      rectangle "==HAPI FHIR R4 Server\n<size:10>[HAPI FHIR JPA R4 (:8090) · Docker]</size>\n\nLocal FHIR R4 server seeded with synthetic oncology patients (fhir-seed/load.py) for live ingest sync and FHIR Bundle export push." <<HospitalZoneNodeStackNodeFhirHapiFhir>> as HospitalZoneNodeStackNodeFhirHapiFhir
+    }
+  }
+  rectangle "Hospital Clinical Network · TB3 (Read-Only)" <<HospitalZoneHospitalEhrHost>> as HospitalZoneHospitalEhrHost {
+    skinparam RectangleBorderColor<<HospitalZoneHospitalEhrHost>> #3b82f6
+    skinparam RectangleFontColor<<HospitalZoneHospitalEhrHost>> #3b82f6
+    skinparam RectangleBorderStyle<<HospitalZoneHospitalEhrHost>> dashed
+
+    rectangle "==Hospital EHR & Clinical Systems\n<size:10>[ChipSoft HiX / Epic / HL7v2 / FHIR R4 / CSV]</size>\n\nSource of patient clinical records, pathology/radiology reports, lab results, and consent. Platform never writes back to EHR." <<HospitalZoneHospitalEhrHostHospitalEhr>> as HospitalZoneHospitalEhrHostHospitalEhr
+  }
+}
+rectangle "Zones Z2 & Z3 — Central Coordination Layer (EU Sovereign Cloud · Pseudonymised Only)" <<EuCentralZone>> as EuCentralZone {
+  skinparam RectangleBorderColor<<EuCentralZone>> #64748b
+  skinparam RectangleFontColor<<EuCentralZone>> #64748b
+  skinparam RectangleBorderStyle<<EuCentralZone>> dashed
+
+  rectangle "Web Portal Tier · TB1 (OIDC + MFA)" <<EuCentralZoneCentralPortalHost>> as EuCentralZoneCentralPortalHost {
+    skinparam RectangleBorderColor<<EuCentralZoneCentralPortalHost>> #3b82f6
+    skinparam RectangleFontColor<<EuCentralZoneCentralPortalHost>> #3b82f6
+    skinparam RectangleBorderStyle<<EuCentralZoneCentralPortalHost>> dashed
+
+    rectangle "==Flutter Web / Desktop App\n<size:10>[Flutter / Dart (:8080) · app/lib]</size>\n\nSingle-page clinical workbench for Nurse, PI, and Monitor roles. Talks only to FastAPI REST + SSE API; no direct DB or AI access." <<EuCentralZoneCentralPortalHostFlutterApp>> as EuCentralZoneCentralPortalHostFlutterApp
+  }
+  rectangle "Central Application & Policy Tier · TB2 (Outbound-Only mTLS from Node)" <<EuCentralZoneCentralCore>> as EuCentralZoneCentralCore {
+    skinparam RectangleBorderColor<<EuCentralZoneCentralCore>> #0284c7
+    skinparam RectangleFontColor<<EuCentralZoneCentralCore>> #0284c7
+    skinparam RectangleBorderStyle<<EuCentralZoneCentralCore>> dashed
+
+    rectangle "Application API + RBAC / Purpose Policy Engine" <<EuCentralZoneCentralCoreCentralApi>> as EuCentralZoneCentralCoreCentralApi {
+      skinparam RectangleBorderColor<<EuCentralZoneCentralCoreCentralApi>> #6366f1
+      skinparam RectangleFontColor<<EuCentralZoneCentralCoreCentralApi>> #6366f1
+      skinparam RectangleBorderStyle<<EuCentralZoneCentralCoreCentralApi>> dashed
+
+      rectangle "==FastAPI Backend API\n<size:10>[Python 3 / FastAPI / Uvicorn (:8000) · backend/app]</size>\n\nOwns all domain state and rules: JWT auth, RBAC, eCRF values, AI span validation, FHIR ingest/pseudonymisation, ODM/FHIR export, and hash-chained audit." <<EuCentralZoneCentralCoreCentralApiBackendApi>> as EuCentralZoneCentralCoreCentralApiBackendApi
+    }
+    rectangle "Operational, Pseudonymised & Audit PostgreSQL · TB5" <<EuCentralZoneCentralCoreCentralDb>> as EuCentralZoneCentralCoreCentralDb {
+      skinparam RectangleBorderColor<<EuCentralZoneCentralCoreCentralDb>> #6366f1
+      skinparam RectangleFontColor<<EuCentralZoneCentralCoreCentralDb>> #6366f1
+      skinparam RectangleBorderStyle<<EuCentralZoneCentralCoreCentralDb>> dashed
+
+      database "==PostgreSQL 16\n<size:10>[PostgreSQL 16 (:5433) · yammic + hapi DBs]</size>\n\nSystem of record for pseudonymised clinical study data, AI proposals, review decisions, pseudonym map, and append-only audit chain." <<EuCentralZoneCentralCoreCentralDbPostgres>> as EuCentralZoneCentralCoreCentralDbPostgres
+    }
+    rectangle "Off-System Audit Head Anchor" <<EuCentralZoneCentralCoreCentralAnchor>> as EuCentralZoneCentralCoreCentralAnchor {
+      skinparam RectangleBorderColor<<EuCentralZoneCentralCoreCentralAnchor>> #6366f1
+      skinparam RectangleFontColor<<EuCentralZoneCentralCoreCentralAnchor>> #6366f1
+      skinparam RectangleBorderStyle<<EuCentralZoneCentralCoreCentralAnchor>> dashed
+
+      database "==External Audit Head Anchor\n<size:10>[ops/audit-anchor.log]</size>\n\nOff-database head-hash anchor log enabling detection of tail truncation on audit_event." <<EuCentralZoneCentralCoreCentralAnchorAuditAnchor>> as EuCentralZoneCentralCoreCentralAnchorAuditAnchor
+    }
+  }
+}
+rectangle "External Consumers · TB6 (Service Boundary Only)" <<ExternalZone>> as ExternalZone {
+  skinparam RectangleBorderColor<<ExternalZone>> #64748b
+  skinparam RectangleFontColor<<ExternalZone>> #64748b
+  skinparam RectangleBorderStyle<<ExternalZone>> dashed
+
+  rectangle "Pinned Clinical Terminology Service" <<ExternalZoneVocabHost>> as ExternalZoneVocabHost {
+    skinparam RectangleBorderColor<<ExternalZoneVocabHost>> #3b82f6
+    skinparam RectangleFontColor<<ExternalZoneVocabHost>> #3b82f6
+    skinparam RectangleBorderStyle<<ExternalZoneVocabHost>> dashed
+
+    rectangle "==Terminology Services\n<size:10>[SNOMED CT · LOINC · ICD-O-3 · NCIt · ATC · HGVS]</size>\n\nReference clinical vocabularies (Snowstorm / HAPI terminology / OHDSI Athena) pinned by edition version." <<ExternalZoneVocabHostTerminologySvc>> as ExternalZoneVocabHostTerminologySvc
+  }
+  rectangle "Sponsor EDC / Regulatory Portal" <<ExternalZoneSponsorHost>> as ExternalZoneSponsorHost {
+    skinparam RectangleBorderColor<<ExternalZoneSponsorHost>> #3b82f6
+    skinparam RectangleFontColor<<ExternalZoneSponsorHost>> #3b82f6
+    skinparam RectangleBorderStyle<<ExternalZoneSponsorHost>> dashed
+
+    rectangle "==External EDC / Regulatory Consumer\n<size:10>[CDISC ODM 1.3.2 XML / FHIR R4 Bundle]</size>\n\nDownstream sponsor EDC or regulatory review system consuming verified-only exports (never unverified AI proposals)." <<ExternalZoneSponsorHostExternalEdc>> as ExternalZoneSponsorHostExternalEdc
+  }
+}
+
+HospitalZoneNodeStackNodeAiAiWorker .[#6366f1,thickness=2].> HospitalZoneNodeStackNodeLlmOllama : <color:#6366f1>[...]
+HospitalZoneHospitalEhrHostHospitalEhr .[#15803d,thickness=2].> HospitalZoneNodeStackNodeFhirHapiFhir : <color:#15803d>exposes clinical resources (FHIR\n<color:#15803d>R4 / HL7v2 / CSV in target)
+HospitalZoneNodeStackNodeAiAiWorker .[#3b82f6,thickness=2].> EuCentralZoneCentralCoreCentralApiBackendApi : <color:#3b82f6>[...]
+HospitalZoneNodeStackNodeFhirHapiFhir .[#64748b,thickness=2].> EuCentralZoneCentralCoreCentralDbPostgres : <color:#64748b>stores FHIR JPA entities\n<color:#64748b>(hapi DB, role hapi)
+EuCentralZoneCentralCoreCentralApiBackendApi .[#8D8D8D,thickness=2].> EuCentralZoneCentralCoreCentralDbPostgres : <color:#8D8D8D>[...]
+EuCentralZoneCentralCoreCentralApiBackendApi .[#b45309,thickness=2].> EuCentralZoneCentralCoreCentralAnchorAuditAnchor : <color:#b45309>[...]
+EuCentralZoneCentralPortalHostFlutterApp .[#8D8D8D,thickness=2].> EuCentralZoneCentralCoreCentralApiBackendApi : <color:#8D8D8D>[...]
+EuCentralZoneCentralCoreCentralApiBackendApi .[#15803d,thickness=2].> HospitalZoneNodeStackNodeFhirHapiFhir : <color:#15803d>[...]
+EuCentralZoneCentralCoreCentralApiBackendApi .[#15803d,thickness=2].> ExternalZoneSponsorHostExternalEdc : <color:#15803d>[...]
+HospitalZoneNodeStackNodeAiAiWorker .[#15803d,thickness=2].> ExternalZoneVocabHostTerminologySvc : <color:#15803d>references pinned\n<color:#15803d>clinical code systems
+@enduml

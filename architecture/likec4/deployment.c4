@@ -1,0 +1,81 @@
+deployment {
+  // ── Deployment 1: Local Demo Environment (as built, synthetic only) ─────────
+  zone demoLocal 'Local Demo Workstation (Synthetic Data Only · Zero Network Egress)' {
+    host userBrowser 'Browser / Desktop Client · TB1 (JWT HS256)' {
+      instanceOf yamicc.flutterApp
+    }
+
+    host hostProcesses 'Host Runtime Processes (Makefile)' {
+      runtime apiProc 'Uvicorn :8000 · TB1 / TB4 / TB5' {
+        instanceOf yamicc.backendApi
+      }
+      runtime workerProc 'Untrusted AI Worker · TB4 (role: service, no DB creds)' {
+        instanceOf yamicc.aiWorker
+      }
+      runtime ollamaProc 'Local Ollama :11434 (qwen2.5:7b-instruct)' {
+        instanceOf ollama
+      }
+      runtime anchorFile 'Host Filesystem (ops/audit-anchor.log)' {
+        instanceOf yamicc.auditAnchor
+      }
+    }
+
+    docker dockerNet 'Docker Compose Network (yammic-demo)' {
+      runtime pgContainer 'yammic-postgres · postgres:16 (:5433) · TB5' {
+        instanceOf yamicc.postgres
+      }
+      runtime hapiContainer 'yammic-hapi · HAPI FHIR R4 (:8090)' {
+        instanceOf yamicc.hapiFhir
+      }
+    }
+  }
+
+  // ── Deployment 2: D8 Reference Hybrid Architecture (Option B, Target) ───────
+  zone hospitalZone 'Zone Z1 — Hospital Data Node (On-Prem · Identifiable PII Never Leaves)' {
+    host hospitalEhrHost 'Hospital Clinical Network · TB3 (Read-Only)' {
+      instanceOf hospitalEhr
+    }
+
+    docker nodeStack 'Hospital Node Bundle (Docker Compose / Helm)' {
+      runtime nodeFhir 'Local Identifiable FHIR Store + Connectors (T1)' {
+        instanceOf yamicc.hapiFhir
+      }
+      runtime nodePseudo 'De-identifier & Pseudonym Key Vault (T2)' {
+        instanceOf yamicc.backendApi.pseudonymiser
+      }
+      runtime nodeAi 'Local Text-Level AI Extractor · TB4' {
+        instanceOf yamicc.aiWorker
+      }
+      runtime nodeLlm 'Hospital-Local Open-Weight LLM' {
+        instanceOf ollama
+      }
+    }
+  }
+
+  zone euCentralZone 'Zones Z2 & Z3 — Central Coordination Layer (EU Sovereign Cloud · Pseudonymised Only)' {
+    host centralPortalHost 'Web Portal Tier · TB1 (OIDC + MFA)' {
+      instanceOf yamicc.flutterApp
+    }
+
+    docker centralCore 'Central Application & Policy Tier · TB2 (Outbound-Only mTLS from Node)' {
+      runtime centralApi 'Application API + RBAC / Purpose Policy Engine' {
+        instanceOf yamicc.backendApi
+      }
+      runtime centralDb 'Operational, Pseudonymised & Audit PostgreSQL · TB5' {
+        instanceOf yamicc.postgres
+      }
+      runtime centralAnchor 'Off-System Audit Head Anchor' {
+        instanceOf yamicc.auditAnchor
+      }
+    }
+  }
+
+  zone externalZone 'External Consumers · TB6 (Service Boundary Only)' {
+    host sponsorHost 'Sponsor EDC / Regulatory Portal' {
+      instanceOf externalEdc
+    }
+    host vocabHost 'Pinned Clinical Terminology Service' {
+      instanceOf terminologySvc
+    }
+  }
+}

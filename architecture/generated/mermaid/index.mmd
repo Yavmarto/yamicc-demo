@@ -1,0 +1,40 @@
+---
+title: "C4 L1 — Yamicc System Context"
+---
+graph TB
+  Nurse@{ icon: "fa:user", shape: rounded, label: "Research Nurse / Data Manager" }
+  Pi@{ icon: "fa:user", shape: rounded, label: "Principal Investigator (PI)" }
+  Monitor@{ icon: "fa:user", shape: rounded, label: "CRA / Clinical Monitor" }
+  Patient@{ icon: "fa:user", shape: rounded, label: "Study Patient" }
+  Sponsor@{ icon: "fa:user", shape: rounded, label: "Sponsor / Regulatory Authority" }
+  HospitalEhr@{ shape: rectangle, label: "Hospital EHR & Clinical Systems" }
+  Yamicc@{ shape: rectangle, label: "Yamicc Clinical Data Platform" }
+  Ollama@{ shape: rectangle, label: "Local Ollama LLM Runtime" }
+  ExternalEdc@{ shape: rectangle, label: "External EDC / Regulatory Consumer" }
+  TerminologySvc@{ shape: rectangle, label: "Terminology Services" }
+  Nurse -- "`reviews AI proposals, triggers
+sync/runs, closes queries`" --> Yamicc
+  Pi -- "`oversees enrolment,
+reviews proposals,
+manages queries, exports`" --> Yamicc
+  Monitor -- "`performs SDV, opens/closes
+queries, verifies audit chain`" --> Yamicc
+  Patient -. "`receives oncology care
+& grants trial consent`" .-> HospitalEhr
+  HospitalEhr -- "`exposes clinical resources (FHIR
+R4 / HL7v2 / CSV in target)`" --> Yamicc
+  Yamicc -. "`[...]`" .-> Ollama
+  Sponsor -. "`reviews trial datasets &
+regulatory submissions`" .-> ExternalEdc
+  Yamicc -. "`[...]`" .-> ExternalEdc
+  Yamicc -- "`references pinned
+clinical code systems`" --> TerminologySvc
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class HospitalEhr,Ollama,ExternalEdc,TerminologySvc muted
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class Yamicc primary
+  linkStyle 0,1,2 stroke:#3b82f6
+  linkStyle 3,6 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 4,8 stroke:#15803d
+  linkStyle 5 stroke:#6366f1,stroke-dasharray:8 4
+  linkStyle 7 stroke:#15803d,stroke-dasharray:8 4

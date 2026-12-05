@@ -1,0 +1,64 @@
+---
+title: "C4 L2 — Yamicc Containers"
+---
+graph LR
+  Nurse@{ icon: "fa:user", shape: rounded, label: "Research Nurse / Data Manager" }
+  Pi@{ icon: "fa:user", shape: rounded, label: "Principal Investigator (PI)" }
+  Monitor@{ icon: "fa:user", shape: rounded, label: "CRA / Clinical Monitor" }
+  HospitalEhr@{ shape: rectangle, label: "Hospital EHR & Clinical Systems" }
+  subgraph Yamicc["`Yamicc Clinical Data Platform`"]
+    Yamicc.FlutterApp@{ shape: rounded, label: "Flutter Web / Desktop App" }
+    Yamicc.AiWorker@{ shape: rectangle, label: "AI Extraction Worker" }
+    Yamicc.BackendApi@{ shape: rectangle, label: "FastAPI Backend API" }
+    Yamicc.HapiFhir@{ shape: rectangle, label: "HAPI FHIR R4 Server" }
+    Yamicc.AuditAnchor@{ shape: disk, label: "External Audit Head Anchor" }
+    Yamicc.Postgres@{ shape: cylinder, label: "PostgreSQL 16" }
+  end
+  Ollama@{ shape: rectangle, label: "Local Ollama LLM Runtime" }
+  TerminologySvc@{ shape: rectangle, label: "Terminology Services" }
+  ExternalEdc@{ shape: rectangle, label: "External EDC / Regulatory Consumer" }
+  Nurse -- "`reviews AI proposals, triggers
+sync/runs, closes queries`" --> Yamicc.FlutterApp
+  Pi -- "`oversees enrolment,
+reviews proposals,
+manages queries, exports`" --> Yamicc.FlutterApp
+  Monitor -- "`performs SDV, opens/closes
+queries, verifies audit chain`" --> Yamicc.FlutterApp
+  HospitalEhr -- "`exposes clinical resources (FHIR
+R4 / HL7v2 / CSV in target)`" --> Yamicc.HapiFhir
+  Yamicc.FlutterApp -. "`[...]`" .-> Yamicc.BackendApi
+  Yamicc.BackendApi -- "`reads/writes via psycopg
+(yammic_app role, TB5)`" --> Yamicc.Postgres
+  Yamicc.BackendApi -- "`pulls FHIR R4 resources
+& pushes verified Bundles`" --> Yamicc.HapiFhir
+  Yamicc.BackendApi -- "`writes periodic audit
+chain head hash`" --> Yamicc.AuditAnchor
+  Yamicc.AiWorker -- "`polls queued runs & posts
+proposals (service JWT, TB4)`" --> Yamicc.BackendApi
+  Yamicc.HapiFhir -- "`stores FHIR JPA entities
+(hapi DB, role hapi)`" --> Yamicc.Postgres
+  Yamicc.BackendApi -. "`exports verified-only CDISC
+ODM & FHIR R4 Bundles`" .-> ExternalEdc
+  Yamicc.AiWorker -. "`requests JSON-schema
+constrained extraction (local)`" .-> Ollama
+  Yamicc.AiWorker -- "`references pinned
+clinical code systems`" --> TerminologySvc
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class HospitalEhr,Ollama,TerminologySvc,ExternalEdc muted
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class Yamicc.FlutterApp sky
+  classDef indigo fill:#6366f1,stroke:#4f46e5,color:#eef2ff
+  class Yamicc.AiWorker indigo
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class Yamicc.BackendApi,Yamicc.HapiFhir blue
+  classDef gray fill:#737373,stroke:#525252,color:#fafafa
+  class Yamicc.AuditAnchor gray
+  classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
+  class Yamicc.Postgres slate
+  linkStyle 0,1,2,8 stroke:#3b82f6
+  linkStyle 3,6,12 stroke:#15803d
+  linkStyle 4 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 5,9 stroke:#64748b
+  linkStyle 7 stroke:#b45309
+  linkStyle 10 stroke:#15803d,stroke-dasharray:8 4
+  linkStyle 11 stroke:#6366f1,stroke-dasharray:8 4

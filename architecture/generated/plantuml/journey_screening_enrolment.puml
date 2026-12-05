@@ -1,0 +1,87 @@
+@startuml
+title "Journey 2 — Screening & Enrolment"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<Patient>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<HospitalEhr>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccBackendApiFhirSync>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccHapiFhir>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<YamiccBackendApiPseudonymiser>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresClinicalOperationalDb>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+skinparam person<<Pi>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppDashboardScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiCoreRoutes>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppParticipantScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+person "==Study Patient\n\nOncology trial subject whose clinical records reside in the hospital EHR and who provides granular study consent." <<Patient>> as Patient
+rectangle "==Hospital EHR & Clinical Systems\n<size:10>[ChipSoft HiX / Epic / HL7v2 / FHIR R4 / CSV]</size>\n\nSource of patient clinical records, pathology/radiology reports, lab results, and consent. Platform never writes back to EHR." <<HospitalEhr>> as HospitalEhr
+rectangle "==FHIR Sync & Normaliser\n<size:10>[backend/app/ingest/fhir.py · sync.py]</size>\n\nPulls Patient, Condition, Observation, MedicationAdministration, DocumentReference from HAPI FHIR R4; stores fhir_fact and source_document; queues AI runs." <<YamiccBackendApiFhirSync>> as YamiccBackendApiFhirSync
+rectangle "==HAPI FHIR R4 Server\n<size:10>[HAPI FHIR JPA R4 (:8090) · Docker]</size>\n\nLocal FHIR R4 server seeded with synthetic oncology patients (fhir-seed/load.py) for live ingest sync and FHIR Bundle export push." <<YamiccHapiFhir>> as YamiccHapiFhir
+rectangle "==HMAC Pseudonymiser\n<size:10>[backend/app/ingest/pseudo.py]</size>\n\nIrreversibly hashes hospital MRN with PSEUDONYM_KEY into pseudonym_map; strips direct identifiers before storage." <<YamiccBackendApiPseudonymiser>> as YamiccBackendApiPseudonymiser
+database "==Operational Study & eCRF Tables\n<size:10>[study, site, app_user, participant, visit, ecrf_field, source_document, ecrf_value, data_query]</size>\n\nPseudonymised cohort, visits, source documents, verified eCRF values, SDV flags, and data queries." <<YamiccPostgresClinicalOperationalDb>> as YamiccPostgresClinicalOperationalDb
+person "==Principal Investigator (PI)\n\nOversees study enrolment, reviews AI proposals, opens and closes data queries, approves exports." <<Pi>> as Pi
+rectangle "==Study Dashboard Screen\n<size:10>[app/lib/features/dashboard/dashboard_screen.dart]</size>\n\nStudy KPIs: enrolment vs target, eCRF completeness, AI acceptance rate, needs attention, open queries, SDV, audit count." <<YamiccFlutterAppDashboardScreen>> as YamiccFlutterAppDashboardScreen
+rectangle "==Core Clinical & Review Router\n<size:10>[backend/app/routes.py]</size>\n\nEndpoints for /auth/login, /me, /studies/{id}/dashboard, /participants, /documents, /extractions/{id}/decision, /ecrf/{field}/sdv, /queries, /audit, /runs (+ SSE /events)." <<YamiccBackendApiCoreRoutes>> as YamiccBackendApiCoreRoutes
+rectangle "==Participant & eCRF Screen\n<size:10>[app/lib/features/participant/participant_screen.dart]</size>\n\nParticipant list, visits, source documents, verified eCRF values, SDV sign-off (monitor), and data queries." <<YamiccFlutterAppParticipantScreen>> as YamiccFlutterAppParticipantScreen
+
+Patient .[#8D8D8D,thickness=2].> HospitalEhr : <color:#8D8D8D>1. Diagnosed & screened for oncology \n<color:#8D8D8D>trial
+HospitalEhr .[#15803d,thickness=2].> YamiccHapiFhir : <color:#15803d>2. Publishes ResearchSubject / Patient / \n<color:#15803d>Condition
+YamiccBackendApiFhirSync .[#15803d,thickness=2].> YamiccHapiFhir : <color:#15803d>3. Syncs newly arrived patient bundle
+YamiccBackendApiFhirSync .[#8D8D8D,thickness=2].> YamiccBackendApiPseudonymiser : <color:#8D8D8D>4. Assigns study pseudonym (e.g. \n<color:#8D8D8D>GBM-NL-005)
+YamiccBackendApiFhirSync .[#8D8D8D,thickness=2].> YamiccPostgresClinicalOperationalDb : <color:#8D8D8D>5. Creates participant, site link, \n<color:#8D8D8D>visits & eCRF template
+Pi .[#8D8D8D,thickness=2].> YamiccFlutterAppDashboardScreen : <color:#8D8D8D>6. Reviews enrolment vs target KPIs
+YamiccFlutterAppDashboardScreen .[#8D8D8D,thickness=2].> YamiccBackendApiCoreRoutes : <color:#8D8D8D>7. GET /studies/{id}/dashboard
+YamiccBackendApiCoreRoutes .[#8D8D8D,thickness=2].> YamiccPostgresClinicalOperationalDb : <color:#8D8D8D>8. Aggregates enrolled count & \n<color:#8D8D8D>completeness
+Pi .[#8D8D8D,thickness=2].> YamiccFlutterAppParticipantScreen : <color:#8D8D8D>9. Opens participant profile & visit \n<color:#8D8D8D>schedule
+YamiccFlutterAppParticipantScreen .[#8D8D8D,thickness=2].> YamiccBackendApiCoreRoutes : <color:#8D8D8D>10. GET /participants/{pid} & /ecrf
+@enduml

@@ -1,0 +1,92 @@
+@startuml
+title "Journey 3 — Consent & Purpose-Scoped Access"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<Patient>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<HospitalEhr>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccBackendApiFhirSync>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccHapiFhir>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam database<<YamiccPostgresIngestStore>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+skinparam person<<Nurse>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppParticipantScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiCoreRoutes>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiSecurityAuth>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiAuditChain>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresAuditStore>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+person "==Study Patient\n\nOncology trial subject whose clinical records reside in the hospital EHR and who provides granular study consent." <<Patient>> as Patient
+rectangle "==Hospital EHR & Clinical Systems\n<size:10>[ChipSoft HiX / Epic / HL7v2 / FHIR R4 / CSV]</size>\n\nSource of patient clinical records, pathology/radiology reports, lab results, and consent. Platform never writes back to EHR." <<HospitalEhr>> as HospitalEhr
+rectangle "==FHIR Sync & Normaliser\n<size:10>[backend/app/ingest/fhir.py · sync.py]</size>\n\nPulls Patient, Condition, Observation, MedicationAdministration, DocumentReference from HAPI FHIR R4; stores fhir_fact and source_document; queues AI runs." <<YamiccBackendApiFhirSync>> as YamiccBackendApiFhirSync
+rectangle "==HAPI FHIR R4 Server\n<size:10>[HAPI FHIR JPA R4 (:8090) · Docker]</size>\n\nLocal FHIR R4 server seeded with synthetic oncology patients (fhir-seed/load.py) for live ingest sync and FHIR Bundle export push." <<YamiccHapiFhir>> as YamiccHapiFhir
+database "==FHIR Ingest & Pseudonym Tables\n<size:10>[fhir_sync_run, pseudonym_map, fhir_fact]</size>\n\nSync run telemetry, keyed MRN HMAC map (unreadable via API), and normalized FHIR facts." <<YamiccPostgresIngestStore>> as YamiccPostgresIngestStore
+person "==Research Nurse / Data Manager\n\nReviews AI extraction proposals (Accept/Correct/Reject/Defer), triggers FHIR sync and AI runs, closes data queries." <<Nurse>> as Nurse
+rectangle "==Participant & eCRF Screen\n<size:10>[app/lib/features/participant/participant_screen.dart]</size>\n\nParticipant list, visits, source documents, verified eCRF values, SDV sign-off (monitor), and data queries." <<YamiccFlutterAppParticipantScreen>> as YamiccFlutterAppParticipantScreen
+rectangle "==Core Clinical & Review Router\n<size:10>[backend/app/routes.py]</size>\n\nEndpoints for /auth/login, /me, /studies/{id}/dashboard, /participants, /documents, /extractions/{id}/decision, /ecrf/{field}/sdv, /queries, /audit, /runs (+ SSE /events)." <<YamiccBackendApiCoreRoutes>> as YamiccBackendApiCoreRoutes
+rectangle "==Auth & RBAC Guard\n<size:10>[backend/app/security.py]</size>\n\nHS256 JWT issuance/verification (8h TTL), PBKDF2 password hashing, server-side role checks (nurse, pi, monitor, service)." <<YamiccBackendApiSecurityAuth>> as YamiccBackendApiSecurityAuth
+rectangle "==Hash-Chained Audit Service\n<size:10>[backend/app/audit.py]</size>\n\nComputes SHA-256(prev_hash + canonical_json) under pg_advisory_xact_lock; verifies full chain and writes external head anchor." <<YamiccBackendApiAuditChain>> as YamiccBackendApiAuditChain
+database "==Append-Only Audit Chain Table\n<size:10>[audit_event + immutability triggers]</size>\n\nSHA-256 hash-chained ledger; PostgreSQL BEFORE UPDATE/DELETE/TRUNCATE triggers enforce immutability." <<YamiccPostgresAuditStore>> as YamiccPostgresAuditStore
+
+Patient .[#8D8D8D,thickness=2].> HospitalEhr : <color:#8D8D8D>1. Grants granular, revocable trial \n<color:#8D8D8D>consent
+HospitalEhr .[#15803d,thickness=2].> YamiccHapiFhir : <color:#15803d>2. Records FHIR Consent resource
+YamiccBackendApiFhirSync .[#15803d,thickness=2].> YamiccHapiFhir : <color:#15803d>3. Evaluates consent scope before \n<color:#15803d>ingest/sharing
+YamiccBackendApiFhirSync .[#8D8D8D,thickness=2].> YamiccPostgresIngestStore : <color:#8D8D8D>4. Stores only consented pseudonymised \n<color:#8D8D8D>facts
+Nurse .[#8D8D8D,thickness=2].> YamiccFlutterAppParticipantScreen : <color:#8D8D8D>5. Requests participant clinical records
+YamiccFlutterAppParticipantScreen .[#8D8D8D,thickness=2].> YamiccBackendApiCoreRoutes : <color:#8D8D8D>6. GET /participants/{pid}/documents \n<color:#8D8D8D>(Bearer JWT)
+YamiccBackendApiCoreRoutes .[#8D8D8D,thickness=2].> YamiccBackendApiSecurityAuth : <color:#8D8D8D>7. Enforces server-side RBAC & \n<color:#8D8D8D>purpose/site policy (TB1)
+YamiccBackendApiCoreRoutes .[#8D8D8D,thickness=2].> YamiccBackendApiAuditChain : <color:#8D8D8D>8. Records access/consent audit event
+YamiccBackendApiAuditChain .[#b45309,thickness=2].> YamiccPostgresAuditStore : <color:#b45309>9. Appends immutable audit_event
+@enduml

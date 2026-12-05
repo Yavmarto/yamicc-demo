@@ -1,0 +1,86 @@
+@startuml
+title "Journey 5 — Verified-Only Export (CDISC ODM & FHIR R4)"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<Pi>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppExportScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiExportRoutes>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiSecurityAuth>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiOdmExporter>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiFhirExporter>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresClinicalOperationalDb>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+skinparam rectangle<<YamiccHapiFhir>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<YamiccBackendApiAuditChain>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<ExternalEdc>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+person "==Principal Investigator (PI)\n\nOversees study enrolment, reviews AI proposals, opens and closes data queries, approves exports." <<Pi>> as Pi
+rectangle "==Export Screen\n<size:10>[app/lib/features/export/export_screen.dart]</size>\n\nDownloads verified-only CDISC ODM 1.3.2 XML and FHIR R4 Bundles, or pushes FHIR Bundle to HAPI." <<YamiccFlutterAppExportScreen>> as YamiccFlutterAppExportScreen
+rectangle "==Export Router\n<size:10>[backend/app/export/routes.py]</size>\n\nEndpoints for GET /studies/{id}/export/odm, GET /participants/{pid}/export/fhir, POST /participants/{pid}/export/fhir/push." <<YamiccBackendApiExportRoutes>> as YamiccBackendApiExportRoutes
+rectangle "==Auth & RBAC Guard\n<size:10>[backend/app/security.py]</size>\n\nHS256 JWT issuance/verification (8h TTL), PBKDF2 password hashing, server-side role checks (nurse, pi, monitor, service)." <<YamiccBackendApiSecurityAuth>> as YamiccBackendApiSecurityAuth
+rectangle "==CDISC ODM 1.3.2 Exporter\n<size:10>[backend/app/export/odm.py · xsd/ODM1-3-2.xsd]</size>\n\nSerializes verified eCRF values only into XSD-validated CDISC ODM 1.3.2 XML." <<YamiccBackendApiOdmExporter>> as YamiccBackendApiOdmExporter
+rectangle "==FHIR R4 Bundle Exporter\n<size:10>[backend/app/export/fhir_export.py]</size>\n\nBuilds FHIR R4 QuestionnaireResponse + Observation + Provenance Bundle from verified eCRF values only." <<YamiccBackendApiFhirExporter>> as YamiccBackendApiFhirExporter
+database "==Operational Study & eCRF Tables\n<size:10>[study, site, app_user, participant, visit, ecrf_field, source_document, ecrf_value, data_query]</size>\n\nPseudonymised cohort, visits, source documents, verified eCRF values, SDV flags, and data queries." <<YamiccPostgresClinicalOperationalDb>> as YamiccPostgresClinicalOperationalDb
+rectangle "==HAPI FHIR R4 Server\n<size:10>[HAPI FHIR JPA R4 (:8090) · Docker]</size>\n\nLocal FHIR R4 server seeded with synthetic oncology patients (fhir-seed/load.py) for live ingest sync and FHIR Bundle export push." <<YamiccHapiFhir>> as YamiccHapiFhir
+rectangle "==Hash-Chained Audit Service\n<size:10>[backend/app/audit.py]</size>\n\nComputes SHA-256(prev_hash + canonical_json) under pg_advisory_xact_lock; verifies full chain and writes external head anchor." <<YamiccBackendApiAuditChain>> as YamiccBackendApiAuditChain
+rectangle "==External EDC / Regulatory Consumer\n<size:10>[CDISC ODM 1.3.2 XML / FHIR R4 Bundle]</size>\n\nDownstream sponsor EDC or regulatory review system consuming verified-only exports (never unverified AI proposals)." <<ExternalEdc>> as ExternalEdc
+
+Pi .[#8D8D8D,thickness=2].> YamiccFlutterAppExportScreen : <color:#8D8D8D>1. Requests CDISC ODM XML or FHIR R4 \n<color:#8D8D8D>Bundle
+YamiccFlutterAppExportScreen .[#8D8D8D,thickness=2].> YamiccBackendApiExportRoutes : <color:#8D8D8D>2. GET /studies/{id}/export/odm or \n<color:#8D8D8D>/participants/{pid}/export/fhir
+YamiccBackendApiExportRoutes .[#8D8D8D,thickness=2].> YamiccBackendApiSecurityAuth : <color:#8D8D8D>3. Verifies JWT & permissions
+YamiccBackendApiExportRoutes .[#8D8D8D,thickness=2].> YamiccBackendApiOdmExporter : <color:#8D8D8D>4a. Serializes verified eCRF values to \n<color:#8D8D8D>ODM 1.3.2 XML
+YamiccBackendApiExportRoutes .[#8D8D8D,thickness=2].> YamiccBackendApiFhirExporter : <color:#8D8D8D>4b. Builds FHIR R4 QuestionnaireResponse \n<color:#8D8D8D>+ Observation + Provenance
+YamiccBackendApiOdmExporter .[#8D8D8D,thickness=2].> YamiccPostgresClinicalOperationalDb : <color:#8D8D8D>5. Queries verified ecrf_value only \n<color:#8D8D8D>(excludes AI proposals)
+YamiccBackendApiFhirExporter .[#15803d,thickness=2].> YamiccHapiFhir : <color:#15803d>6. Optional POST /export/fhir/push to \n<color:#15803d>FHIR server
+YamiccBackendApiExportRoutes .[#8D8D8D,thickness=2].> YamiccBackendApiAuditChain : <color:#8D8D8D>7. Appends export audit event
+YamiccBackendApiOdmExporter .[#15803d,thickness=2].> ExternalEdc : <color:#15803d>8. Delivers verified dataset to Sponsor \n<color:#15803d>EDC
+@enduml

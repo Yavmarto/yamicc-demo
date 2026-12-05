@@ -1,0 +1,86 @@
+@startuml
+title "C4 L1 — Yamicc System Context"
+top to bottom direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<Nurse>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<Pi>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<Monitor>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<Patient>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<Sponsor>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<HospitalEhr>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<Yamicc>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<Ollama>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<ExternalEdc>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<TerminologySvc>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+person "==Research Nurse / Data Manager\n\nReviews AI extraction proposals (Accept/Correct/Reject/Defer), triggers FHIR sync and AI runs, closes data queries." <<Nurse>> as Nurse
+person "==Principal Investigator (PI)\n\nOversees study enrolment, reviews AI proposals, opens and closes data queries, approves exports." <<Pi>> as Pi
+person "==CRA / Clinical Monitor\n\nRead-only on AI review; performs Source Data Verification (SDV), opens/closes data queries, inspects audit chain." <<Monitor>> as Monitor
+person "==Study Patient\n\nOncology trial subject whose clinical records reside in the hospital EHR and who provides granular study consent." <<Patient>> as Patient
+person "==Sponsor / Regulatory Authority\n\nReceives verified CDISC ODM/SDTM datasets and FHIR R4 bundles for trial oversight and regulatory submission." <<Sponsor>> as Sponsor
+rectangle "==Hospital EHR & Clinical Systems\n<size:10>[ChipSoft HiX / Epic / HL7v2 / FHIR R4 / CSV]</size>\n\nSource of patient clinical records, pathology/radiology reports, lab results, and consent. Platform never writes back to EHR." <<HospitalEhr>> as HospitalEhr
+rectangle "==Yamicc Clinical Data Platform\n\nClinical trial data platform (synthetic local demo + D8 hybrid reference architecture) with human-in-the-loop AI extraction, pseudonymised FHIR ingest, hash-chained audit trail, and verified-only CDISC ODM / FHIR exports." <<Yamicc>> as Yamicc
+rectangle "==Local Ollama LLM Runtime\n<size:10>[Ollama HTTP API (:11434) · qwen2.5:7b-instruct]</size>\n\nSelf-hosted local open-weight LLM for JSON-schema constrained eCRF extraction. Zero data leaves the machine." <<Ollama>> as Ollama
+rectangle "==External EDC / Regulatory Consumer\n<size:10>[CDISC ODM 1.3.2 XML / FHIR R4 Bundle]</size>\n\nDownstream sponsor EDC or regulatory review system consuming verified-only exports (never unverified AI proposals)." <<ExternalEdc>> as ExternalEdc
+rectangle "==Terminology Services\n<size:10>[SNOMED CT · LOINC · ICD-O-3 · NCIt · ATC · HGVS]</size>\n\nReference clinical vocabularies (Snowstorm / HAPI terminology / OHDSI Athena) pinned by edition version." <<TerminologySvc>> as TerminologySvc
+
+Nurse .[#3b82f6,thickness=2].> Yamicc : <color:#3b82f6>reviews AI proposals, triggers\n<color:#3b82f6>sync/runs, closes queries
+Pi .[#3b82f6,thickness=2].> Yamicc : <color:#3b82f6>oversees enrolment,\n<color:#3b82f6>reviews proposals,\n<color:#3b82f6>manages queries, exports
+Monitor .[#3b82f6,thickness=2].> Yamicc : <color:#3b82f6>performs SDV, opens/closes\n<color:#3b82f6>queries, verifies audit chain
+Patient .[#8D8D8D,thickness=2].> HospitalEhr : <color:#8D8D8D>receives oncology care\n<color:#8D8D8D>& grants trial consent
+HospitalEhr .[#15803d,thickness=2].> Yamicc : <color:#15803d>exposes clinical resources (FHIR\n<color:#15803d>R4 / HL7v2 / CSV in target)
+Yamicc .[#6366f1,thickness=2].> Ollama : <color:#6366f1>[...]
+Sponsor .[#8D8D8D,thickness=2].> ExternalEdc : <color:#8D8D8D>reviews trial datasets &\n<color:#8D8D8D>regulatory submissions
+Yamicc .[#15803d,thickness=2].> ExternalEdc : <color:#15803d>[...]
+Yamicc .[#15803d,thickness=2].> TerminologySvc : <color:#15803d>references pinned\n<color:#15803d>clinical code systems
+@enduml

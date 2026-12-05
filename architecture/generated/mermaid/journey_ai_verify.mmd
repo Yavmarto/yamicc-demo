@@ -1,0 +1,56 @@
+---
+title: "Journey 4 — AI Proposal to Human Verification & SDV"
+---
+graph LR
+  YamiccAiWorkerWorkerService@{ shape: rectangle, label: "Run Queue Poller & Orchestrator" }
+  YamiccAiWorkerApiBridge@{ shape: rectangle, label: "Service API Client" }
+  YamiccBackendApiCoreRoutes@{ shape: rectangle, label: "Core Clinical & Review Router" }
+  YamiccAiWorkerOllamaProvider@{ shape: rectangle, label: "Ollama LLM Provider" }
+  Ollama@{ shape: rectangle, label: "Local Ollama LLM Runtime" }
+  YamiccAiWorkerSpanVerifier@{ shape: rectangle, label: "Evidence Span Locator" }
+  YamiccPostgresAiExtractionDb@{ shape: disk, label: "AI Runs & Review Tables" }
+  YamiccFlutterAppReviewStore@{ shape: disk, label: "Review State Store" }
+  Nurse@{ icon: "fa:user", shape: rounded, label: "Research Nurse / Data Manager" }
+  YamiccFlutterAppReviewScreen@{ shape: rounded, label: "AI Review Workbench (UI-005)" }
+  YamiccPostgresClinicalOperationalDb@{ shape: disk, label: "Operational Study & eCRF Tables" }
+  YamiccBackendApiAuditChain@{ shape: rectangle, label: "Hash-Chained Audit Service" }
+  Monitor@{ icon: "fa:user", shape: rounded, label: "CRA / Clinical Monitor" }
+  YamiccFlutterAppParticipantScreen@{ shape: rounded, label: "Participant & eCRF Screen" }
+  YamiccAiWorkerWorkerService -. "`1. Polls GET /runs?status=queued 
+(service JWT, TB4)`" .-> YamiccBackendApiCoreRoutes
+  YamiccAiWorkerWorkerService -. "`2. Fetches source text & eCRF schema`" .-> YamiccBackendApiCoreRoutes
+  YamiccAiWorkerOllamaProvider -. "`3. Extracts structured fields 
+(qwen2.5:7b-instruct, temp 0)`" .-> Ollama
+  YamiccAiWorkerOllamaProvider -. "`4. Locates exact [start, end] evidence 
+quote`" .-> YamiccAiWorkerSpanVerifier
+  YamiccAiWorkerApiBridge -- "`5. POST /runs/{id}/extractions 
+(proposals + abstentions)`" --> YamiccBackendApiCoreRoutes
+  YamiccBackendApiCoreRoutes -. "`6. Validates span == stored text (422 if 
+mismatch), saves proposals`" .-> YamiccPostgresAiExtractionDb
+  YamiccBackendApiCoreRoutes -. "`7. Streams progress via SSE 
+/runs/{id}/events`" .-> YamiccFlutterAppReviewStore
+  Nurse -. "`8. Inspects highlighted span & chooses 
+Accept/Correct/Reject/Defer`" .-> YamiccFlutterAppReviewScreen
+  YamiccFlutterAppReviewScreen -. "`9. POST /extractions/{eid}/decision`" .-> YamiccBackendApiCoreRoutes
+  YamiccBackendApiCoreRoutes -. "`10. Writes verified ecrf_value (human 
+gate; rejects Accept on abstain)`" .-> YamiccPostgresClinicalOperationalDb
+  YamiccBackendApiCoreRoutes -. "`11. Appends extraction.decision + 
+ecrf.value_set in one TX`" .-> YamiccBackendApiAuditChain
+  Monitor -. "`12. Performs Source Data Verification 
+(SDV)`" .-> YamiccFlutterAppParticipantScreen
+  YamiccFlutterAppParticipantScreen -. "`13. POST 
+/participants/{pid}/ecrf/{field}/sdv 
+(monitor-only)`" .-> YamiccBackendApiCoreRoutes
+  classDef secondary fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccAiWorkerWorkerService,YamiccAiWorkerApiBridge,YamiccBackendApiCoreRoutes,YamiccAiWorkerOllamaProvider,YamiccAiWorkerSpanVerifier,YamiccBackendApiAuditChain secondary
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class Ollama muted
+  classDef gray fill:#737373,stroke:#525252,color:#fafafa
+  class YamiccPostgresAiExtractionDb,YamiccPostgresClinicalOperationalDb gray
+  classDef indigo fill:#6366f1,stroke:#4f46e5,color:#eef2ff
+  class YamiccFlutterAppReviewStore indigo
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterAppReviewScreen,YamiccFlutterAppParticipantScreen sky
+  linkStyle 0,1,3,5,6,7,8,9,10,11,12 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 2 stroke:#6366f1,stroke-dasharray:8 4
+  linkStyle 4 stroke:#3b82f6

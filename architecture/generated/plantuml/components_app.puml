@@ -1,0 +1,156 @@
+@startuml
+title "C4 L3 — Flutter App Components"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<Nurse>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<Pi>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<Monitor>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppAppEntry>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppAppShell>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppLoginScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppDashboardScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppParticipantScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppReviewScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppAuditScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppIntegrationsScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppAiQualityScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppExportScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppUiKit>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccFlutterAppReviewStore>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<YamiccFlutterAppApiClient>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccFlutterAppSessionStore>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<YamiccBackendApi>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+person "==Research Nurse / Data Manager\n\nReviews AI extraction proposals (Accept/Correct/Reject/Defer), triggers FHIR sync and AI runs, closes data queries." <<Nurse>> as Nurse
+person "==Principal Investigator (PI)\n\nOversees study enrolment, reviews AI proposals, opens and closes data queries, approves exports." <<Pi>> as Pi
+person "==CRA / Clinical Monitor\n\nRead-only on AI review; performs Source Data Verification (SDV), opens/closes data queries, inspects audit chain." <<Monitor>> as Monitor
+rectangle "Flutter Web / Desktop App" <<YamiccFlutterApp>> as YamiccFlutterApp {
+  skinparam RectangleBorderColor<<YamiccFlutterApp>> #0284c7
+  skinparam RectangleFontColor<<YamiccFlutterApp>> #0284c7
+  skinparam RectangleBorderStyle<<YamiccFlutterApp>> dashed
+
+  rectangle "==App Entry & Router\n<size:10>[app/lib/main.dart]</size>\n\nBootstraps session, theme tokens, and named routes." <<YamiccFlutterAppAppEntry>> as YamiccFlutterAppAppEntry
+  rectangle "==Navigation Shell\n<size:10>[app/lib/shell/shell.dart]</size>\n\nRole-aware navigation rail with pending AI review badge and synthetic-data disclaimer banner." <<YamiccFlutterAppAppShell>> as YamiccFlutterAppAppShell
+  rectangle "==Login Screen\n<size:10>[app/lib/features/login/login_screen.dart]</size>\n\nAuthenticates nurse, pi, or monitor against POST /auth/login." <<YamiccFlutterAppLoginScreen>> as YamiccFlutterAppLoginScreen
+  rectangle "==Study Dashboard Screen\n<size:10>[app/lib/features/dashboard/dashboard_screen.dart]</size>\n\nStudy KPIs: enrolment vs target, eCRF completeness, AI acceptance rate, needs attention, open queries, SDV, audit count." <<YamiccFlutterAppDashboardScreen>> as YamiccFlutterAppDashboardScreen
+  rectangle "==Participant & eCRF Screen\n<size:10>[app/lib/features/participant/participant_screen.dart]</size>\n\nParticipant list, visits, source documents, verified eCRF values, SDV sign-off (monitor), and data queries." <<YamiccFlutterAppParticipantScreen>> as YamiccFlutterAppParticipantScreen
+  rectangle "==AI Review Workbench (UI-005)\n<size:10>[app/lib/features/review/review_screen.dart]</size>\n\nThree-column human-in-the-loop review: source document with highlighted evidence spans, AI proposals, target eCRF field (Accept/Correct/Reject/Defer)." <<YamiccFlutterAppReviewScreen>> as YamiccFlutterAppReviewScreen
+  rectangle "==Audit Trail Screen\n<size:10>[app/lib/features/audit/audit_screen.dart]</size>\n\nPaginated tamper-evident audit log viewer and one-click SHA-256 chain verification." <<YamiccFlutterAppAuditScreen>> as YamiccFlutterAppAuditScreen
+  rectangle "==Integrations & FHIR Sync Screen\n<size:10>[app/lib/features/integrations/integrations_screen.dart]</size>\n\nTriggers full/incremental HAPI FHIR sync runs and displays sync history and counts." <<YamiccFlutterAppIntegrationsScreen>> as YamiccFlutterAppIntegrationsScreen
+  rectangle "==AI Quality & Eval Screen\n<size:10>[app/lib/features/ai_quality/ai_quality_screen.dart]</size>\n\nDisplays AI providers, prompt registry versions, run history, and gold-set evaluation metrics." <<YamiccFlutterAppAiQualityScreen>> as YamiccFlutterAppAiQualityScreen
+  rectangle "==Export Screen\n<size:10>[app/lib/features/export/export_screen.dart]</size>\n\nDownloads verified-only CDISC ODM 1.3.2 XML and FHIR R4 Bundles, or pushes FHIR Bundle to HAPI." <<YamiccFlutterAppExportScreen>> as YamiccFlutterAppExportScreen
+  rectangle "==Shared UI Kit & Theme\n<size:10>[app/lib/theme/tokens.dart · app/lib/ui/*]</size>\n\nDesign tokens, async state helpers, file download, formatting, and shared widgets." <<YamiccFlutterAppUiKit>> as YamiccFlutterAppUiKit
+  database "==Review State Store\n<size:10>[app/lib/features/review/review_store.dart]</size>\n\nManages extraction proposals, SSE run progress, and optimistic review updates." <<YamiccFlutterAppReviewStore>> as YamiccFlutterAppReviewStore
+  rectangle "==HTTP / SSE API Client\n<size:10>[app/lib/api/api.dart]</size>\n\nTyped REST client (live backend or read-only offline snapshot fallback)." <<YamiccFlutterAppApiClient>> as YamiccFlutterAppApiClient
+  database "==Session & Auth Store\n<size:10>[app/lib/data/session.dart]</size>\n\nHolds Bearer JWT, active user role, and pending review count." <<YamiccFlutterAppSessionStore>> as YamiccFlutterAppSessionStore
+}
+rectangle "==FastAPI Backend API\n<size:10>[Python 3 / FastAPI / Uvicorn (:8000) · backend/app]</size>\n\nOwns all domain state and rules: JWT auth, RBAC, eCRF values, AI span validation, FHIR ingest/pseudonymisation, ODM/FHIR export, and hash-chained audit." <<YamiccBackendApi>> as YamiccBackendApi
+
+YamiccFlutterAppAppEntry .[#8D8D8D,thickness=2].> YamiccFlutterAppAppShell : <color:#8D8D8D>mounts authenticated workspace
+YamiccFlutterAppAppEntry .[#8D8D8D,thickness=2].> YamiccFlutterAppLoginScreen : <color:#8D8D8D>routes unauthenticated users
+YamiccFlutterAppAppShell .[#8D8D8D,thickness=2].> YamiccFlutterAppDashboardScreen : <color:#8D8D8D>navigates (/)
+YamiccFlutterAppAppShell .[#8D8D8D,thickness=2].> YamiccFlutterAppParticipantScreen : <color:#8D8D8D>navigates (/participants)
+YamiccFlutterAppAppShell .[#8D8D8D,thickness=2].> YamiccFlutterAppReviewScreen : <color:#8D8D8D>navigates (/review)
+YamiccFlutterAppAppShell .[#8D8D8D,thickness=2].> YamiccFlutterAppAuditScreen : <color:#8D8D8D>navigates (/audit)
+YamiccFlutterAppAppShell .[#8D8D8D,thickness=2].> YamiccFlutterAppIntegrationsScreen : <color:#8D8D8D>navigates (/integrations)
+YamiccFlutterAppAppShell .[#8D8D8D,thickness=2].> YamiccFlutterAppAiQualityScreen : <color:#8D8D8D>navigates (/ai-quality)
+YamiccFlutterAppAppShell .[#8D8D8D,thickness=2].> YamiccFlutterAppExportScreen : <color:#8D8D8D>navigates (/export)
+YamiccFlutterAppAppShell .[#8D8D8D,thickness=2].> YamiccFlutterAppUiKit : <color:#8D8D8D>uses tokens & widgets
+YamiccFlutterAppLoginScreen .[#8D8D8D,thickness=2].> YamiccFlutterAppSessionStore : <color:#8D8D8D>stores JWT & role
+YamiccFlutterAppLoginScreen .[#8D8D8D,thickness=2].> YamiccFlutterAppApiClient : <color:#8D8D8D>POST /auth/login
+YamiccFlutterAppDashboardScreen .[#8D8D8D,thickness=2].> YamiccFlutterAppApiClient : <color:#8D8D8D>GET /studies/{id}/dashboard
+YamiccFlutterAppParticipantScreen .[#8D8D8D,thickness=2].> YamiccFlutterAppApiClient : <color:#8D8D8D>GET/POST participants,\n<color:#8D8D8D>eCRF, SDV, queries
+YamiccFlutterAppReviewScreen .[#8D8D8D,thickness=2].> YamiccFlutterAppReviewStore : <color:#8D8D8D>reads/mutates review state
+YamiccFlutterAppAuditScreen .[#8D8D8D,thickness=2].> YamiccFlutterAppApiClient : <color:#8D8D8D>GET /audit, /audit/verify
+YamiccFlutterAppIntegrationsScreen .[#8D8D8D,thickness=2].> YamiccFlutterAppApiClient : <color:#8D8D8D>GET/POST /integrations/fhir/*
+YamiccFlutterAppAiQualityScreen .[#8D8D8D,thickness=2].> YamiccFlutterAppApiClient : <color:#8D8D8D>GET /ai/providers,\n<color:#8D8D8D>prompts, runs, eval
+YamiccFlutterAppExportScreen .[#8D8D8D,thickness=2].> YamiccFlutterAppApiClient : <color:#8D8D8D>GET/POST /export/odm,\n<color:#8D8D8D>/export/fhir
+YamiccFlutterAppReviewStore .[#8D8D8D,thickness=2].> YamiccFlutterAppApiClient : <color:#8D8D8D>fetches proposals\n<color:#8D8D8D>& posts decisions
+YamiccFlutterAppApiClient .[#8D8D8D,thickness=2].> YamiccFlutterAppSessionStore : <color:#8D8D8D>reads Bearer JWT
+YamiccFlutterAppApiClient .[#3b82f6,thickness=2].> YamiccBackendApi : <color:#3b82f6>REST & SSE over localhost:8000
+Nurse .[#3b82f6,thickness=2].> YamiccFlutterApp : <color:#3b82f6>reviews AI proposals, triggers\n<color:#3b82f6>sync/runs, closes queries
+Pi .[#3b82f6,thickness=2].> YamiccFlutterApp : <color:#3b82f6>oversees enrolment,\n<color:#3b82f6>reviews proposals,\n<color:#3b82f6>manages queries, exports
+Monitor .[#3b82f6,thickness=2].> YamiccFlutterApp : <color:#3b82f6>performs SDV, opens/closes\n<color:#3b82f6>queries, verifies audit chain
+@enduml

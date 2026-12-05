@@ -1,0 +1,146 @@
+@startuml
+title "Domain Ontology — Clinical, Study, AI & Verification Concepts"
+top to bottom direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam rectangle<<OntologyPatient>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologyDataQuery>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologyExtractionRun>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologySdvSignOff>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologyAuditEvent>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologyPseudonymisedParticipant>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologyConsent>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologyHumanVerification>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologyVisit>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologyEnrolment>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologyAiProposal>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyStudy>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologyEvidenceSpan>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologySite>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologyEcrfField>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologyObservation>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologySourceDocument>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+rectangle "==Patient (Identifiable)\n<size:10>[Zone Z1 only · FHIR: Patient (local)]</size>\n\nIdentifiable hospital patient with MRN and demographics. Never leaves Hospital Data Node (Zone Z1); pseudonymised via HMAC before study ingestion." <<OntologyPatient>> as OntologyPatient
+rectangle "==Data Query\n<size:10>[Table: data_query]</size>\n\nOpen/closed data discrepancy ticket raised by PI or Monitor against a participant eCRF field at a site." <<OntologyDataQuery>> as OntologyDataQuery
+rectangle "==Extraction Run\n<size:10>[Table: extraction_run]</size>\n\nTracked execution of an AI provider (ollama or rules), pinned model ID, and SHA-256 prompt version over participant documents." <<OntologyExtractionRun>> as OntologyExtractionRun
+rectangle "==SDV Sign-Off\n<size:10>[Table: ecrf_value.sdv_by/sdv_at · FHIR: Provenance (SDV)]</size>\n\nMonitor-only Source Data Verification attestation confirming a verified eCRF value against source documentation." <<OntologySdvSignOff>> as OntologySdvSignOff
+rectangle "==Audit Event\n<size:10>[Table: audit_event · FHIR: AuditEvent (export)]</size>\n\nAppend-only, SHA-256 hash-chained ledger record capturing actor, role, action, before/after state, source (human|ai), model, and prompt version." <<OntologyAuditEvent>> as OntologyAuditEvent
+rectangle "==Pseudonymised Participant\n<size:10>[Table: participant, pseudonym_map · FHIR: Patient (pseudonymised)]</size>\n\nStudy-scoped pseudonymised subject (e.g. GBM-NL-001) linked to hospital MRN only via keyed HMAC in pseudonym_map." <<OntologyPseudonymisedParticipant>> as OntologyPseudonymisedParticipant
+rectangle "==Consent\n<size:10>[D9 FR-027 / FR-063 · FHIR: Consent + Policy Engine]</size>\n\nGranular, revocable patient consent governing permissible data sharing, research purpose, and institution-scoped access." <<OntologyConsent>> as OntologyConsent
+rectangle "==Human Verification (Review Decision)\n<size:10>[Table: review_decision · FHIR: Provenance (verified)]</size>\n\nMandatory human gate (Accept, Correct, Reject, Defer) by Nurse or PI that promotes an AI Proposal into a verified Observation." <<OntologyHumanVerification>> as OntologyHumanVerification
+rectangle "==Visit\n<size:10>[Table: visit · FHIR: Encounter · OMOP: VISIT_OCCURRENCE]</size>\n\nScheduled or clinical trial visit (baseline, surgery, follow-up, progression) contextualising observations and forms." <<OntologyVisit>> as OntologyVisit
+rectangle "==Enrolment\n<size:10>[Table: participant.enrolled_date/status · FHIR: ResearchSubject]</size>\n\nLifecycle binding of a pseudonymised participant to a Study and Site (screened, enrolled, active, withdrawn, completed)." <<OntologyEnrolment>> as OntologyEnrolment
+rectangle "==AI Proposal (Extraction)\n<size:10>[Table: extraction · FHIR: Provenance (proposal)]</size>\n\nUntrusted candidate field value or abstention with confidence score, proposed terminology code, and provenance. Never exported without human verification." <<OntologyAiProposal>> as OntologyAiProposal
+rectangle "==Study\n<size:10>[Table: study · FHIR: ResearchStudy · CDISC: Study]</size>\n\nClinical research protocol with phase, status, target enrolment, milestones, and ODM-shaped form library." <<OntologyStudy>> as OntologyStudy
+rectangle "==Evidence Span\n<size:10>[Table: extraction.span_start/end/evidence · FHIR: DocumentReference span ext.]</size>\n\nExact character-offset quote [start, end] verified by API against source_document.text (HTTP 422 on mismatch)." <<OntologyEvidenceSpan>> as OntologyEvidenceSpan
+rectangle "==Site\n<size:10>[Table: site · FHIR: Organization / Location]</size>\n\nParticipating hospital or oncology centre (e.g. Erasmus MC, UMC Utrecht, NKI-AVL) with local PI and site enrolment target." <<OntologySite>> as OntologySite
+rectangle "==eCRF Field Definition\n<size:10>[Table: ecrf_field · CDISC: ODM ItemDef · FHIR: Questionnaire.item]</size>\n\nVersioned case-report-form data element with label, section, value type, unit, required flag, terminology binding, and CDISC metadata." <<OntologyEcrfField>> as OntologyEcrfField
+rectangle "==Observation (Verified eCRF Value)\n<size:10>[Table: ecrf_value, fhir_fact · FHIR: Observation / Condition / MedicationAdministration]</size>\n\nHuman-verified clinical data point (e.g. MGMT promoter methylation, IDH1 status, KPS) with code, verifier, and optional SDV sign-off." <<OntologyObservation>> as OntologyObservation
+rectangle "==Source Document\n<size:10>[Table: source_document · FHIR: DocumentReference]</size>\n\nImmutable clinical document (pathology report, MRI report, clinical note) anchored by SHA-256 content hash." <<OntologySourceDocument>> as OntologySourceDocument
+
+OntologyStudy .[#8D8D8D,thickness=2].> OntologySite : <color:#8D8D8D>conducted at
+OntologyPatient .[#8D8D8D,thickness=2].> OntologyPseudonymisedParticipant : <color:#8D8D8D>pseudonymised to (HMAC, T2)
+OntologyPseudonymisedParticipant .[#8D8D8D,thickness=2].> OntologyEnrolment : <color:#8D8D8D>participates via
+OntologyEnrolment .[#8D8D8D,thickness=2].> OntologyStudy : <color:#8D8D8D>enrols in
+OntologyEnrolment .[#8D8D8D,thickness=2].> OntologySite : <color:#8D8D8D>managed at
+OntologyConsent .[#b45309,thickness=2].> OntologyEnrolment : <color:#b45309>authorises participation & sharing
+OntologyPseudonymisedParticipant .[#8D8D8D,thickness=2].> OntologyVisit : <color:#8D8D8D>attends
+OntologyPseudonymisedParticipant .[#8D8D8D,thickness=2].> OntologySourceDocument : <color:#8D8D8D>has clinical records
+OntologyStudy .[#8D8D8D,thickness=2].> OntologyEcrfField : <color:#8D8D8D>defines form schema
+OntologyConsent .[#b45309,thickness=2].> OntologyObservation : <color:#b45309>filters permitted secondary use
+OntologyVisit .[#8D8D8D,thickness=2].> OntologyObservation : <color:#8D8D8D>contextualises
+OntologyEcrfField .[#8D8D8D,thickness=2].> OntologyObservation : <color:#8D8D8D>structures
+OntologyObservation .[#6366f1,thickness=2].> OntologySourceDocument : <color:#6366f1>traceable to
+OntologyDataQuery .[#8D8D8D,thickness=2].> OntologySite : <color:#8D8D8D>assigned to
+OntologyDataQuery .[#8D8D8D,thickness=2].> OntologyObservation : <color:#8D8D8D>challenges / tracks discrepancy on
+OntologyExtractionRun .[#8D8D8D,thickness=2].> OntologySourceDocument : <color:#8D8D8D>processes
+OntologyExtractionRun .[#8D8D8D,thickness=2].> OntologyAiProposal : <color:#8D8D8D>produces
+OntologyAiProposal .[#8D8D8D,thickness=2].> OntologyEcrfField : <color:#8D8D8D>targets
+OntologyAiProposal .[#8D8D8D,thickness=2].> OntologyEvidenceSpan : <color:#8D8D8D>grounded by
+OntologyEvidenceSpan .[#6366f1,thickness=2].> OntologySourceDocument : <color:#6366f1>exact offset quote in
+OntologyHumanVerification .[#8D8D8D,thickness=2].> OntologyObservation : <color:#8D8D8D>promotes verified value to
+OntologyHumanVerification .[#b45309,thickness=2].> OntologyAiProposal : <color:#b45309>Accept / Correct / Reject / Defer
+OntologySdvSignOff .[#b45309,thickness=2].> OntologyObservation : <color:#b45309>verifies against\n<color:#b45309>source (monitor-only)
+OntologyAuditEvent .[#8D8D8D,thickness=2].> OntologyConsent : <color:#8D8D8D>records consent & access checks
+OntologyAuditEvent .[#8D8D8D,thickness=2].> OntologyObservation : <color:#8D8D8D>records eCRF value change & SDV
+OntologyAuditEvent .[#8D8D8D,thickness=2].> OntologyAiProposal : <color:#8D8D8D>records AI proposal\n<color:#8D8D8D>& model/prompt
+OntologyAuditEvent .[#8D8D8D,thickness=2].> OntologyHumanVerification : <color:#8D8D8D>records human decision
+@enduml

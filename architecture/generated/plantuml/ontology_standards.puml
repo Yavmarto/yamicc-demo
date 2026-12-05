@@ -1,0 +1,140 @@
+@startuml
+title "Domain Ontology — D9 Canonical Model & Standards Mappings"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam rectangle<<OntologyPseudonymisedParticipant>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologyStudy>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologyAuditEvent>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologyMappingVersion>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologyConsent>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologyHumanVerification>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologyAiProposal>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyEcrfField>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologyEvidenceSpan>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyObservation>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OntologySourceDocument>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam database<<OntologyTerminologySet>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam database<<OntologyFhirCanonical>>{
+  BackgroundColor #428a4f
+  FontColor #f8fafc
+  BorderColor #2d5d39
+}
+skinparam database<<OntologyCdiscOdmSdtm>>{
+  BackgroundColor #428a4f
+  FontColor #f8fafc
+  BorderColor #2d5d39
+}
+skinparam database<<OntologyOmopCdm>>{
+  BackgroundColor #428a4f
+  FontColor #f8fafc
+  BorderColor #2d5d39
+}
+rectangle "==Pseudonymised Participant\n<size:10>[Table: participant, pseudonym_map · FHIR: Patient (pseudonymised)]</size>\n\nStudy-scoped pseudonymised subject (e.g. GBM-NL-001) linked to hospital MRN only via keyed HMAC in pseudonym_map." <<OntologyPseudonymisedParticipant>> as OntologyPseudonymisedParticipant
+rectangle "==Study\n<size:10>[Table: study · FHIR: ResearchStudy · CDISC: Study]</size>\n\nClinical research protocol with phase, status, target enrolment, milestones, and ODM-shaped form library." <<OntologyStudy>> as OntologyStudy
+rectangle "==Audit Event\n<size:10>[Table: audit_event · FHIR: AuditEvent (export)]</size>\n\nAppend-only, SHA-256 hash-chained ledger record capturing actor, role, action, before/after state, source (human|ai), model, and prompt version." <<OntologyAuditEvent>> as OntologyAuditEvent
+rectangle "==Mapping Version & Loss Control\n<size:10>[D9 §5–6 · Semver T1–T7 · LOSSLESS / LOSSY-DOCUMENTED / UNMAPPED]</size>\n\nVersion-pinned transformation specification stamping every derived row with mappingId, mappingVersion, sourceResourceId, and reconciliation loss metrics." <<OntologyMappingVersion>> as OntologyMappingVersion
+rectangle "==Consent\n<size:10>[D9 FR-027 / FR-063 · FHIR: Consent + Policy Engine]</size>\n\nGranular, revocable patient consent governing permissible data sharing, research purpose, and institution-scoped access." <<OntologyConsent>> as OntologyConsent
+rectangle "==Human Verification (Review Decision)\n<size:10>[Table: review_decision · FHIR: Provenance (verified)]</size>\n\nMandatory human gate (Accept, Correct, Reject, Defer) by Nurse or PI that promotes an AI Proposal into a verified Observation." <<OntologyHumanVerification>> as OntologyHumanVerification
+rectangle "==AI Proposal (Extraction)\n<size:10>[Table: extraction · FHIR: Provenance (proposal)]</size>\n\nUntrusted candidate field value or abstention with confidence score, proposed terminology code, and provenance. Never exported without human verification." <<OntologyAiProposal>> as OntologyAiProposal
+rectangle "==eCRF Field Definition\n<size:10>[Table: ecrf_field · CDISC: ODM ItemDef · FHIR: Questionnaire.item]</size>\n\nVersioned case-report-form data element with label, section, value type, unit, required flag, terminology binding, and CDISC metadata." <<OntologyEcrfField>> as OntologyEcrfField
+rectangle "==Evidence Span\n<size:10>[Table: extraction.span_start/end/evidence · FHIR: DocumentReference span ext.]</size>\n\nExact character-offset quote [start, end] verified by API against source_document.text (HTTP 422 on mismatch)." <<OntologyEvidenceSpan>> as OntologyEvidenceSpan
+rectangle "==Observation (Verified eCRF Value)\n<size:10>[Table: ecrf_value, fhir_fact · FHIR: Observation / Condition / MedicationAdministration]</size>\n\nHuman-verified clinical data point (e.g. MGMT promoter methylation, IDH1 status, KPS) with code, verifier, and optional SDV sign-off." <<OntologyObservation>> as OntologyObservation
+rectangle "==Source Document\n<size:10>[Table: source_document · FHIR: DocumentReference]</size>\n\nImmutable clinical document (pathology report, MRI report, clinical note) anchored by SHA-256 content hash." <<OntologySourceDocument>> as OntologySourceDocument
+database "==Clinical Terminologies\n<size:10>[SNOMED CT · LOINC · ICD-10 · ICD-O-3 · NCIt · RxNorm/ATC · HGNC · HGVS]</size>\n\nVersion-pinned reference code systems served via FHIR terminology operations ($lookup, $validate-code, $translate, $expand)." <<OntologyTerminologySet>> as OntologyTerminologySet
+database "==FHIR R4 Canonical Model (DR-01)\n<size:10>[HL7 FHIR R4 (4.0.1) + mCODE + Nictiz zib]</size>\n\nCanonical operational clinical store (D9 DR-01): ResearchStudy, ResearchSubject, Observation, Condition, MedicationAdministration, DocumentReference, Provenance, Consent, QuestionnaireResponse." <<OntologyFhirCanonical>> as OntologyFhirCanonical
+database "==CDISC ODM / CDASH / SDTM\n<size:10>[CDISC ODM 1.3.2 XML · CDASH · SDTM (DM/AE/MH/LB/TU/RS)]</size>\n\nCanonical study/form definition (ODM) and derived regulatory tabulation datasets (SDTM) exported from verified values only (T5/T7)." <<OntologyCdiscOdmSdtm>> as OntologyCdiscOdmSdtm
+database "==OMOP CDM (Derived Analytics)\n<size:10>[OHDSI OMOP CDM + Oncology Extension (T3/T6)]</size>\n\nDerived observational research view (PERSON, VISIT_OCCURRENCE, CONDITION_OCCURRENCE, MEASUREMENT, DRUG_EXPOSURE); never operational input due to documented loss." <<OntologyOmopCdm>> as OntologyOmopCdm
+
+OntologyPseudonymisedParticipant .[#8D8D8D,thickness=2].> OntologySourceDocument : <color:#8D8D8D>has clinical records
+OntologyStudy .[#8D8D8D,thickness=2].> OntologyEcrfField : <color:#8D8D8D>defines form schema
+OntologyConsent .[#b45309,thickness=2].> OntologyObservation : <color:#b45309>filters permitted secondary use
+OntologyEcrfField .[#8D8D8D,thickness=2].> OntologyObservation : <color:#8D8D8D>structures
+OntologyObservation .[#6366f1,thickness=2].> OntologySourceDocument : <color:#6366f1>traceable to
+OntologyAiProposal .[#8D8D8D,thickness=2].> OntologyEcrfField : <color:#8D8D8D>targets
+OntologyAiProposal .[#8D8D8D,thickness=2].> OntologyEvidenceSpan : <color:#8D8D8D>grounded by
+OntologyEvidenceSpan .[#6366f1,thickness=2].> OntologySourceDocument : <color:#6366f1>exact offset quote in
+OntologyHumanVerification .[#8D8D8D,thickness=2].> OntologyObservation : <color:#8D8D8D>promotes verified value to
+OntologyHumanVerification .[#b45309,thickness=2].> OntologyAiProposal : <color:#b45309>Accept / Correct / Reject / Defer
+OntologyAuditEvent .[#8D8D8D,thickness=2].> OntologyConsent : <color:#8D8D8D>records consent & access checks
+OntologyAuditEvent .[#8D8D8D,thickness=2].> OntologyObservation : <color:#8D8D8D>records eCRF value change & SDV
+OntologyAuditEvent .[#8D8D8D,thickness=2].> OntologyAiProposal : <color:#8D8D8D>records AI proposal\n<color:#8D8D8D>& model/prompt
+OntologyAuditEvent .[#8D8D8D,thickness=2].> OntologyHumanVerification : <color:#8D8D8D>records human decision
+OntologyStudy .[#15803d,thickness=2].> OntologyFhirCanonical : <color:#15803d>ResearchStudy
+OntologyPseudonymisedParticipant .[#15803d,thickness=2].> OntologyFhirCanonical : <color:#15803d>Patient + ResearchSubject
+OntologyConsent .[#15803d,thickness=2].> OntologyFhirCanonical : <color:#15803d>Consent
+OntologySourceDocument .[#15803d,thickness=2].> OntologyFhirCanonical : <color:#15803d>DocumentReference
+OntologyObservation .[#15803d,thickness=2].> OntologyFhirCanonical : <color:#15803d>Observation / Condition /\n<color:#15803d>MedicationAdministration
+OntologyAiProposal .[#15803d,thickness=2].> OntologyFhirCanonical : <color:#15803d>Provenance +\n<color:#15803d>DocumentReference span ext.
+OntologyHumanVerification .[#15803d,thickness=2].> OntologyFhirCanonical : <color:#15803d>Provenance (verified agent)
+OntologyAuditEvent .[#15803d,thickness=2].> OntologyFhirCanonical : <color:#15803d>AuditEvent (export)
+OntologyEcrfField .[#15803d,thickness=2].> OntologyCdiscOdmSdtm : <color:#15803d>ODM ItemDef + CDASH variable
+OntologyObservation .[#15803d,thickness=2].> OntologyCdiscOdmSdtm : <color:#15803d>ODM ClinicalData / SDTM\n<color:#15803d>domain (T5, verified only)
+OntologyFhirCanonical .[#15803d,thickness=2].> OntologyCdiscOdmSdtm : <color:#15803d>T5 Trial tabulation (FHIR\n<color:#15803d>+ ODM def -> SDTM)
+OntologyFhirCanonical .[#15803d,thickness=2].> OntologyOmopCdm : <color:#15803d>T3/T6 Derived ETL (lossy;\n<color:#15803d>never operational input)
+OntologyEcrfField .[#15803d,thickness=2].> OntologyTerminologySet : <color:#15803d>binds allowed value sets
+OntologyObservation .[#15803d,thickness=2].> OntologyTerminologySet : <color:#15803d>coded with pinned concepts
+OntologyAiProposal .[#15803d,thickness=2].> OntologyTerminologySet : <color:#15803d>proposes candidate codes
+OntologyMappingVersion .[#b45309,thickness=2].> OntologyFhirCanonical : <color:#b45309>pins IG & profile versions (T1/T4)
+OntologyMappingVersion .[#b45309,thickness=2].> OntologyCdiscOdmSdtm : <color:#b45309>pins ODM/SDTM mapping\n<color:#b45309>& manifest (T5/T7)
+OntologyMappingVersion .[#b45309,thickness=2].> OntologyOmopCdm : <color:#b45309>pins OMOP ETL & loss\n<color:#b45309>reconciliation (T3/T6)
+OntologyMappingVersion .[#8D8D8D,thickness=2].> OntologyTerminologySet : <color:#8D8D8D>pins vocabulary edition dates
+@enduml

@@ -1,0 +1,154 @@
+direction: right
+
+"YamiccFlutterApp": {
+  label: "Flutter Web / Desktop App"
+
+  "ApiClient": {
+    label: "HTTP / SSE API Client"
+  }
+}
+"YamiccAiWorker": {
+  label: "AI Extraction Worker"
+
+  "WorkerService": {
+    label: "Run Queue Poller & Orchestrator"
+  }
+  "ApiBridge": {
+    label: "Service API Client"
+  }
+  "OllamaProvider": {
+    label: "Ollama LLM Provider"
+  }
+  "RulesProvider": {
+    label: "Deterministic Rules Provider"
+  }
+  "PromptRegistry": {
+    label: "Versioned Prompt Registry"
+  }
+  "SpanVerifier": {
+    label: "Evidence Span Locator"
+  }
+  "TerminologyMapper": {
+    label: "Clinical Terminology Mapper"
+  }
+}
+"YamiccBackendApi": {
+  label: "FastAPI Backend API"
+
+  "FastapiApp": {
+    label: "FastAPI Application & CORS"
+  }
+  "CoreRoutes": {
+    label: "Core Clinical & Review Router"
+  }
+  "AiRoutes": {
+    label: "AI Control Router"
+  }
+  "IngestRoutes": {
+    label: "FHIR Ingest Router"
+  }
+  "ExportRoutes": {
+    label: "Export Router"
+  }
+  "Schemas": {
+    label: "Pydantic Schemas & Seed"
+  }
+  "FhirSync": {
+    label: "FHIR Sync & Normaliser"
+  }
+  "SecurityAuth": {
+    label: "Auth & RBAC Guard"
+  }
+  "OdmExporter": {
+    label: "CDISC ODM 1.3.2 Exporter"
+  }
+  "FhirExporter": {
+    label: "FHIR R4 Bundle Exporter"
+  }
+  "Pseudonymiser": {
+    label: "HMAC Pseudonymiser"
+  }
+  "AuditChain": {
+    label: "Hash-Chained Audit Service"
+  }
+  "DbLayer": {
+    label: "Database Access & Migrations"
+  }
+}
+"Ollama": {
+  label: "Local Ollama LLM Runtime"
+}
+"ExternalEdc": {
+  label: "External EDC / Regulatory Consumer"
+}
+"YamiccHapiFhir": {
+  label: "HAPI FHIR R4 Server"
+}
+"YamiccAuditAnchor": {
+  label: "External Audit Head Anchor"
+  shape: stored_data
+}
+"YamiccPostgres": {
+  label: "PostgreSQL 16"
+  shape: cylinder
+
+  "AuditStore": {
+    label: "Append-Only Audit Chain Table"
+    shape: stored_data
+  }
+  "ClinicalOperationalDb": {
+    label: "Operational Study & eCRF Tables"
+    shape: stored_data
+  }
+  "AiExtractionDb": {
+    label: "AI Runs & Review Tables"
+    shape: stored_data
+  }
+  "IngestStore": {
+    label: "FHIR Ingest & Pseudonym Tables"
+    shape: stored_data
+  }
+}
+
+"YamiccBackendApi"."FastapiApp" -> "YamiccBackendApi"."CoreRoutes": "mounts"
+"YamiccBackendApi"."FastapiApp" -> "YamiccBackendApi"."AiRoutes": "mounts"
+"YamiccBackendApi"."FastapiApp" -> "YamiccBackendApi"."IngestRoutes": "mounts"
+"YamiccBackendApi"."FastapiApp" -> "YamiccBackendApi"."ExportRoutes": "mounts"
+"YamiccBackendApi"."CoreRoutes" -> "YamiccBackendApi"."SecurityAuth": "enforces JWT & RBAC"
+"YamiccBackendApi"."AiRoutes" -> "YamiccBackendApi"."SecurityAuth": "enforces JWT & RBAC"
+"YamiccBackendApi"."IngestRoutes" -> "YamiccBackendApi"."SecurityAuth": "enforces JWT & RBAC"
+"YamiccBackendApi"."ExportRoutes" -> "YamiccBackendApi"."SecurityAuth": "enforces JWT & RBAC"
+"YamiccBackendApi"."CoreRoutes" -> "YamiccBackendApi"."AuditChain": "appends human/AI audit events"
+"YamiccBackendApi"."CoreRoutes" -> "YamiccBackendApi"."DbLayer": "reads/writes clinical\n& review tables"
+"YamiccBackendApi"."CoreRoutes" -> "YamiccBackendApi"."Schemas": "validates camelCase payloads"
+"YamiccBackendApi"."AiRoutes" -> "YamiccBackendApi"."DbLayer": "queues & lists extraction runs"
+"YamiccBackendApi"."IngestRoutes" -> "YamiccBackendApi"."FhirSync": "triggers FHIR sync"
+"YamiccBackendApi"."ExportRoutes" -> "YamiccBackendApi"."OdmExporter": "generates ODM XML"
+"YamiccBackendApi"."ExportRoutes" -> "YamiccBackendApi"."FhirExporter": "generates FHIR Bundle"
+"YamiccBackendApi"."ExportRoutes" -> "YamiccBackendApi"."AuditChain": "logs export events"
+"YamiccBackendApi"."FhirSync" -> "YamiccBackendApi"."Pseudonymiser": "pseudonymises hospital MRN"
+"YamiccBackendApi"."FhirSync" -> "YamiccBackendApi"."AuditChain": "logs sync & ingest events"
+"YamiccBackendApi"."FhirSync" -> "YamiccBackendApi"."DbLayer": "stores fhir_fact,\nsource_document, sync_run"
+"YamiccBackendApi"."OdmExporter" -> "YamiccBackendApi"."DbLayer": "queries verified ecrf_value only"
+"YamiccBackendApi"."FhirExporter" -> "YamiccBackendApi"."DbLayer": "queries verified ecrf_value & audit"
+"YamiccBackendApi"."AuditChain" -> "YamiccBackendApi"."DbLayer": "appends & verifies audit_event"
+"YamiccBackendApi"."FhirSync" -> "YamiccHapiFhir": "GET Patient, Condition,\nObservation, DocumentReference"
+"YamiccBackendApi"."OdmExporter" -> "ExternalEdc": "CDISC ODM 1.3.2 XML download"
+"YamiccBackendApi"."FhirExporter" -> "YamiccHapiFhir": "POST verified FHIR R4\nTransaction Bundle"
+"YamiccBackendApi"."AuditChain" -> "YamiccAuditAnchor": "appends headHash anchor"
+"YamiccFlutterApp"."ApiClient" -> "YamiccBackendApi"."FastapiApp": "REST & SSE over localhost:8000"
+"YamiccAiWorker"."ApiBridge" -> "YamiccBackendApi"."CoreRoutes": "GET /runs, GET /documents,\nPATCH /runs, POST /extractions"
+"YamiccAiWorker"."WorkerService" -> "YamiccAiWorker"."ApiBridge": "polls runs & posts proposals"
+"YamiccAiWorker"."WorkerService" -> "YamiccAiWorker"."OllamaProvider": "invokes live LLM extraction"
+"YamiccAiWorker"."WorkerService" -> "YamiccAiWorker"."RulesProvider": "falls back /\ndeterministic extraction"
+"YamiccAiWorker"."OllamaProvider" -> "YamiccAiWorker"."PromptRegistry": "loads pinned prompt\n& SHA-256 tag"
+"YamiccAiWorker"."OllamaProvider" -> "YamiccAiWorker"."SpanVerifier": "verifies quote offsets in source text"
+"YamiccAiWorker"."OllamaProvider" -> "YamiccAiWorker"."TerminologyMapper": "assigns proposed clinical codes"
+"YamiccAiWorker"."RulesProvider" -> "YamiccAiWorker"."SpanVerifier": "verifies quote offsets in source text"
+"YamiccAiWorker"."RulesProvider" -> "YamiccAiWorker"."TerminologyMapper": "assigns proposed clinical codes"
+"YamiccBackendApi"."AuditChain" -> "YamiccPostgres"."AuditStore": "advisory-locked\nINSERT & chain verify"
+"YamiccBackendApi"."DbLayer" -> "YamiccPostgres"."ClinicalOperationalDb": "SQL CRUD"
+"YamiccBackendApi"."DbLayer" -> "YamiccPostgres"."AiExtractionDb": "SQL CRUD"
+"YamiccBackendApi"."DbLayer" -> "YamiccPostgres"."IngestStore": "SQL CRUD"
+"YamiccAiWorker"."OllamaProvider" -> "Ollama": "POST /api/chat\n(qwen2.5:7b-instruct)"
+"YamiccHapiFhir" -> "YamiccPostgres": "stores FHIR JPA entities\n(hapi DB, role hapi)"

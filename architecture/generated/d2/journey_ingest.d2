@@ -1,0 +1,54 @@
+direction: right
+
+"Nurse": {
+  label: "Research Nurse / Data Manager"
+  shape: c4-person
+}
+"YamiccFlutterAppIntegrationsScreen": {
+  label: "Integrations & FHIR Sync Screen"
+}
+"YamiccFlutterAppApiClient": {
+  label: "HTTP / SSE API Client"
+}
+"YamiccBackendApiIngestRoutes": {
+  label: "FHIR Ingest Router"
+}
+"YamiccBackendApiSecurityAuth": {
+  label: "Auth & RBAC Guard"
+}
+"YamiccBackendApiFhirSync": {
+  label: "FHIR Sync & Normaliser"
+}
+"YamiccHapiFhir": {
+  label: "HAPI FHIR R4 Server"
+}
+"YamiccBackendApiPseudonymiser": {
+  label: "HMAC Pseudonymiser"
+}
+"YamiccPostgresIngestStore": {
+  label: "FHIR Ingest & Pseudonym Tables"
+  shape: stored_data
+}
+"YamiccPostgresClinicalOperationalDb": {
+  label: "Operational Study & eCRF Tables"
+  shape: stored_data
+}
+"YamiccBackendApiAuditChain": {
+  label: "Hash-Chained Audit Service"
+}
+"YamiccPostgresAiExtractionDb": {
+  label: "AI Runs & Review Tables"
+  shape: stored_data
+}
+
+"Nurse" -> "YamiccFlutterAppIntegrationsScreen": "1. Clicks Sync now"
+"YamiccFlutterAppIntegrationsScreen" -> "YamiccFlutterAppApiClient": "2. Triggers FHIR sync"
+"YamiccFlutterAppApiClient" -> "YamiccBackendApiIngestRoutes": "3. POST /integrations/fhir/sync (Bearer \nJWT)"
+"YamiccBackendApiIngestRoutes" -> "YamiccBackendApiSecurityAuth": "4. Verifies JWT & role (nurse/pi)"
+"YamiccBackendApiIngestRoutes" -> "YamiccBackendApiFhirSync": "5. Starts sync run"
+"YamiccBackendApiFhirSync" -> "YamiccHapiFhir": "6. GET Patient, Condition, Observation, \nDocumentReference"
+"YamiccBackendApiFhirSync" -> "YamiccBackendApiPseudonymiser": "7. Hashes MRN with PSEUDONYM_KEY (strips \nPII)"
+"YamiccBackendApiFhirSync" -> "YamiccPostgresIngestStore": "8. Writes pseudonym_map, fhir_fact, \nfhir_sync_run"
+"YamiccBackendApiFhirSync" -> "YamiccPostgresClinicalOperationalDb": "9. Upserts pseudonymised participant & \nsource_document"
+"YamiccBackendApiFhirSync" -> "YamiccBackendApiAuditChain": "10. Appends fhir.sync audit event"
+"YamiccBackendApiFhirSync" -> "YamiccPostgresAiExtractionDb": "11. Queues extraction_run for new \ndocuments"
