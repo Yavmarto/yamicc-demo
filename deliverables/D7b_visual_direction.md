@@ -519,7 +519,7 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** full-height workspace, no page scroll.
 
-![Ai-Review layout](diagrams/ui-visual-ai-review.svg)
+![AI review layout](diagrams/ui-visual-ai-review.svg)
 
 [Mermaid source](diagrams/ui-visual-ai-review.mmd)
 
