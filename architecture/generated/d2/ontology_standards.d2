@@ -6,14 +6,14 @@ direction: right
 "OntologyStudy": {
   label: "Study"
 }
+"OntologyConsent": {
+  label: "Consent"
+}
 "OntologyAuditEvent": {
   label: "Audit Event"
 }
 "OntologyMappingVersion": {
   label: "Mapping Version & Loss Control"
-}
-"OntologyConsent": {
-  label: "Consent"
 }
 "OntologyHumanVerification": {
   label: "Human Verification (Review Decision)"
@@ -60,7 +60,6 @@ direction: right
 "OntologyEvidenceSpan" -> "OntologySourceDocument": "exact offset quote in"
 "OntologyHumanVerification" -> "OntologyObservation": "promotes verified value to"
 "OntologyHumanVerification" -> "OntologyAiProposal": "Accept / Correct / Reject / Defer"
-"OntologyAuditEvent" -> "OntologyConsent": "records consent & access checks"
 "OntologyAuditEvent" -> "OntologyObservation": "records eCRF value change & SDV"
 "OntologyAuditEvent" -> "OntologyAiProposal": "records AI proposal\n& model/prompt"
 "OntologyAuditEvent" -> "OntologyHumanVerification": "records human decision"

@@ -4,9 +4,9 @@ title: "Domain Ontology — D9 Canonical Model & Standards Mappings"
 graph LR
   OntologyPseudonymisedParticipant@{ shape: rectangle, label: "Pseudonymised Participant" }
   OntologyStudy@{ shape: rectangle, label: "Study" }
+  OntologyConsent@{ shape: rectangle, label: "Consent" }
   OntologyAuditEvent@{ shape: rectangle, label: "Audit Event" }
   OntologyMappingVersion@{ shape: rectangle, label: "Mapping Version & Loss Control" }
-  OntologyConsent@{ shape: rectangle, label: "Consent" }
   OntologyHumanVerification@{ shape: rectangle, label: "Human Verification (Review Decision)" }
   OntologyAiProposal@{ shape: rectangle, label: "AI Proposal (Extraction)" }
   OntologyEcrfField@{ shape: rectangle, label: "eCRF Field Definition" }
@@ -27,7 +27,6 @@ graph LR
   OntologyEvidenceSpan -- "`exact offset quote in`" --> OntologySourceDocument
   OntologyHumanVerification -. "`promotes verified value to`" .-> OntologyObservation
   OntologyHumanVerification -. "`Accept / Correct / Reject / Defer`" .-> OntologyAiProposal
-  OntologyAuditEvent -. "`records consent & access checks`" .-> OntologyConsent
   OntologyAuditEvent -. "`records eCRF value change & SDV`" .-> OntologyObservation
   OntologyAuditEvent -. "`records AI proposal
 & model/prompt`" .-> OntologyAiProposal
@@ -61,14 +60,14 @@ reconciliation (T3/T6)`" .-> OntologyOmopCdm
   classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
   class OntologyPseudonymisedParticipant,OntologyStudy,OntologyEcrfField,OntologyObservation,OntologySourceDocument blue
   classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
-  class OntologyAuditEvent,OntologyMappingVersion,OntologyConsent,OntologyHumanVerification amber
+  class OntologyConsent,OntologyAuditEvent,OntologyMappingVersion,OntologyHumanVerification amber
   classDef indigo fill:#6366f1,stroke:#4f46e5,color:#eef2ff
   class OntologyAiProposal,OntologyEvidenceSpan indigo
   classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
   class OntologyTerminologySet slate
   classDef green fill:#428a4f,stroke:#2d5d39,color:#f8fafc
   class OntologyFhirCanonical,OntologyCdiscOdmSdtm,OntologyOmopCdm green
-  linkStyle 0,1,3,5,6,8,10,11,12,13,32 stroke:#8D8D8D,stroke-dasharray:8 4
-  linkStyle 2,9,29,30,31 stroke:#b45309,stroke-dasharray:8 4
+  linkStyle 0,1,3,5,6,8,10,11,12,31 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 2,9,28,29,30 stroke:#b45309,stroke-dasharray:8 4
   linkStyle 4,7 stroke:#6366f1
-  linkStyle 14,15,16,17,18,19,20,21,22,23,24,25,26,27,28 stroke:#15803d,stroke-dasharray:8 4
+  linkStyle 13,14,15,16,17,18,19,20,21,22,23,24,25,26,27 stroke:#15803d,stroke-dasharray:8 4
