@@ -88,7 +88,7 @@ var e=e=>{switch(e){case`index`:return`direction: down
 "YamiccFlutterAppIntegrationsScreen" -> "YamiccFlutterAppApiClient": "2. Triggers POST /integrations/fhir/sync"
 "YamiccFlutterAppApiClient" -> "YamiccBackendApiFhirIngest": "3. Authenticated sync request (Bearer JWT)"
 "HospitalEhr" -> "YamiccHapiFhir": "4. Clinical Patient, DocumentReference, Observation & Condition seeded/exposed (read-only)"
-"YamiccBackendApiFhirIngest" -> "YamiccHapiFhir": "5. Queries FHIR R4 resources (Patient, DocumentReference, Condition, Observation, Consent)"
+"YamiccBackendApiFhirIngest" -> "YamiccHapiFhir": "5. Queries FHIR R4 resources (Patient, Condition, Observation, Procedure, MedicationRequest, MedicationStatement, MedicationAdministration, Medication, DocumentReference, DiagnosticReport)"
 "YamiccBackendApiFhirIngest" -> "YamiccPostgresDbIngestPseudoDb": "6. Maps hospital IDs -> GBM-NL-00x in pseudonym_map & stores fhir_fact / fhir_sync_run"
 "YamiccBackendApiFhirIngest" -> "YamiccPostgresDbYammicOperationalDb": "7. Upserts participant & source_document (with SHA-256 hash)"
 "YamiccBackendApiFhirIngest" -> "YamiccBackendApiAuditLedger": "8. Records fhir.sync audit event"
@@ -134,7 +134,7 @@ var e=e=>{switch(e){case`index`:return`direction: down
 "ClinicalMonitor" -> "YamiccFlutterAppParticipantScreen": "8. Performs Source Data Verification (SDV) on verified eCRF field"
 "YamiccFlutterAppParticipantScreen" -> "YamiccBackendApiStudyReviewRouter": "9. POST /participants/{pid}/ecrf/{field}/sdv (monitor-only RBAC)"
 "YamiccBackendApiStudyReviewRouter" -> "YamiccBackendApiAuditLedger": "10. Logs SDV verification in hash-chained audit ledger"
-`;case`flow_consent`:return`direction: right
+`;case`flow_governance`:return`direction: right
 
 "PrincipalInvestigator": {
   label: "Principal Investigator (PI)"
@@ -175,7 +175,7 @@ var e=e=>{switch(e){case`index`:return`direction: down
 "YamiccFlutterAppSessionAuth" -> "YamiccBackendApiAuthSecurity": "2. POST /auth/login (PBKDF2 verification -> HS256 JWT, 8h)"
 "YamiccFlutterAppApiClient" -> "YamiccBackendApiApiGateway": "3. Sends Bearer JWT on every API & SSE request (TB1)"
 "YamiccBackendApiApiGateway" -> "YamiccBackendApiAuthSecurity": "4. Enforces role permissions server-side (monitor blocked from review; service restricted to runs)"
-"YamiccBackendApiFhirIngest" -> "YamiccHapiFhir": "5. Checks FHIR Consent scope during hospital data pull"
+"YamiccBackendApiFhirIngest" -> "YamiccHapiFhir": "5. Pulls FHIR resources read-only (no Consent check in the demo)"
 "YamiccBackendApiFhirIngest" -> "YamiccPostgresDbIngestPseudoDb": "6. Enforces pseudonymization boundary (hospital identifiers isolated in pseudonym_map)"
 "YamiccBackendApiAuthSecurity" -> "YamiccBackendApiAuditLedger": "7. Records actor, role, and action provenance on every governed mutation"
 "YamiccBackendApiAuditLedger" -> "YamiccPostgresDbAuditChainStore": "8. Persists immutable governance trail"
@@ -812,7 +812,7 @@ var e=e=>{switch(e){case`index`:return`direction: down
 "YamiccBackendApi"."ExportEngine" -> "YamiccBackendApi"."AuditLedger": "Logs export.odm and export.fhir events"
 "YamiccBackendApi"."ExportEngine" -> "YamiccBackendApi"."DbAccess": "Reads verified ecrf_value & study metadata only"
 "YamiccBackendApi"."AiOrchestrator" -> "TerminologySources": "Resolves clinical terminology codes"
-"YamiccBackendApi"."FhirIngest" -> "YamiccHapiFhir": "GET Patient, DocumentReference, Observation, Condition, Consent"
+"YamiccBackendApi"."FhirIngest" -> "YamiccHapiFhir": "GET Patient, Condition, Observation, Procedure, MedicationRequest, MedicationStatement, MedicationAdministration, Medication, DocumentReference, DiagnosticReport"
 "YamiccBackendApi"."ExportEngine" -> "ExternalEdc": "Generates XSD-validated CDISC ODM 1.3.2 XML & FHIR R4 Bundles"
 "YamiccBackendApi"."ExportEngine" -> "YamiccHapiFhir": "POST verified FHIR R4 Bundle (QuestionnaireResponse + Provenance)"
 "YamiccBackendApi"."AuditLedger" -> "YamiccPostgresDb"."AuditChainStore": "Appends SHA-256 hash-chained audit_event under advisory lock"

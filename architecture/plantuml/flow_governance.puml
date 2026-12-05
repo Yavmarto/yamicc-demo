@@ -1,5 +1,5 @@
 @startuml
-title "Data Flow · 3. Consent & Access Governance"
+title "Data Flow · 3. Access Governance"
 left to right direction
 
 hide stereotype
@@ -68,7 +68,7 @@ rectangle "==Session & Login\n<size:10>[app/lib/data/session.dart, features/logi
 rectangle "==Auth & RBAC Security\n<size:10>[backend/app/security.py]</size>\n\nPBKDF2 password hashing, HS256 JWT (8h), and server-side role enforcement for nurse, pi, monitor, and service accounts." <<YamiccBackendApiAuthSecurity>> as YamiccBackendApiAuthSecurity
 rectangle "==API & SSE Client\n<size:10>[app/lib/api/api.dart]</size>\n\nTyped REST client (Bearer JWT, camelCase JSON) and EventSource SSE subscriber for extraction run progress." <<YamiccFlutterAppApiClient>> as YamiccFlutterAppApiClient
 rectangle "==FastAPI App & OpenAPI Contract\n<size:10>[backend/app/main.py, schemas.py, export_openapi.py]</size>\n\nEntry point wiring routers, CORS middleware, camelCase Pydantic schemas, and committed backend/openapi.json contract." <<YamiccBackendApiApiGateway>> as YamiccBackendApiApiGateway
-rectangle "==FHIR Ingest & Pseudonymizer\n<size:10>[backend/app/ingest/routes.py, sync.py, fhir.py, pseudo.py]</size>\n\nPulls Patient, DocumentReference, Observation, Condition, and Consent resources from HAPI FHIR, pseudonymizes identifiers via pseudonym_map, stores fhir_fact/source_document, and queues AI runs." <<YamiccBackendApiFhirIngest>> as YamiccBackendApiFhirIngest
+rectangle "==FHIR Ingest & Pseudonymizer\n<size:10>[backend/app/ingest/routes.py, sync.py, fhir.py, pseudo.py]</size>\n\nPulls Patient, Condition, Observation, Procedure, MedicationRequest, MedicationStatement, MedicationAdministration, Medication, DocumentReference, DiagnosticReport resources from HAPI FHIR, pseudonymizes identifiers via pseudonym_map, stores fhir_fact/source_document, and queues AI runs." <<YamiccBackendApiFhirIngest>> as YamiccBackendApiFhirIngest
 database "==HAPI FHIR JPA R4\n<size:10>[hapiproject/hapi · 127.0.0.1:8090/fhir (docker-compose.yml)]</size>\n\nLocal FHIR R4 server seeded by fhir-seed/load.py to simulate a hospital FHIR endpoint and receive exported QuestionnaireResponse/Observation/Provenance bundles." <<YamiccHapiFhir>> as YamiccHapiFhir
 database "==Ingest & Pseudonym Tables\n<size:10>[002_ingest.sql · fhir_sync_run, pseudonym_map, fhir_fact]</size>\n\nTracks FHIR synchronization runs, local-to-pseudonym ID mappings, and ingested FHIR clinical facts." <<YamiccPostgresDbIngestPseudoDb>> as YamiccPostgresDbIngestPseudoDb
 rectangle "==Hash-Chained Audit Ledger\n<size:10>[backend/app/audit.py]</size>\n\nAppends canonical JSON events under pg_advisory_xact_lock with SHA-256 chaining (prev_hash -> hash) and verifies full chain integrity via GET /audit/verify." <<YamiccBackendApiAuditLedger>> as YamiccBackendApiAuditLedger
@@ -78,7 +78,7 @@ PrincipalInvestigator .[#8D8D8D,thickness=2].> YamiccFlutterAppSessionAuth : <co
 YamiccFlutterAppSessionAuth .[#8D8D8D,thickness=2].> YamiccBackendApiAuthSecurity : <color:#8D8D8D>2. POST /auth/login (PBKDF2 verification \n<color:#8D8D8D>-> HS256 JWT, 8h)
 YamiccFlutterAppApiClient .[#3b82f6,thickness=2].> YamiccBackendApiApiGateway : <color:#3b82f6>3. Sends Bearer JWT on every API & SSE \n<color:#3b82f6>request (TB1)
 YamiccBackendApiApiGateway .[#3b82f6,thickness=2].> YamiccBackendApiAuthSecurity : <color:#3b82f6>4. Enforces role permissions server-side \n<color:#3b82f6>(monitor blocked from review; service \n<color:#3b82f6>restricted to runs)
-YamiccBackendApiFhirIngest .[#3b82f6,thickness=2].> YamiccHapiFhir : <color:#3b82f6>5. Checks FHIR Consent scope during \n<color:#3b82f6>hospital data pull
+YamiccBackendApiFhirIngest .[#3b82f6,thickness=2].> YamiccHapiFhir : <color:#3b82f6>5. Pulls FHIR resources read-only (no \n<color:#3b82f6>Consent check in the demo)
 YamiccBackendApiFhirIngest .[#8D8D8D,thickness=2].> YamiccPostgresDbIngestPseudoDb : <color:#8D8D8D>6. Enforces pseudonymization boundary \n<color:#8D8D8D>(hospital identifiers isolated in \n<color:#8D8D8D>pseudonym_map)
 YamiccBackendApiAuthSecurity .[#8D8D8D,thickness=2].> YamiccBackendApiAuditLedger : <color:#8D8D8D>7. Records actor, role, and action \n<color:#8D8D8D>provenance on every governed mutation
 YamiccBackendApiAuditLedger .[#15803d,thickness=2].> YamiccPostgresDbAuditChainStore : <color:#15803d>8. Persists immutable governance trail

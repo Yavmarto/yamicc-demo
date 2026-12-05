@@ -59,8 +59,11 @@ export.fhir events`" .-> YamiccBackendApi.AuditLedger
 & study metadata only`" .-> YamiccBackendApi.DbAccess
   YamiccBackendApi.AiOrchestrator -. "`Resolves clinical
 terminology codes`" .-> TerminologySources
-  YamiccBackendApi.FhirIngest -- "`GET Patient, DocumentReference,
-Observation, Condition, Consent`" --> YamiccHapiFhir
+  YamiccBackendApi.FhirIngest -- "`GET Patient, Condition,
+Observation, Procedure,
+MedicationRequest,
+MedicationStatement,
+MedicationAdministration,`" --> YamiccHapiFhir
   YamiccBackendApi.ExportEngine -- "`Generates XSD-validated
 CDISC ODM 1.3.2 XML &
 FHIR R4 Bundles`" --> ExternalEdc

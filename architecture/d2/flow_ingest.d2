@@ -43,7 +43,7 @@ direction: right
 "YamiccFlutterAppIntegrationsScreen" -> "YamiccFlutterAppApiClient": "2. Triggers POST /integrations/fhir/sync"
 "YamiccFlutterAppApiClient" -> "YamiccBackendApiFhirIngest": "3. Authenticated sync request (Bearer \nJWT)"
 "HospitalEhr" -> "YamiccHapiFhir": "4. Clinical Patient, DocumentReference, \nObservation & Condition seeded/exposed \n(read-only)"
-"YamiccBackendApiFhirIngest" -> "YamiccHapiFhir": "5. Queries FHIR R4 resources (Patient, \nDocumentReference, Condition, \nObservation, Consent)"
+"YamiccBackendApiFhirIngest" -> "YamiccHapiFhir": "5. Queries FHIR R4 resources (Patient, \nCondition, Observation, Procedure, \nMedicationRequest, MedicationStatement, \nMedicationAdministration, Medication, \nDocumentReference, DiagnosticReport)"
 "YamiccBackendApiFhirIngest" -> "YamiccPostgresDbIngestPseudoDb": "6. Maps hospital IDs -> GBM-NL-00x in \npseudonym_map & stores fhir_fact / \nfhir_sync_run"
 "YamiccBackendApiFhirIngest" -> "YamiccPostgresDbYammicOperationalDb": "7. Upserts participant & source_document \n(with SHA-256 hash)"
 "YamiccBackendApiFhirIngest" -> "YamiccBackendApiAuditLedger": "8. Records fhir.sync audit event"

@@ -21,8 +21,10 @@ JWT)`" .-> YamiccBackendApiFhirIngest
 Observation & Condition seeded/exposed 
 (read-only)`" .-> YamiccHapiFhir
   YamiccBackendApiFhirIngest -- "`5. Queries FHIR R4 resources (Patient, 
-DocumentReference, Condition, 
-Observation, Consent)`" --> YamiccHapiFhir
+Condition, Observation, Procedure, 
+MedicationRequest, MedicationStatement, 
+MedicationAdministration, Medication, 
+DocumentReference, DiagnosticReport)`" --> YamiccHapiFhir
   YamiccBackendApiFhirIngest -. "`6. Maps hospital IDs -> GBM-NL-00x in 
 pseudonym_map & stores fhir_fact / 
 fhir_sync_run`" .-> YamiccPostgresDbIngestPseudoDb

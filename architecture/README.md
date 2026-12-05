@@ -31,7 +31,7 @@ This directory contains the **LikeC4** architecture model, **domain ontology** (
 | `deployment_demo` | Deployment | Host processes & Docker Compose (`yammic-demo`) topology annotated with D8 trust boundaries TB1–TB6 and data zones Z1–Z3 |
 | `flow_ingest` | Dynamic (Data Flow) | **Ingest & Pseudonymisation**: Hospital EHR / HAPI FHIR → Backend FHIR Ingest → `pseudonym_map` & `source_document` → Audit → auto-queue AI extraction |
 | `flow_screening_enrolment` | Dynamic (Data Flow) | **Screening & Enrolment**: Study dashboard KPIs, participant screening/visits, eCRF status, and monitor-only SDV |
-| `flow_consent` | Dynamic (Data Flow) | **Consent & Access Governance**: PBKDF2/JWT authentication, server-side RBAC, FHIR `Consent` scope check, pseudonymization boundary, audit trail |
+| `flow_governance` | Dynamic (Data Flow) | **Access Governance**: PBKDF2/JWT authentication, server-side RBAC, pseudonymization boundary, audit trail |
 | `flow_ai_verify` | Dynamic (Data Flow) | **AI Proposal → Human Verification (UI-005)**: Queue → isolated worker (`service` JWT) → Ollama / rules fallback → HTTP 422 span validation → SSE progress → Accept/Correct/Reject/Defer → verified `ecrf_value` + audit |
 | `flow_export` | Dynamic (Data Flow) | **Export CDISC ODM & FHIR R4**: Verified-only export (AI proposals strictly excluded) → XSD-validated CDISC ODM 1.3.2 XML & FHIR R4 `QuestionnaireResponse`/`Provenance` Bundle → External EDC / HAPI push |
 | `flow_audit` | Dynamic (Data Flow) | **Audit & Integrity Verification**: Advisory-locked SHA-256 hash-chaining on `audit_event` (immutability triggers) + live `/audit/verify` chain walk |

@@ -1,5 +1,5 @@
 ---
-title: "Data Flow · 3. Consent & Access Governance"
+title: "Data Flow · 3. Access Governance"
 ---
 graph LR
   PrincipalInvestigator@{ icon: "fa:user", shape: rounded, label: "Principal Investigator (PI)" }
@@ -21,8 +21,8 @@ request (TB1)`" --> YamiccBackendApiApiGateway
   YamiccBackendApiApiGateway -- "`4. Enforces role permissions server-side 
 (monitor blocked from review; service 
 restricted to runs)`" --> YamiccBackendApiAuthSecurity
-  YamiccBackendApiFhirIngest -- "`5. Checks FHIR Consent scope during 
-hospital data pull`" --> YamiccHapiFhir
+  YamiccBackendApiFhirIngest -- "`5. Pulls FHIR resources read-only (no 
+Consent check in the demo)`" --> YamiccHapiFhir
   YamiccBackendApiFhirIngest -. "`6. Enforces pseudonymization boundary 
 (hospital identifiers isolated in 
 pseudonym_map)`" .-> YamiccPostgresDbIngestPseudoDb

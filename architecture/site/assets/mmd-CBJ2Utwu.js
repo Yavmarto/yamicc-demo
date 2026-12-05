@@ -47,7 +47,7 @@ graph LR
   YamiccFlutterAppIntegrationsScreen -- "\`2. Triggers POST /integrations/fhir/sync\`" --> YamiccFlutterAppApiClient
   YamiccFlutterAppApiClient -. "\`3. Authenticated sync request (Bearer JWT)\`" .-> YamiccBackendApiFhirIngest
   HospitalEhr -. "\`4. Clinical Patient, DocumentReference, Observation & Condition seeded/exposed (read-only)\`" .-> YamiccHapiFhir
-  YamiccBackendApiFhirIngest -- "\`5. Queries FHIR R4 resources (Patient, DocumentReference, Condition, Observation, Consent)\`" --> YamiccHapiFhir
+  YamiccBackendApiFhirIngest -- "\`5. Queries FHIR R4 resources (Patient, Condition, Observation, Procedure, MedicationRequest, MedicationStatement, MedicationAdministration, Medication, DocumentReference, DiagnosticReport)\`" --> YamiccHapiFhir
   YamiccBackendApiFhirIngest -. "\`6. Maps hospital IDs -> GBM-NL-00x in pseudonym_map & stores fhir_fact / fhir_sync_run\`" .-> YamiccPostgresDbIngestPseudoDb
   YamiccBackendApiFhirIngest -. "\`7. Upserts participant & source_document (with SHA-256 hash)\`" .-> YamiccPostgresDbYammicOperationalDb
   YamiccBackendApiFhirIngest -. "\`8. Records fhir.sync audit event\`" .-> YamiccBackendApiAuditLedger
@@ -96,8 +96,8 @@ graph LR
   linkStyle 0,2,3,4,6,7,8 stroke:#8D8D8D,stroke-dasharray:8 4
   linkStyle 1,5 stroke:#3b82f6
   linkStyle 9 stroke:#AC4D39,stroke-dasharray:8 4
-`;case`flow_consent`:return`---
-title: "Data Flow · 3. Consent & Access Governance"
+`;case`flow_governance`:return`---
+title: "Data Flow · 3. Access Governance"
 ---
 graph LR
   PrincipalInvestigator@{ icon: "fa:user", shape: rounded, label: "Principal Investigator (PI)" }
@@ -114,7 +114,7 @@ graph LR
   YamiccFlutterAppSessionAuth -. "\`2. POST /auth/login (PBKDF2 verification -> HS256 JWT, 8h)\`" .-> YamiccBackendApiAuthSecurity
   YamiccFlutterAppApiClient -- "\`3. Sends Bearer JWT on every API & SSE request (TB1)\`" --> YamiccBackendApiApiGateway
   YamiccBackendApiApiGateway -- "\`4. Enforces role permissions server-side (monitor blocked from review; service restricted to runs)\`" --> YamiccBackendApiAuthSecurity
-  YamiccBackendApiFhirIngest -- "\`5. Checks FHIR Consent scope during hospital data pull\`" --> YamiccHapiFhir
+  YamiccBackendApiFhirIngest -- "\`5. Pulls FHIR resources read-only (no Consent check in the demo)\`" --> YamiccHapiFhir
   YamiccBackendApiFhirIngest -. "\`6. Enforces pseudonymization boundary (hospital identifiers isolated in pseudonym_map)\`" .-> YamiccPostgresDbIngestPseudoDb
   YamiccBackendApiAuthSecurity -. "\`7. Records actor, role, and action provenance on every governed mutation\`" .-> YamiccBackendApiAuditLedger
   YamiccBackendApiAuditLedger -- "\`8. Persists immutable governance trail\`" --> YamiccPostgresDbAuditChainStore
@@ -403,7 +403,7 @@ graph LR
   YamiccBackendApi.ExportEngine -. "\`Logs export.odm and export.fhir events\`" .-> YamiccBackendApi.AuditLedger
   YamiccBackendApi.ExportEngine -. "\`Reads verified ecrf_value & study metadata only\`" .-> YamiccBackendApi.DbAccess
   YamiccBackendApi.AiOrchestrator -. "\`Resolves clinical terminology codes\`" .-> TerminologySources
-  YamiccBackendApi.FhirIngest -- "\`GET Patient, DocumentReference, Observation, Condition, Consent\`" --> YamiccHapiFhir
+  YamiccBackendApi.FhirIngest -- "\`GET Patient, Condition, Observation, Procedure, MedicationRequest, MedicationStatement, MedicationAdministration, Medication, DocumentReference, DiagnosticReport\`" --> YamiccHapiFhir
   YamiccBackendApi.ExportEngine -- "\`Generates XSD-validated CDISC ODM 1.3.2 XML & FHIR R4 Bundles\`" --> ExternalEdc
   YamiccBackendApi.ExportEngine -- "\`POST verified FHIR R4 Bundle (QuestionnaireResponse + Provenance)\`" --> YamiccHapiFhir
   YamiccBackendApi.AuditLedger -- "\`Appends SHA-256 hash-chained audit_event under advisory lock\`" --> YamiccPostgresDb.AuditChainStore

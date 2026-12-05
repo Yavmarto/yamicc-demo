@@ -258,7 +258,7 @@ var e=e=>{switch(e){case`index`:return`digraph {
   "fhiringest" [
     likec4_id = "yamicc.backendApi.fhirIngest";
     likec4_level = 0;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD><FONT POINT-SIZE="20">FHIR Ingest &amp; Pseudonymizer</FONT></TD></TR><TR><TD><FONT POINT-SIZE="13" COLOR="#B6ECF7">backend/app/ingest/routes.py, sync.py, fhir.py,</FONT></TD></TR><TR><TD><FONT POINT-SIZE="15" COLOR="#B6ECF7">Pulls Patient, DocumentReference,<BR/>Observation, Condition, and Consent<BR/>resources from HAPI FHIR,<BR/>pseudonymizes identifiers via<BR/>pseudonym_map, stores</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD><FONT POINT-SIZE="20">FHIR Ingest &amp; Pseudonymizer</FONT></TD></TR><TR><TD><FONT POINT-SIZE="13" COLOR="#B6ECF7">backend/app/ingest/routes.py, sync.py, fhir.py,</FONT></TD></TR><TR><TD><FONT POINT-SIZE="15" COLOR="#B6ECF7">Pulls Patient, Condition, Observation,<BR/>Procedure, MedicationRequest,<BR/>MedicationStatement,<BR/>MedicationAdministration, Medication,<BR/>DocumentReference, DiagnosticReport</FONT></TD></TR></TABLE>>;
     margin = "0.223,0.223";
     width = 4.445;
     height = 2.5;
@@ -390,7 +390,7 @@ var e=e=>{switch(e){case`index`:return`digraph {
     style = "solid";
     color = "#3b82f6";
     fontcolor = "#eff5fd";
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>4</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">5. Queries FHIR R4 resources (Patient,<BR/>DocumentReference, Condition,<BR/>Observation, Consent)</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>4</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">5. Queries FHIR R4 resources (Patient,<BR/>Condition, Observation, Procedure,<BR/>MedicationRequest, MedicationStatement,<BR/>MedicationAdministration, Medication,<BR/>DocumentReference, DiagnosticReport)</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
   "fhiringest" -> "ingestpseudodb" [
@@ -619,8 +619,8 @@ var e=e=>{switch(e){case`index`:return`digraph {
     label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>9</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">10. Logs SDV verification in<BR/>hash-chained audit ledger</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
-}`;case`flow_consent`:return`digraph {
-  likec4_viewId = "flow_consent";
+}`;case`flow_governance`:return`digraph {
+  likec4_viewId = "flow_governance";
   bgcolor = "transparent";
   layout = "dot";
   compound = true;
@@ -718,7 +718,7 @@ var e=e=>{switch(e){case`index`:return`digraph {
   "fhiringest" [
     likec4_id = "yamicc.backendApi.fhirIngest";
     likec4_level = 0;
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD><FONT POINT-SIZE="20">FHIR Ingest &amp; Pseudonymizer</FONT></TD></TR><TR><TD><FONT POINT-SIZE="13" COLOR="#B6ECF7">backend/app/ingest/routes.py, sync.py, fhir.py,</FONT></TD></TR><TR><TD><FONT POINT-SIZE="15" COLOR="#B6ECF7">Pulls Patient, DocumentReference,<BR/>Observation, Condition, and Consent<BR/>resources from HAPI FHIR,<BR/>pseudonymizes identifiers via<BR/>pseudonym_map, stores</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD><FONT POINT-SIZE="20">FHIR Ingest &amp; Pseudonymizer</FONT></TD></TR><TR><TD><FONT POINT-SIZE="13" COLOR="#B6ECF7">backend/app/ingest/routes.py, sync.py, fhir.py,</FONT></TD></TR><TR><TD><FONT POINT-SIZE="15" COLOR="#B6ECF7">Pulls Patient, Condition, Observation,<BR/>Procedure, MedicationRequest,<BR/>MedicationStatement,<BR/>MedicationAdministration, Medication,<BR/>DocumentReference, DiagnosticReport</FONT></TD></TR></TABLE>>;
     margin = "0.223,0.223";
     width = 4.445;
     height = 2.5;
@@ -813,7 +813,7 @@ var e=e=>{switch(e){case`index`:return`digraph {
     style = "solid";
     color = "#3b82f6";
     fontcolor = "#eff5fd";
-    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>4</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">5. Checks FHIR Consent scope during<BR/>hospital data pull</FONT></TD></TR></TABLE>>;
+    label = <<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="3"><TR><TD><TABLE BORDER="0" CELLPADDING="6" BGCOLOR="#18191BA0"><TR><TD WIDTH="20" HEIGHT="20"><FONT POINT-SIZE="14"><B>4</B></FONT></TD></TR></TABLE></TD><TD BGCOLOR="#18191BA0" CELLPADDING="3"><FONT POINT-SIZE="14">5. Pulls FHIR resources read-only (no<BR/>Consent check in the demo)</FONT></TD></TR></TABLE>>;
     arrowhead = "normal";
   ];
   "fhiringest" -> "ingestpseudodb" [
@@ -3014,7 +3014,7 @@ var e=e=>{switch(e){case`index`:return`digraph {
             fixedsize=true,
             fontcolor="#f0f9ff",
             height=2.5,
-            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD><FONT POINT-SIZE="20">FHIR Ingest &amp; Pseudonymizer</FONT></TD></TR><TR><TD><FONT POINT-SIZE="13" COLOR="#B6ECF7">backend/app/ingest/routes.py, sync.py, fhir.py,</FONT></TD></TR><TR><TD><FONT POINT-SIZE="15" COLOR="#B6ECF7">Pulls Patient, DocumentReference,<BR/>Observation, Condition, and Consent<BR/>resources from HAPI FHIR,<BR/>pseudonymizes identifiers via<BR/>pseudonym_map, stores</FONT></TD></TR></TABLE>>,
+            label=<<TABLE BORDER="0" CELLPADDING="0" CELLSPACING="4"><TR><TD><FONT POINT-SIZE="20">FHIR Ingest &amp; Pseudonymizer</FONT></TD></TR><TR><TD><FONT POINT-SIZE="13" COLOR="#B6ECF7">backend/app/ingest/routes.py, sync.py, fhir.py,</FONT></TD></TR><TR><TD><FONT POINT-SIZE="15" COLOR="#B6ECF7">Pulls Patient, Condition, Observation,<BR/>Procedure, MedicationRequest,<BR/>MedicationStatement,<BR/>MedicationAdministration, Medication,<BR/>DocumentReference, DiagnosticReport</FONT></TD></TR></TABLE>>,
             likec4_id="yamicc.backendApi.fhirIngest",
             likec4_level=1,
             margin="0.223,0.223",
@@ -3232,7 +3232,7 @@ var e=e=>{switch(e){case`index`:return`digraph {
     fhiringest -> hapifhir [arrowhead=normal,
         color="#3b82f6",
         fontcolor="#eff5fd",
-        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="226" HEIGHT="42" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">GET Patient, DocumentReference,<BR/>Observation, Condition, Consent</FONT></TD></TR></TABLE>>,
+        label=<<TABLE FIXEDSIZE="TRUE" WIDTH="178" HEIGHT="92" BORDER="0" CELLPADDING="0" CELLSPACING="0" BGCOLOR="#18191BA0"><TR><TD ALIGN="TEXT" BALIGN="LEFT"><FONT POINT-SIZE="14">GET Patient, Condition,<BR/>Observation, Procedure,<BR/>MedicationRequest,<BR/>MedicationStatement,<BR/>MedicationAdministration,</FONT></TD></TR></TABLE>>,
         likec4_id="6pw48a",
         style=solid];
     fhiringest -> auditledger [arrowhead=normal,
@@ -4214,9 +4214,9 @@ var e=e=>{switch(e){case`index`:return`digraph {
 <!-- Generated by graphviz version 16.1.0 (0)
  -->
 <!-- Pages: 1 -->
-<svg width="3895pt" height="1418pt"
- viewBox="0.00 0.00 3895.00 1418.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.05 1403.05)">
+<svg width="3897pt" height="1444pt"
+ viewBox="0.00 0.00 3897.00 1444.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(15.05 1429.05)">
 <!-- studyadmin -->
 <g id="node1" class="node">
 <title>studyadmin</title>
@@ -4253,94 +4253,94 @@ var e=e=>{switch(e){case`index`:return`digraph {
 <polygon fill="#0284c7" stroke="#0369a1" stroke-width="0" points="2410.74,-760 2090.7,-760 2090.7,-580 2410.74,-580 2410.74,-760"/>
 <text xml:space="preserve" text-anchor="start" x="2116.22" y="-718.8" font-family="Arial" font-size="20.00" fill="#f0f9ff">FHIR Ingest &amp; Pseudonymizer</text>
 <text xml:space="preserve" text-anchor="start" x="2117.03" y="-697.8" font-family="Arial" font-size="13.00" fill="#b6ecf7">backend/app/ingest/routes.py, sync.py, fhir.py,</text>
-<text xml:space="preserve" text-anchor="start" x="2133.99" y="-676.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Pulls Patient, DocumentReference,</text>
-<text xml:space="preserve" text-anchor="start" x="2127.73" y="-658.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Observation, Condition, and Consent</text>
-<text xml:space="preserve" text-anchor="start" x="2159.45" y="-640.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">resources from HAPI FHIR,</text>
-<text xml:space="preserve" text-anchor="start" x="2152.75" y="-622.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">pseudonymizes identifiers via</text>
-<text xml:space="preserve" text-anchor="start" x="2168.59" y="-604.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">pseudonym_map, stores</text>
+<text xml:space="preserve" text-anchor="start" x="2126.48" y="-676.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Pulls Patient, Condition, Observation,</text>
+<text xml:space="preserve" text-anchor="start" x="2145.66" y="-658.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Procedure, MedicationRequest,</text>
+<text xml:space="preserve" text-anchor="start" x="2178.18" y="-640.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">MedicationStatement,</text>
+<text xml:space="preserve" text-anchor="start" x="2124.41" y="-622.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">MedicationAdministration, Medication,</text>
+<text xml:space="preserve" text-anchor="start" x="2120.24" y="-604.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">DocumentReference, DiagnosticReport</text>
 </g>
 <!-- hospitalehr -->
 <g id="node5" class="node">
 <title>hospitalehr</title>
-<polygon fill="#0284c7" stroke="#0369a1" stroke-width="0" points="2410.74,-1388 2090.7,-1388 2090.7,-1208 2410.74,-1208 2410.74,-1388"/>
-<text xml:space="preserve" text-anchor="start" x="2181.25" y="-1349" font-family="Arial" font-size="20.00" fill="#f0f9ff">Hospital EHR &amp;</text>
-<text xml:space="preserve" text-anchor="start" x="2177.37" y="-1325" font-family="Arial" font-size="20.00" fill="#f0f9ff">Clinical Systems</text>
-<text xml:space="preserve" text-anchor="start" x="2127.76" y="-1302" font-family="Arial" font-size="15.00" fill="#b6ecf7">Hospital clinical source systems (e.g.</text>
-<text xml:space="preserve" text-anchor="start" x="2108.98" y="-1284" font-family="Arial" font-size="15.00" fill="#b6ecf7">ChipSoft HiX, Epic, lab, pathology, PACS).</text>
-<text xml:space="preserve" text-anchor="start" x="2104.83" y="-1266" font-family="Arial" font-size="15.00" fill="#b6ecf7">Read&#45;only source of FHIR R4, HL7v2, CSV,</text>
-<text xml:space="preserve" text-anchor="start" x="2125.24" y="-1248" font-family="Arial" font-size="15.00" fill="#b6ecf7">and clinical documents; Yamicc never</text>
-<text xml:space="preserve" text-anchor="start" x="2172.36" y="-1230" font-family="Arial" font-size="15.00" fill="#b6ecf7">writes back to the EHR.</text>
+<polygon fill="#0284c7" stroke="#0369a1" stroke-width="0" points="2410.74,-1414 2090.7,-1414 2090.7,-1234 2410.74,-1234 2410.74,-1414"/>
+<text xml:space="preserve" text-anchor="start" x="2181.25" y="-1375" font-family="Arial" font-size="20.00" fill="#f0f9ff">Hospital EHR &amp;</text>
+<text xml:space="preserve" text-anchor="start" x="2177.37" y="-1351" font-family="Arial" font-size="20.00" fill="#f0f9ff">Clinical Systems</text>
+<text xml:space="preserve" text-anchor="start" x="2127.76" y="-1328" font-family="Arial" font-size="15.00" fill="#b6ecf7">Hospital clinical source systems (e.g.</text>
+<text xml:space="preserve" text-anchor="start" x="2108.98" y="-1310" font-family="Arial" font-size="15.00" fill="#b6ecf7">ChipSoft HiX, Epic, lab, pathology, PACS).</text>
+<text xml:space="preserve" text-anchor="start" x="2104.83" y="-1292" font-family="Arial" font-size="15.00" fill="#b6ecf7">Read&#45;only source of FHIR R4, HL7v2, CSV,</text>
+<text xml:space="preserve" text-anchor="start" x="2125.24" y="-1274" font-family="Arial" font-size="15.00" fill="#b6ecf7">and clinical documents; Yamicc never</text>
+<text xml:space="preserve" text-anchor="start" x="2172.36" y="-1256" font-family="Arial" font-size="15.00" fill="#b6ecf7">writes back to the EHR.</text>
 </g>
 <!-- hapifhir -->
 <g id="node6" class="node">
 <title>hapifhir</title>
-<path fill="#428a4f" stroke="#2d5d39" stroke-width="2" d="M3150.47,-1358.29C3150.47,-1367.52 3078.74,-1375.02 2990.45,-1375.02 2902.15,-1375.02 2830.43,-1367.52 2830.43,-1358.29 2830.43,-1358.29 2830.43,-1207.71 2830.43,-1207.71 2830.43,-1198.48 2902.15,-1190.98 2990.45,-1190.98 3078.74,-1190.98 3150.47,-1198.48 3150.47,-1207.71 3150.47,-1207.71 3150.47,-1358.29 3150.47,-1358.29"/>
-<path fill="none" stroke="#2d5d39" stroke-width="2" d="M3150.47,-1358.29C3150.47,-1349.05 3078.74,-1341.56 2990.45,-1341.56 2902.15,-1341.56 2830.43,-1349.05 2830.43,-1358.29"/>
-<text xml:space="preserve" text-anchor="start" x="2904.32" y="-1331.8" font-family="Arial" font-size="20.00" fill="#f8fafc">HAPI FHIR JPA R4</text>
-<text xml:space="preserve" text-anchor="start" x="2857.47" y="-1310.8" font-family="Arial" font-size="13.00" fill="#c2f0c2">hapiproject/hapi · 127.0.0.1:8090/fhir (docker&#45;</text>
-<text xml:space="preserve" text-anchor="start" x="2866.65" y="-1289.2" font-family="Arial" font-size="15.00" fill="#c2f0c2">Local FHIR R4 server seeded by fhir&#45;</text>
-<text xml:space="preserve" text-anchor="start" x="2855.79" y="-1271.2" font-family="Arial" font-size="15.00" fill="#c2f0c2">seed/load.py to simulate a hospital FHIR</text>
-<text xml:space="preserve" text-anchor="start" x="2889.54" y="-1253.2" font-family="Arial" font-size="15.00" fill="#c2f0c2">endpoint and receive exported</text>
-<text xml:space="preserve" text-anchor="start" x="2849.95" y="-1235.2" font-family="Arial" font-size="15.00" fill="#c2f0c2">QuestionnaireResponse/Observation/Prov</text>
-<text xml:space="preserve" text-anchor="start" x="2935.4" y="-1217.2" font-family="Arial" font-size="15.00" fill="#c2f0c2">enance bundles.</text>
+<path fill="#428a4f" stroke="#2d5d39" stroke-width="2" d="M3152.81,-1375.29C3152.81,-1384.52 3081.09,-1392.02 2992.79,-1392.02 2904.49,-1392.02 2832.77,-1384.52 2832.77,-1375.29 2832.77,-1375.29 2832.77,-1224.71 2832.77,-1224.71 2832.77,-1215.48 2904.49,-1207.98 2992.79,-1207.98 3081.09,-1207.98 3152.81,-1215.48 3152.81,-1224.71 3152.81,-1224.71 3152.81,-1375.29 3152.81,-1375.29"/>
+<path fill="none" stroke="#2d5d39" stroke-width="2" d="M3152.81,-1375.29C3152.81,-1366.05 3081.09,-1358.56 2992.79,-1358.56 2904.49,-1358.56 2832.77,-1366.05 2832.77,-1375.29"/>
+<text xml:space="preserve" text-anchor="start" x="2906.66" y="-1348.8" font-family="Arial" font-size="20.00" fill="#f8fafc">HAPI FHIR JPA R4</text>
+<text xml:space="preserve" text-anchor="start" x="2859.82" y="-1327.8" font-family="Arial" font-size="13.00" fill="#c2f0c2">hapiproject/hapi · 127.0.0.1:8090/fhir (docker&#45;</text>
+<text xml:space="preserve" text-anchor="start" x="2868.99" y="-1306.2" font-family="Arial" font-size="15.00" fill="#c2f0c2">Local FHIR R4 server seeded by fhir&#45;</text>
+<text xml:space="preserve" text-anchor="start" x="2858.14" y="-1288.2" font-family="Arial" font-size="15.00" fill="#c2f0c2">seed/load.py to simulate a hospital FHIR</text>
+<text xml:space="preserve" text-anchor="start" x="2891.88" y="-1270.2" font-family="Arial" font-size="15.00" fill="#c2f0c2">endpoint and receive exported</text>
+<text xml:space="preserve" text-anchor="start" x="2852.3" y="-1252.2" font-family="Arial" font-size="15.00" fill="#c2f0c2">QuestionnaireResponse/Observation/Prov</text>
+<text xml:space="preserve" text-anchor="start" x="2937.75" y="-1234.2" font-family="Arial" font-size="15.00" fill="#c2f0c2">enance bundles.</text>
 </g>
 <!-- ingestpseudodb -->
 <g id="node7" class="node">
 <title>ingestpseudodb</title>
-<path fill="#64748b" stroke="#475569" stroke-width="2" d="M3150.47,-1033.64C3150.47,-1042.67 3078.74,-1050 2990.45,-1050 2902.15,-1050 2830.43,-1042.67 2830.43,-1033.64 2830.43,-1033.64 2830.43,-886.36 2830.43,-886.36 2830.43,-877.33 2902.15,-870 2990.45,-870 3078.74,-870 3150.47,-877.33 3150.47,-886.36 3150.47,-886.36 3150.47,-1033.64 3150.47,-1033.64"/>
-<path fill="none" stroke="#475569" stroke-width="2" d="M3150.47,-1033.64C3150.47,-1024.61 3078.74,-1017.27 2990.45,-1017.27 2902.15,-1017.27 2830.43,-1024.61 2830.43,-1033.64"/>
-<text xml:space="preserve" text-anchor="start" x="2865.38" y="-990.8" font-family="Arial" font-size="20.00" fill="#f8fafc">Ingest &amp; Pseudonym Tables</text>
-<text xml:space="preserve" text-anchor="start" x="2847" y="-969.8" font-family="Arial" font-size="13.00" fill="#cbd5e1">002_ingest.sql · fhir_sync_run, pseudonym_map,</text>
-<text xml:space="preserve" text-anchor="start" x="2855.41" y="-948.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">Tracks FHIR synchronization runs, local&#45;</text>
-<text xml:space="preserve" text-anchor="start" x="2851.61" y="-930.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">to&#45;pseudonym ID mappings, and ingested</text>
-<text xml:space="preserve" text-anchor="start" x="2928.35" y="-912.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">FHIR clinical facts.</text>
+<path fill="#64748b" stroke="#475569" stroke-width="2" d="M3152.81,-1033.64C3152.81,-1042.67 3081.09,-1050 2992.79,-1050 2904.49,-1050 2832.77,-1042.67 2832.77,-1033.64 2832.77,-1033.64 2832.77,-886.36 2832.77,-886.36 2832.77,-877.33 2904.49,-870 2992.79,-870 3081.09,-870 3152.81,-877.33 3152.81,-886.36 3152.81,-886.36 3152.81,-1033.64 3152.81,-1033.64"/>
+<path fill="none" stroke="#475569" stroke-width="2" d="M3152.81,-1033.64C3152.81,-1024.61 3081.09,-1017.27 2992.79,-1017.27 2904.49,-1017.27 2832.77,-1024.61 2832.77,-1033.64"/>
+<text xml:space="preserve" text-anchor="start" x="2867.72" y="-990.8" font-family="Arial" font-size="20.00" fill="#f8fafc">Ingest &amp; Pseudonym Tables</text>
+<text xml:space="preserve" text-anchor="start" x="2849.35" y="-969.8" font-family="Arial" font-size="13.00" fill="#cbd5e1">002_ingest.sql · fhir_sync_run, pseudonym_map,</text>
+<text xml:space="preserve" text-anchor="start" x="2857.75" y="-948.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">Tracks FHIR synchronization runs, local&#45;</text>
+<text xml:space="preserve" text-anchor="start" x="2853.96" y="-930.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">to&#45;pseudonym ID mappings, and ingested</text>
+<text xml:space="preserve" text-anchor="start" x="2930.7" y="-912.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">FHIR clinical facts.</text>
 </g>
 <!-- yammicoperationaldb -->
 <g id="node8" class="node">
 <title>yammicoperationaldb</title>
-<path fill="#64748b" stroke="#475569" stroke-width="2" d="M3150.47,-743.64C3150.47,-752.67 3078.74,-760 2990.45,-760 2902.15,-760 2830.43,-752.67 2830.43,-743.64 2830.43,-743.64 2830.43,-596.36 2830.43,-596.36 2830.43,-587.33 2902.15,-580 2990.45,-580 3078.74,-580 3150.47,-587.33 3150.47,-596.36 3150.47,-596.36 3150.47,-743.64 3150.47,-743.64"/>
-<path fill="none" stroke="#475569" stroke-width="2" d="M3150.47,-743.64C3150.47,-734.61 3078.74,-727.27 2990.45,-727.27 2902.15,-727.27 2830.43,-734.61 2830.43,-743.64"/>
-<text xml:space="preserve" text-anchor="start" x="2867.61" y="-709.8" font-family="Arial" font-size="20.00" fill="#f8fafc">Operational &amp; eCRF Tables</text>
-<text xml:space="preserve" text-anchor="start" x="2854.95" y="-688.8" font-family="Arial" font-size="13.00" fill="#cbd5e1">001_init.sql · study, site, app_user, participant,</text>
-<text xml:space="preserve" text-anchor="start" x="2849.97" y="-667.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">Stores study metadata, participants, visits,</text>
-<text xml:space="preserve" text-anchor="start" x="2883.31" y="-649.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">source documents, AI extraction</text>
-<text xml:space="preserve" text-anchor="start" x="2864.14" y="-631.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">runs/proposals, human review history,</text>
-<text xml:space="preserve" text-anchor="start" x="2858.71" y="-613.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">verified eCRF values, and data queries.</text>
+<path fill="#64748b" stroke="#475569" stroke-width="2" d="M3152.81,-743.64C3152.81,-752.67 3081.09,-760 2992.79,-760 2904.49,-760 2832.77,-752.67 2832.77,-743.64 2832.77,-743.64 2832.77,-596.36 2832.77,-596.36 2832.77,-587.33 2904.49,-580 2992.79,-580 3081.09,-580 3152.81,-587.33 3152.81,-596.36 3152.81,-596.36 3152.81,-743.64 3152.81,-743.64"/>
+<path fill="none" stroke="#475569" stroke-width="2" d="M3152.81,-743.64C3152.81,-734.61 3081.09,-727.27 2992.79,-727.27 2904.49,-727.27 2832.77,-734.61 2832.77,-743.64"/>
+<text xml:space="preserve" text-anchor="start" x="2869.96" y="-709.8" font-family="Arial" font-size="20.00" fill="#f8fafc">Operational &amp; eCRF Tables</text>
+<text xml:space="preserve" text-anchor="start" x="2857.3" y="-688.8" font-family="Arial" font-size="13.00" fill="#cbd5e1">001_init.sql · study, site, app_user, participant,</text>
+<text xml:space="preserve" text-anchor="start" x="2852.31" y="-667.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">Stores study metadata, participants, visits,</text>
+<text xml:space="preserve" text-anchor="start" x="2885.66" y="-649.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">source documents, AI extraction</text>
+<text xml:space="preserve" text-anchor="start" x="2866.48" y="-631.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">runs/proposals, human review history,</text>
+<text xml:space="preserve" text-anchor="start" x="2861.05" y="-613.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">verified eCRF values, and data queries.</text>
 </g>
 <!-- auditledger -->
 <g id="node9" class="node">
 <title>auditledger</title>
-<polygon fill="#0284c7" stroke="#0369a1" stroke-width="0" points="3150.47,-470 2830.43,-470 2830.43,-290 3150.47,-290 3150.47,-470"/>
-<text xml:space="preserve" text-anchor="start" x="2867.03" y="-419.8" font-family="Arial" font-size="20.00" fill="#f0f9ff">Hash&#45;Chained Audit Ledger</text>
-<text xml:space="preserve" text-anchor="start" x="2928.65" y="-398.8" font-family="Arial" font-size="13.00" fill="#b6ecf7">backend/app/audit.py</text>
-<text xml:space="preserve" text-anchor="start" x="2859.53" y="-377.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Appends canonical JSON events under</text>
-<text xml:space="preserve" text-anchor="start" x="2866.63" y="-359.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">pg_advisory_xact_lock with SHA&#45;256</text>
-<text xml:space="preserve" text-anchor="start" x="2852.66" y="-341.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">chaining (prev_hash &#45;&gt; hash) and verifies</text>
-<text xml:space="preserve" text-anchor="start" x="2860.81" y="-323.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">full chain integrity via GET /audit/verify.</text>
+<polygon fill="#0284c7" stroke="#0369a1" stroke-width="0" points="3152.81,-470 2832.77,-470 2832.77,-290 3152.81,-290 3152.81,-470"/>
+<text xml:space="preserve" text-anchor="start" x="2869.38" y="-419.8" font-family="Arial" font-size="20.00" fill="#f0f9ff">Hash&#45;Chained Audit Ledger</text>
+<text xml:space="preserve" text-anchor="start" x="2930.99" y="-398.8" font-family="Arial" font-size="13.00" fill="#b6ecf7">backend/app/audit.py</text>
+<text xml:space="preserve" text-anchor="start" x="2861.88" y="-377.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Appends canonical JSON events under</text>
+<text xml:space="preserve" text-anchor="start" x="2868.98" y="-359.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">pg_advisory_xact_lock with SHA&#45;256</text>
+<text xml:space="preserve" text-anchor="start" x="2855" y="-341.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">chaining (prev_hash &#45;&gt; hash) and verifies</text>
+<text xml:space="preserve" text-anchor="start" x="2863.16" y="-323.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">full chain integrity via GET /audit/verify.</text>
 </g>
 <!-- auditchainstore -->
 <g id="node10" class="node">
 <title>auditchainstore</title>
-<path fill="#64748b" stroke="#475569" stroke-width="2" d="M3864.57,-453.64C3864.57,-462.67 3792.85,-470 3704.55,-470 3616.26,-470 3544.53,-462.67 3544.53,-453.64 3544.53,-453.64 3544.53,-306.36 3544.53,-306.36 3544.53,-297.33 3616.26,-290 3704.55,-290 3792.85,-290 3864.57,-297.33 3864.57,-306.36 3864.57,-306.36 3864.57,-453.64 3864.57,-453.64"/>
-<path fill="none" stroke="#475569" stroke-width="2" d="M3864.57,-453.64C3864.57,-444.61 3792.85,-437.27 3704.55,-437.27 3616.26,-437.27 3544.53,-444.61 3544.53,-453.64"/>
-<text xml:space="preserve" text-anchor="start" x="3591.71" y="-419.8" font-family="Arial" font-size="20.00" fill="#f8fafc">Append&#45;Only Audit Chain</text>
-<text xml:space="preserve" text-anchor="start" x="3566.87" y="-398.8" font-family="Arial" font-size="13.00" fill="#cbd5e1">001_init.sql, 003_audit_grants.sql · audit_event</text>
-<text xml:space="preserve" text-anchor="start" x="3565.71" y="-377.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">Hash&#45;chained audit_event table protected</text>
-<text xml:space="preserve" text-anchor="start" x="3562.41" y="-359.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">by PostgreSQL triggers blocking UPDATE,</text>
-<text xml:space="preserve" text-anchor="start" x="3557" y="-341.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">DELETE, and TRUNCATE, with optional off&#45;</text>
-<text xml:space="preserve" text-anchor="start" x="3629.51" y="-323.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">DB head&#45;hash anchor.</text>
+<path fill="#64748b" stroke="#475569" stroke-width="2" d="M3866.92,-453.64C3866.92,-462.67 3795.19,-470 3706.9,-470 3618.6,-470 3546.88,-462.67 3546.88,-453.64 3546.88,-453.64 3546.88,-306.36 3546.88,-306.36 3546.88,-297.33 3618.6,-290 3706.9,-290 3795.19,-290 3866.92,-297.33 3866.92,-306.36 3866.92,-306.36 3866.92,-453.64 3866.92,-453.64"/>
+<path fill="none" stroke="#475569" stroke-width="2" d="M3866.92,-453.64C3866.92,-444.61 3795.19,-437.27 3706.9,-437.27 3618.6,-437.27 3546.88,-444.61 3546.88,-453.64"/>
+<text xml:space="preserve" text-anchor="start" x="3594.05" y="-419.8" font-family="Arial" font-size="20.00" fill="#f8fafc">Append&#45;Only Audit Chain</text>
+<text xml:space="preserve" text-anchor="start" x="3569.22" y="-398.8" font-family="Arial" font-size="13.00" fill="#cbd5e1">001_init.sql, 003_audit_grants.sql · audit_event</text>
+<text xml:space="preserve" text-anchor="start" x="3568.05" y="-377.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">Hash&#45;chained audit_event table protected</text>
+<text xml:space="preserve" text-anchor="start" x="3564.76" y="-359.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">by PostgreSQL triggers blocking UPDATE,</text>
+<text xml:space="preserve" text-anchor="start" x="3559.34" y="-341.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">DELETE, and TRUNCATE, with optional off&#45;</text>
+<text xml:space="preserve" text-anchor="start" x="3631.85" y="-323.2" font-family="Arial" font-size="15.00" fill="#cbd5e1">DB head&#45;hash anchor.</text>
 </g>
 <!-- aiorchestrator -->
 <g id="node11" class="node">
 <title>aiorchestrator</title>
-<polygon fill="#0284c7" stroke="#0369a1" stroke-width="0" points="3150.47,-180 2830.43,-180 2830.43,0 3150.47,0 3150.47,-180"/>
-<text xml:space="preserve" text-anchor="start" x="2849.24" y="-138.8" font-family="Arial" font-size="20.00" fill="#f0f9ff">AI Run Queue &amp; Span Validator</text>
-<text xml:space="preserve" text-anchor="start" x="2856.04" y="-117.8" font-family="Arial" font-size="13.00" fill="#b6ecf7">backend/app/ai/routes.py, span.py, registry.py,</text>
-<text xml:space="preserve" text-anchor="start" x="2861.22" y="-96.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Queues extraction runs, serves prompt</text>
-<text xml:space="preserve" text-anchor="start" x="2853.32" y="-78.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">registry (extract_v1..v4) and eval metrics,</text>
-<text xml:space="preserve" text-anchor="start" x="2859.95" y="-60.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">and enforces HTTP 422 evidence&#45;span</text>
-<text xml:space="preserve" text-anchor="start" x="2849.11" y="-42.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">matching against stored source_document</text>
-<text xml:space="preserve" text-anchor="start" x="2976.27" y="-24.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">text.</text>
+<polygon fill="#0284c7" stroke="#0369a1" stroke-width="0" points="3152.81,-180 2832.77,-180 2832.77,0 3152.81,0 3152.81,-180"/>
+<text xml:space="preserve" text-anchor="start" x="2851.59" y="-138.8" font-family="Arial" font-size="20.00" fill="#f0f9ff">AI Run Queue &amp; Span Validator</text>
+<text xml:space="preserve" text-anchor="start" x="2858.38" y="-117.8" font-family="Arial" font-size="13.00" fill="#b6ecf7">backend/app/ai/routes.py, span.py, registry.py,</text>
+<text xml:space="preserve" text-anchor="start" x="2863.57" y="-96.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Queues extraction runs, serves prompt</text>
+<text xml:space="preserve" text-anchor="start" x="2855.66" y="-78.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">registry (extract_v1..v4) and eval metrics,</text>
+<text xml:space="preserve" text-anchor="start" x="2862.3" y="-60.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">and enforces HTTP 422 evidence&#45;span</text>
+<text xml:space="preserve" text-anchor="start" x="2851.46" y="-42.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">matching against stored source_document</text>
+<text xml:space="preserve" text-anchor="start" x="2978.62" y="-24.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">text.</text>
 </g>
 <!-- studyadmin&#45;&gt;integrationsscreen -->
 <g id="edge1" class="edge">
@@ -4376,80 +4376,82 @@ var e=e=>{switch(e){case`index`:return`digraph {
 <!-- fhiringest&#45;&gt;hapifhir -->
 <g id="edge5" class="edge">
 <title>fhiringest&#45;&gt;hapifhir</title>
-<path fill="none" stroke="#3b82f6" stroke-width="2" d="M2308.23,-759.84C2348.76,-819.82 2407.23,-898.02 2470.74,-956 2576.27,-1052.34 2713.74,-1137.55 2820.64,-1196.81"/>
-<polygon fill="#3b82f6" stroke="#3b82f6" stroke-width="2" points="2819.09,-1198.96 2826.93,-1200.29 2821.63,-1194.36 2819.09,-1198.96"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2481.93,-1169.27 2481.93,-1225.67 2505.93,-1225.67 2505.93,-1169.27 2481.93,-1169.27"/>
-<text xml:space="preserve" text-anchor="start" x="2490.03" y="-1194.27" font-family="Arial" font-weight="bold" font-size="14.00" fill="#eff5fd">4</text>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2508.93,-1169.27 2508.93,-1225.67 2759.24,-1225.67 2759.24,-1169.27 2508.93,-1169.27"/>
-<text xml:space="preserve" text-anchor="start" x="2511.93" y="-1208.67" font-family="Arial" font-size="14.00" fill="#eff5fd">5. Queries FHIR R4 resources (Patient,</text>
-<text xml:space="preserve" text-anchor="start" x="2534.47" y="-1191.87" font-family="Arial" font-size="14.00" fill="#eff5fd">DocumentReference, Condition,</text>
-<text xml:space="preserve" text-anchor="start" x="2564.05" y="-1175.07" font-family="Arial" font-size="14.00" fill="#eff5fd">Observation, Consent)</text>
+<path fill="none" stroke="#3b82f6" stroke-width="2" d="M2308.85,-759.74C2349.54,-819.49 2407.95,-897.47 2470.74,-956 2577.93,-1055.94 2717.23,-1146.26 2824.82,-1209.25"/>
+<polygon fill="#3b82f6" stroke="#3b82f6" stroke-width="2" points="2823.41,-1211.47 2831.21,-1212.98 2826.05,-1206.93 2823.41,-1211.47"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2473.74,-1178.52 2473.74,-1268.52 2497.74,-1268.52 2497.74,-1178.52 2473.74,-1178.52"/>
+<text xml:space="preserve" text-anchor="start" x="2481.84" y="-1220.32" font-family="Arial" font-weight="bold" font-size="14.00" fill="#eff5fd">4</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2500.74,-1178.52 2500.74,-1268.52 2769.77,-1268.52 2769.77,-1178.52 2500.74,-1178.52"/>
+<text xml:space="preserve" text-anchor="start" x="2513.1" y="-1251.52" font-family="Arial" font-size="14.00" fill="#eff5fd">5. Queries FHIR R4 resources (Patient,</text>
+<text xml:space="preserve" text-anchor="start" x="2525.92" y="-1234.72" font-family="Arial" font-size="14.00" fill="#eff5fd">Condition, Observation, Procedure,</text>
+<text xml:space="preserve" text-anchor="start" x="2503.74" y="-1217.92" font-family="Arial" font-size="14.00" fill="#eff5fd">MedicationRequest, MedicationStatement,</text>
+<text xml:space="preserve" text-anchor="start" x="2517.36" y="-1201.12" font-family="Arial" font-size="14.00" fill="#eff5fd">MedicationAdministration, Medication,</text>
+<text xml:space="preserve" text-anchor="start" x="2511.14" y="-1184.32" font-family="Arial" font-size="14.00" fill="#eff5fd">DocumentReference, DiagnosticReport)</text>
 </g>
 <!-- fhiringest&#45;&gt;ingestpseudodb -->
 <g id="edge6" class="edge">
 <title>fhiringest&#45;&gt;ingestpseudodb</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M2410.43,-732.39C2531.15,-779.85 2696.94,-845.02 2820.19,-893.47"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2818.98,-895.81 2826.92,-896.11 2820.9,-890.92 2818.98,-895.81"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2482.12,-869.2 2482.12,-925.6 2506.12,-925.6 2506.12,-869.2 2482.12,-869.2"/>
-<text xml:space="preserve" text-anchor="start" x="2490.23" y="-894.2" font-family="Arial" font-weight="bold" font-size="14.00" fill="#c9c9c9">5</text>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2509.12,-869.2 2509.12,-925.6 2759.04,-925.6 2759.04,-869.2 2509.12,-869.2"/>
-<text xml:space="preserve" text-anchor="start" x="2512.12" y="-908.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">6. Maps hospital IDs &#45;&gt; GBM&#45;NL&#45;00x in</text>
-<text xml:space="preserve" text-anchor="start" x="2522.03" y="-891.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">pseudonym_map &amp; stores fhir_fact /</text>
-<text xml:space="preserve" text-anchor="start" x="2592.06" y="-875" font-family="Arial" font-size="14.00" fill="#c9c9c9">fhir_sync_run</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M2410.48,-732.21C2531.77,-779.74 2698.59,-845.11 2822.42,-893.63"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2821.25,-895.99 2829.2,-896.29 2823.17,-891.11 2821.25,-895.99"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2483.29,-869.2 2483.29,-925.6 2507.29,-925.6 2507.29,-869.2 2483.29,-869.2"/>
+<text xml:space="preserve" text-anchor="start" x="2491.4" y="-894.2" font-family="Arial" font-weight="bold" font-size="14.00" fill="#c9c9c9">5</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2510.29,-869.2 2510.29,-925.6 2760.21,-925.6 2760.21,-869.2 2510.29,-869.2"/>
+<text xml:space="preserve" text-anchor="start" x="2513.29" y="-908.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">6. Maps hospital IDs &#45;&gt; GBM&#45;NL&#45;00x in</text>
+<text xml:space="preserve" text-anchor="start" x="2523.2" y="-891.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">pseudonym_map &amp; stores fhir_fact /</text>
+<text xml:space="preserve" text-anchor="start" x="2593.23" y="-875" font-family="Arial" font-size="14.00" fill="#c9c9c9">fhir_sync_run</text>
 </g>
 <!-- fhiringest&#45;&gt;yammicoperationaldb -->
 <g id="edge7" class="edge">
 <title>fhiringest&#45;&gt;yammicoperationaldb</title>
-<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M2410.43,-670C2530.91,-670 2696.28,-670 2819.45,-670"/>
-<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2819.21,-672.63 2826.71,-670 2819.21,-667.38 2819.21,-672.63"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2473.74,-673 2473.74,-712.6 2497.74,-712.6 2497.74,-673 2473.74,-673"/>
-<text xml:space="preserve" text-anchor="start" x="2481.84" y="-689.6" font-family="Arial" font-weight="bold" font-size="14.00" fill="#c9c9c9">6</text>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2500.74,-673 2500.74,-712.6 2767.43,-712.6 2767.43,-673 2500.74,-673"/>
-<text xml:space="preserve" text-anchor="start" x="2503.74" y="-695.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">7. Upserts participant &amp; source_document</text>
-<text xml:space="preserve" text-anchor="start" x="2569.5" y="-678.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">(with SHA&#45;256 hash)</text>
+<path fill="none" stroke="#8d8d8d" stroke-width="2" stroke-dasharray="5,2" d="M2410.48,-670C2531.52,-670 2697.92,-670 2821.68,-670"/>
+<polygon fill="#8d8d8d" stroke="#8d8d8d" stroke-width="2" points="2821.49,-672.63 2828.99,-670 2821.49,-667.38 2821.49,-672.63"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2474.91,-673 2474.91,-712.6 2498.91,-712.6 2498.91,-673 2474.91,-673"/>
+<text xml:space="preserve" text-anchor="start" x="2483.02" y="-689.6" font-family="Arial" font-weight="bold" font-size="14.00" fill="#c9c9c9">6</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2501.91,-673 2501.91,-712.6 2768.6,-712.6 2768.6,-673 2501.91,-673"/>
+<text xml:space="preserve" text-anchor="start" x="2504.91" y="-695.6" font-family="Arial" font-size="14.00" fill="#c9c9c9">7. Upserts participant &amp; source_document</text>
+<text xml:space="preserve" text-anchor="start" x="2570.67" y="-678.8" font-family="Arial" font-size="14.00" fill="#c9c9c9">(with SHA&#45;256 hash)</text>
 </g>
 <!-- fhiringest&#45;&gt;auditledger -->
 <g id="edge8" class="edge">
 <title>fhiringest&#45;&gt;auditledger</title>
-<path fill="none" stroke="#ac4d39" stroke-width="2" stroke-dasharray="5,2" d="M2410.43,-607.61C2531.46,-560.03 2697.79,-494.65 2821.14,-446.16"/>
-<polygon fill="#ac4d39" stroke="#ac4d39" stroke-width="2" points="2821.85,-448.7 2827.87,-443.52 2819.93,-443.82 2821.85,-448.7"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2506.03,-579.2 2506.03,-612 2530.03,-612 2530.03,-579.2 2506.03,-579.2"/>
-<text xml:space="preserve" text-anchor="start" x="2514.14" y="-592.4" font-family="Arial" font-weight="bold" font-size="14.00" fill="#fcd9d2">7</text>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2533.03,-579.2 2533.03,-612 2735.13,-612 2735.13,-579.2 2533.03,-579.2"/>
-<text xml:space="preserve" text-anchor="start" x="2536.03" y="-590" font-family="Arial" font-size="14.00" fill="#fcd9d2">8. Records fhir.sync audit event</text>
+<path fill="none" stroke="#ac4d39" stroke-width="2" stroke-dasharray="5,2" d="M2410.48,-607.79C2532.08,-560.14 2699.44,-494.56 2823.37,-445.99"/>
+<polygon fill="#ac4d39" stroke="#ac4d39" stroke-width="2" points="2824.13,-448.52 2830.15,-443.34 2822.21,-443.63 2824.13,-448.52"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2507.21,-579.2 2507.21,-612 2531.21,-612 2531.21,-579.2 2507.21,-579.2"/>
+<text xml:space="preserve" text-anchor="start" x="2515.31" y="-592.4" font-family="Arial" font-weight="bold" font-size="14.00" fill="#fcd9d2">7</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2534.21,-579.2 2534.21,-612 2736.3,-612 2736.3,-579.2 2534.21,-579.2"/>
+<text xml:space="preserve" text-anchor="start" x="2537.21" y="-590" font-family="Arial" font-size="14.00" fill="#fcd9d2">8. Records fhir.sync audit event</text>
 </g>
 <!-- fhiringest&#45;&gt;aiorchestrator -->
 <g id="edge10" class="edge">
 <title>fhiringest&#45;&gt;aiorchestrator</title>
-<path fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5,2" d="M2312.69,-580.16C2353.28,-524.5 2410.13,-453.89 2470.74,-401.4 2577.3,-309.12 2714.7,-228 2821.31,-171.72"/>
-<polygon fill="#b45309" stroke="#b45309" stroke-width="2" points="2822.46,-174.08 2827.88,-168.27 2820.02,-169.43 2822.46,-174.08"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2481.51,-404.4 2481.51,-444 2505.51,-444 2505.51,-404.4 2481.51,-404.4"/>
-<text xml:space="preserve" text-anchor="start" x="2489.61" y="-421" font-family="Arial" font-weight="bold" font-size="14.00" fill="#ffe0c2">9</text>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2508.51,-404.4 2508.51,-444 2759.66,-444 2759.66,-404.4 2508.51,-404.4"/>
-<text xml:space="preserve" text-anchor="start" x="2511.51" y="-427" font-family="Arial" font-size="14.00" fill="#ffe0c2">10. Auto&#45;queues extraction_run for new</text>
-<text xml:space="preserve" text-anchor="start" x="2599.84" y="-410.2" font-family="Arial" font-size="14.00" fill="#ffe0c2">documents</text>
+<path fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="5,2" d="M2312.65,-580.12C2353.23,-524.45 2410.08,-453.83 2470.74,-401.4 2578.04,-308.66 2716.52,-227.37 2823.75,-171.12"/>
+<polygon fill="#b45309" stroke="#b45309" stroke-width="2" points="2824.93,-173.47 2830.36,-167.67 2822.49,-168.81 2824.93,-173.47"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2482.68,-404.4 2482.68,-444 2506.68,-444 2506.68,-404.4 2482.68,-404.4"/>
+<text xml:space="preserve" text-anchor="start" x="2490.79" y="-421" font-family="Arial" font-weight="bold" font-size="14.00" fill="#ffe0c2">9</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2509.68,-404.4 2509.68,-444 2760.83,-444 2760.83,-404.4 2509.68,-404.4"/>
+<text xml:space="preserve" text-anchor="start" x="2512.68" y="-427" font-family="Arial" font-size="14.00" fill="#ffe0c2">10. Auto&#45;queues extraction_run for new</text>
+<text xml:space="preserve" text-anchor="start" x="2601.01" y="-410.2" font-family="Arial" font-size="14.00" fill="#ffe0c2">documents</text>
 </g>
 <!-- hospitalehr&#45;&gt;hapifhir -->
 <g id="edge4" class="edge">
 <title>hospitalehr&#45;&gt;hapifhir</title>
-<path fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="1,5" d="M2410.43,-1294.77C2530.91,-1292.32 2696.28,-1288.96 2819.45,-1286.46"/>
-<polygon fill="#64748b" stroke="#64748b" stroke-width="2" points="2819.26,-1289.09 2826.71,-1286.31 2819.15,-1283.84 2819.26,-1289.09"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2474.89,-1296.15 2474.89,-1352.55 2498.89,-1352.55 2498.89,-1296.15 2474.89,-1296.15"/>
-<text xml:space="preserve" text-anchor="start" x="2482.99" y="-1321.15" font-family="Arial" font-weight="bold" font-size="14.00" fill="#cbd5e1">3</text>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2501.89,-1296.15 2501.89,-1352.55 2766.28,-1352.55 2766.28,-1296.15 2501.89,-1296.15"/>
-<text xml:space="preserve" text-anchor="start" x="2509.96" y="-1335.55" font-family="Arial" font-size="14.00" fill="#cbd5e1">4. Clinical Patient, DocumentReference,</text>
-<text xml:space="preserve" text-anchor="start" x="2504.89" y="-1318.75" font-family="Arial" font-size="14.00" fill="#cbd5e1">Observation &amp; Condition seeded/exposed</text>
-<text xml:space="preserve" text-anchor="start" x="2600.24" y="-1301.95" font-family="Arial" font-size="14.00" fill="#cbd5e1">(read&#45;only)</text>
+<path fill="none" stroke="#64748b" stroke-width="2" stroke-dasharray="1,5" d="M2410.48,-1318.85C2531.52,-1314.93 2697.92,-1309.53 2821.68,-1305.52"/>
+<polygon fill="#64748b" stroke="#64748b" stroke-width="2" points="2821.58,-1308.15 2828.99,-1305.28 2821.41,-1302.9 2821.58,-1308.15"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2476.06,-1319.24 2476.06,-1375.64 2500.06,-1375.64 2500.06,-1319.24 2476.06,-1319.24"/>
+<text xml:space="preserve" text-anchor="start" x="2484.16" y="-1344.24" font-family="Arial" font-weight="bold" font-size="14.00" fill="#cbd5e1">3</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="2503.06,-1319.24 2503.06,-1375.64 2767.45,-1375.64 2767.45,-1319.24 2503.06,-1319.24"/>
+<text xml:space="preserve" text-anchor="start" x="2511.14" y="-1358.64" font-family="Arial" font-size="14.00" fill="#cbd5e1">4. Clinical Patient, DocumentReference,</text>
+<text xml:space="preserve" text-anchor="start" x="2506.06" y="-1341.84" font-family="Arial" font-size="14.00" fill="#cbd5e1">Observation &amp; Condition seeded/exposed</text>
+<text xml:space="preserve" text-anchor="start" x="2601.41" y="-1325.04" font-family="Arial" font-size="14.00" fill="#cbd5e1">(read&#45;only)</text>
 </g>
 <!-- auditledger&#45;&gt;auditchainstore -->
 <g id="edge9" class="edge">
 <title>auditledger&#45;&gt;auditchainstore</title>
-<path fill="none" stroke="#15803d" stroke-width="2" d="M3150.37,-380C3264.07,-380 3416.93,-380 3533.16,-380"/>
-<polygon fill="#15803d" stroke="#15803d" stroke-width="2" points="3533.05,-382.63 3540.55,-380 3533.05,-377.38 3533.05,-382.63"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3213.47,-383 3213.47,-415.8 3237.47,-415.8 3237.47,-383 3213.47,-383"/>
-<text xml:space="preserve" text-anchor="start" x="3221.57" y="-396.2" font-family="Arial" font-weight="bold" font-size="14.00" fill="#bbfcd3">8</text>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3240.47,-383 3240.47,-415.8 3481.53,-415.8 3481.53,-383 3240.47,-383"/>
-<text xml:space="preserve" text-anchor="start" x="3243.47" y="-393.8" font-family="Arial" font-size="14.00" fill="#bbfcd3">9. Appends hash&#45;chained audit_event</text>
+<path fill="none" stroke="#15803d" stroke-width="2" d="M3152.71,-380C3266.42,-380 3419.28,-380 3535.5,-380"/>
+<polygon fill="#15803d" stroke="#15803d" stroke-width="2" points="3535.39,-382.63 3542.89,-380 3535.39,-377.38 3535.39,-382.63"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3215.81,-383 3215.81,-415.8 3239.81,-415.8 3239.81,-383 3215.81,-383"/>
+<text xml:space="preserve" text-anchor="start" x="3223.92" y="-396.2" font-family="Arial" font-weight="bold" font-size="14.00" fill="#bbfcd3">8</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="3242.81,-383 3242.81,-415.8 3483.88,-415.8 3483.88,-383 3242.81,-383"/>
+<text xml:space="preserve" text-anchor="start" x="3245.81" y="-393.8" font-family="Arial" font-size="14.00" fill="#bbfcd3">9. Appends hash&#45;chained audit_event</text>
 </g>
 </g>
 </svg>
@@ -4662,7 +4664,7 @@ var e=e=>{switch(e){case`index`:return`digraph {
 </g>
 </g>
 </svg>
-`;case`flow_consent`:return`<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+`;case`flow_governance`:return`<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
 <!-- Generated by graphviz version 16.1.0 (0)
@@ -4729,11 +4731,11 @@ var e=e=>{switch(e){case`index`:return`digraph {
 <polygon fill="#0284c7" stroke="#0369a1" stroke-width="0" points="320.04,-640 0,-640 0,-460 320.04,-460 320.04,-640"/>
 <text xml:space="preserve" text-anchor="start" x="25.52" y="-598.8" font-family="Arial" font-size="20.00" fill="#f0f9ff">FHIR Ingest &amp; Pseudonymizer</text>
 <text xml:space="preserve" text-anchor="start" x="26.34" y="-577.8" font-family="Arial" font-size="13.00" fill="#b6ecf7">backend/app/ingest/routes.py, sync.py, fhir.py,</text>
-<text xml:space="preserve" text-anchor="start" x="43.29" y="-556.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Pulls Patient, DocumentReference,</text>
-<text xml:space="preserve" text-anchor="start" x="37.03" y="-538.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Observation, Condition, and Consent</text>
-<text xml:space="preserve" text-anchor="start" x="68.75" y="-520.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">resources from HAPI FHIR,</text>
-<text xml:space="preserve" text-anchor="start" x="62.05" y="-502.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">pseudonymizes identifiers via</text>
-<text xml:space="preserve" text-anchor="start" x="77.89" y="-484.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">pseudonym_map, stores</text>
+<text xml:space="preserve" text-anchor="start" x="35.79" y="-556.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Pulls Patient, Condition, Observation,</text>
+<text xml:space="preserve" text-anchor="start" x="54.96" y="-538.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">Procedure, MedicationRequest,</text>
+<text xml:space="preserve" text-anchor="start" x="87.48" y="-520.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">MedicationStatement,</text>
+<text xml:space="preserve" text-anchor="start" x="33.71" y="-502.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">MedicationAdministration, Medication,</text>
+<text xml:space="preserve" text-anchor="start" x="29.54" y="-484.2" font-family="Arial" font-size="15.00" fill="#b6ecf7">DocumentReference, DiagnosticReport</text>
 </g>
 <!-- hapifhir -->
 <g id="node7" class="node">
@@ -4843,11 +4845,11 @@ var e=e=>{switch(e){case`index`:return`digraph {
 <title>fhiringest&#45;&gt;hapifhir</title>
 <path fill="none" stroke="#3b82f6" stroke-width="2" d="M319.82,-597.86C340.09,-603.96 360.55,-610.13 380.04,-616 492.66,-649.93 619.33,-688.1 717.99,-717.82"/>
 <polygon fill="#3b82f6" stroke="#3b82f6" stroke-width="2" points="717.22,-720.33 725.16,-719.98 718.73,-715.3 717.22,-720.33"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="388.51,-702.23 388.51,-741.83 412.51,-741.83 412.51,-702.23 388.51,-702.23"/>
-<text xml:space="preserve" text-anchor="start" x="396.61" y="-718.83" font-family="Arial" font-weight="bold" font-size="14.00" fill="#eff5fd">4</text>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="415.51,-702.23 415.51,-741.83 660.39,-741.83 660.39,-702.23 415.51,-702.23"/>
-<text xml:space="preserve" text-anchor="start" x="418.51" y="-724.83" font-family="Arial" font-size="14.00" fill="#eff5fd">5. Checks FHIR Consent scope during</text>
-<text xml:space="preserve" text-anchor="start" x="485.41" y="-708.03" font-family="Arial" font-size="14.00" fill="#eff5fd">hospital data pull</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="390.85,-702.23 390.85,-741.83 414.85,-741.83 414.85,-702.23 390.85,-702.23"/>
+<text xml:space="preserve" text-anchor="start" x="398.96" y="-718.83" font-family="Arial" font-weight="bold" font-size="14.00" fill="#eff5fd">4</text>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="417.85,-702.23 417.85,-741.83 658.05,-741.83 658.05,-702.23 417.85,-702.23"/>
+<text xml:space="preserve" text-anchor="start" x="420.85" y="-724.83" font-family="Arial" font-size="14.00" fill="#eff5fd">5. Pulls FHIR resources read&#45;only (no</text>
+<text xml:space="preserve" text-anchor="start" x="450.79" y="-708.03" font-family="Arial" font-size="14.00" fill="#eff5fd">Consent check in the demo)</text>
 </g>
 <!-- fhiringest&#45;&gt;ingestpseudodb -->
 <g id="edge6" class="edge">
@@ -7186,11 +7188,11 @@ var e=e=>{switch(e){case`index`:return`digraph {
 <polygon fill="#0284c7" stroke="#0369a1" stroke-width="0" points="1603.12,-1286.02 1283.08,-1286.02 1283.08,-1106.02 1603.12,-1106.02 1603.12,-1286.02"/>
 <text xml:space="preserve" text-anchor="start" x="1308.6" y="-1244.82" font-family="Arial" font-size="20.00" fill="#f0f9ff">FHIR Ingest &amp; Pseudonymizer</text>
 <text xml:space="preserve" text-anchor="start" x="1309.42" y="-1223.82" font-family="Arial" font-size="13.00" fill="#b6ecf7">backend/app/ingest/routes.py, sync.py, fhir.py,</text>
-<text xml:space="preserve" text-anchor="start" x="1326.37" y="-1202.22" font-family="Arial" font-size="15.00" fill="#b6ecf7">Pulls Patient, DocumentReference,</text>
-<text xml:space="preserve" text-anchor="start" x="1320.11" y="-1184.22" font-family="Arial" font-size="15.00" fill="#b6ecf7">Observation, Condition, and Consent</text>
-<text xml:space="preserve" text-anchor="start" x="1351.83" y="-1166.22" font-family="Arial" font-size="15.00" fill="#b6ecf7">resources from HAPI FHIR,</text>
-<text xml:space="preserve" text-anchor="start" x="1345.13" y="-1148.22" font-family="Arial" font-size="15.00" fill="#b6ecf7">pseudonymizes identifiers via</text>
-<text xml:space="preserve" text-anchor="start" x="1360.97" y="-1130.22" font-family="Arial" font-size="15.00" fill="#b6ecf7">pseudonym_map, stores</text>
+<text xml:space="preserve" text-anchor="start" x="1318.87" y="-1202.22" font-family="Arial" font-size="15.00" fill="#b6ecf7">Pulls Patient, Condition, Observation,</text>
+<text xml:space="preserve" text-anchor="start" x="1338.04" y="-1184.22" font-family="Arial" font-size="15.00" fill="#b6ecf7">Procedure, MedicationRequest,</text>
+<text xml:space="preserve" text-anchor="start" x="1370.56" y="-1166.22" font-family="Arial" font-size="15.00" fill="#b6ecf7">MedicationStatement,</text>
+<text xml:space="preserve" text-anchor="start" x="1316.79" y="-1148.22" font-family="Arial" font-size="15.00" fill="#b6ecf7">MedicationAdministration, Medication,</text>
+<text xml:space="preserve" text-anchor="start" x="1312.62" y="-1130.22" font-family="Arial" font-size="15.00" fill="#b6ecf7">DocumentReference, DiagnosticReport</text>
 </g>
 <!-- exportengine -->
 <g id="node5" class="node">
@@ -7444,11 +7446,14 @@ var e=e=>{switch(e){case`index`:return`digraph {
 <!-- fhiringest&#45;&gt;hapifhir -->
 <g id="edge12" class="edge">
 <title>fhiringest&#45;&gt;hapifhir</title>
-<path fill="none" stroke="#3b82f6" stroke-width="2" d="M1561.8,-1106.27C1576.63,-1092.33 1590.87,-1077.41 1603.12,-1062.02 1791.22,-825.58 1720.31,-689.63 1913.12,-457.02 2049.57,-292.4 2096.82,-246.7 2293.16,-162.02 2380.98,-124.14 2486.28,-106.43 2572.93,-98.28"/>
-<polygon fill="#3b82f6" stroke="#3b82f6" stroke-width="2" points="2573.16,-100.9 2580.39,-97.61 2572.68,-95.67 2573.16,-100.9"/>
-<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1960.14,-457.02 1960.14,-499.02 2186.14,-499.02 2186.14,-457.02 1960.14,-457.02"/>
-<text xml:space="preserve" text-anchor="start" x="1960.14" y="-485.02" font-family="Arial" font-size="14.00" fill="#eff5fd">GET Patient, DocumentReference,</text>
-<text xml:space="preserve" text-anchor="start" x="1960.14" y="-468.22" font-family="Arial" font-size="14.00" fill="#eff5fd">Observation, Condition, Consent</text>
+<path fill="none" stroke="#3b82f6" stroke-width="2" d="M1562.66,-1106.24C1577.27,-1092.35 1591.22,-1077.46 1603.12,-1062.02 1799.65,-806.86 1700.73,-649.13 1913.12,-407.02 2045.65,-255.95 2105.33,-233.46 2293.16,-162.02 2382.11,-128.18 2486.89,-110.69 2572.96,-101.65"/>
+<polygon fill="#3b82f6" stroke="#3b82f6" stroke-width="2" points="2573.15,-104.27 2580.35,-100.9 2572.62,-99.05 2573.15,-104.27"/>
+<polygon fill="#18191b" fill-opacity="0.627451" stroke="none" points="1984.14,-407.02 1984.14,-499.02 2162.14,-499.02 2162.14,-407.02 1984.14,-407.02"/>
+<text xml:space="preserve" text-anchor="start" x="1984.14" y="-485.02" font-family="Arial" font-size="14.00" fill="#eff5fd">GET Patient, Condition,</text>
+<text xml:space="preserve" text-anchor="start" x="1984.14" y="-468.22" font-family="Arial" font-size="14.00" fill="#eff5fd">Observation, Procedure,</text>
+<text xml:space="preserve" text-anchor="start" x="1984.14" y="-451.42" font-family="Arial" font-size="14.00" fill="#eff5fd">MedicationRequest,</text>
+<text xml:space="preserve" text-anchor="start" x="1984.14" y="-434.62" font-family="Arial" font-size="14.00" fill="#eff5fd">MedicationStatement,</text>
+<text xml:space="preserve" text-anchor="start" x="1984.14" y="-417.82" font-family="Arial" font-size="14.00" fill="#eff5fd">MedicationAdministration,</text>
 </g>
 <!-- exportengine&#45;&gt;auditledger -->
 <g id="edge17" class="edge">

@@ -150,7 +150,7 @@ model {
       fhirIngest = component 'FHIR Ingest & Pseudonymizer' {
         #fhir #security
         technology 'backend/app/ingest/routes.py, sync.py, fhir.py, pseudo.py'
-        description 'Pulls Patient, DocumentReference, Observation, Condition, and Consent resources from HAPI FHIR, pseudonymizes identifiers via pseudonym_map, stores fhir_fact/source_document, and queues AI runs.'
+        description 'Pulls Patient, Condition, Observation, Procedure, MedicationRequest, MedicationStatement, MedicationAdministration, Medication, DocumentReference, DiagnosticReport resources from HAPI FHIR, pseudonymizes identifiers via pseudonym_map, stores fhir_fact/source_document, and queues AI runs.'
       }
 
       exportEngine = component 'ODM & FHIR Export Engine' {
@@ -313,7 +313,7 @@ model {
   yamicc.backendApi.aiOrchestrator -[audit]-> yamicc.backendApi.auditLedger 'Logs extraction.proposed (source=ai, model, promptVersion)'
   yamicc.backendApi.aiOrchestrator -[reads]-> terminologySources 'Resolves clinical terminology codes'
 
-  yamicc.backendApi.fhirIngest -[sync]-> yamicc.hapiFhir 'GET Patient, DocumentReference, Observation, Condition, Consent'
+  yamicc.backendApi.fhirIngest -[sync]-> yamicc.hapiFhir 'GET Patient, Condition, Observation, Procedure, MedicationRequest, MedicationStatement, MedicationAdministration, Medication, DocumentReference, DiagnosticReport'
   yamicc.backendApi.fhirIngest -[writes]-> yamicc.backendApi.dbAccess 'Persists pseudonym_map, fhir_sync_run, fhir_fact, source_document'
   yamicc.backendApi.fhirIngest -[async]-> yamicc.backendApi.aiOrchestrator 'Queues extraction run for newly arrived documents'
   yamicc.backendApi.fhirIngest -[audit]-> yamicc.backendApi.auditLedger 'Logs fhir.sync and ingest events'

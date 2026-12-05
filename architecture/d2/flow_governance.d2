@@ -39,7 +39,7 @@ direction: right
 "YamiccFlutterAppSessionAuth" -> "YamiccBackendApiAuthSecurity": "2. POST /auth/login (PBKDF2 verification \n-> HS256 JWT, 8h)"
 "YamiccFlutterAppApiClient" -> "YamiccBackendApiApiGateway": "3. Sends Bearer JWT on every API & SSE \nrequest (TB1)"
 "YamiccBackendApiApiGateway" -> "YamiccBackendApiAuthSecurity": "4. Enforces role permissions server-side \n(monitor blocked from review; service \nrestricted to runs)"
-"YamiccBackendApiFhirIngest" -> "YamiccHapiFhir": "5. Checks FHIR Consent scope during \nhospital data pull"
+"YamiccBackendApiFhirIngest" -> "YamiccHapiFhir": "5. Pulls FHIR resources read-only (no \nConsent check in the demo)"
 "YamiccBackendApiFhirIngest" -> "YamiccPostgresDbIngestPseudoDb": "6. Enforces pseudonymization boundary \n(hospital identifiers isolated in \npseudonym_map)"
 "YamiccBackendApiAuthSecurity" -> "YamiccBackendApiAuditLedger": "7. Records actor, role, and action \nprovenance on every governed mutation"
 "YamiccBackendApiAuditLedger" -> "YamiccPostgresDbAuditChainStore": "8. Persists immutable governance trail"

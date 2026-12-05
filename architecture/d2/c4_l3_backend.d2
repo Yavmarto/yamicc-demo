@@ -85,7 +85,7 @@ direction: right
 "YamiccBackendApi"."ExportEngine" -> "YamiccBackendApi"."AuditLedger": "Logs export.odm and\nexport.fhir events"
 "YamiccBackendApi"."ExportEngine" -> "YamiccBackendApi"."DbAccess": "Reads verified ecrf_value\n& study metadata only"
 "YamiccBackendApi"."AiOrchestrator" -> "TerminologySources": "Resolves clinical\nterminology codes"
-"YamiccBackendApi"."FhirIngest" -> "YamiccHapiFhir": "GET Patient, DocumentReference,\nObservation, Condition, Consent"
+"YamiccBackendApi"."FhirIngest" -> "YamiccHapiFhir": "GET Patient, Condition,\nObservation, Procedure,\nMedicationRequest,\nMedicationStatement,\nMedicationAdministration,"
 "YamiccBackendApi"."ExportEngine" -> "ExternalEdc": "Generates XSD-validated\nCDISC ODM 1.3.2 XML &\nFHIR R4 Bundles"
 "YamiccBackendApi"."ExportEngine" -> "YamiccHapiFhir": "POST verified FHIR R4 Bundle\n(QuestionnaireResponse +\nProvenance)"
 "YamiccBackendApi"."AuditLedger" -> "YamiccPostgresDb"."AuditChainStore": "Appends SHA-256 hash-chained\naudit_event under advisory lock"

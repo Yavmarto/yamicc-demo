@@ -10,7 +10,7 @@ views {
     yamicc.flutterApp.integrationsScreen -> yamicc.flutterApp.apiClient '2. Triggers POST /integrations/fhir/sync'
     yamicc.flutterApp.apiClient -> yamicc.backendApi.fhirIngest '3. Authenticated sync request (Bearer JWT)'
     hospitalEhr -> yamicc.hapiFhir '4. Clinical Patient, DocumentReference, Observation & Condition seeded/exposed (read-only)'
-    yamicc.backendApi.fhirIngest -> yamicc.hapiFhir '5. Queries FHIR R4 resources (Patient, DocumentReference, Condition, Observation, Consent)'
+    yamicc.backendApi.fhirIngest -> yamicc.hapiFhir '5. Queries FHIR R4 resources (Patient, Condition, Observation, Procedure, MedicationRequest, MedicationStatement, MedicationAdministration, Medication, DocumentReference, DiagnosticReport)'
     yamicc.backendApi.fhirIngest -> yamicc.postgresDb.ingestPseudoDb '6. Maps hospital IDs -> GBM-NL-00x in pseudonym_map & stores fhir_fact / fhir_sync_run'
     yamicc.backendApi.fhirIngest -> yamicc.postgresDb.yammicOperationalDb '7. Upserts participant & source_document (with SHA-256 hash)'
     yamicc.backendApi.fhirIngest -> yamicc.backendApi.auditLedger '8. Records fhir.sync audit event'
@@ -42,17 +42,17 @@ views {
   }
 
   // ---------------------------------------------------------------------------
-  // Dynamic View 3: Consent & Access Governance
+  // Dynamic View 3: Access Governance
   // ---------------------------------------------------------------------------
-  dynamic view flow_consent {
-    title 'Data Flow · 3. Consent & Access Governance'
-    description 'Authentication, server-side RBAC enforcement, and FHIR Consent / pseudonymization checks governing clinical data access and sharing.'
+  dynamic view flow_governance {
+    title 'Data Flow · 3. Access Governance'
+    description 'Authentication, server-side RBAC enforcement, and pseudonymization governing clinical data access. FHIR Consent is not implemented in the demo.'
 
     principalInvestigator -> yamicc.flutterApp.sessionAuth '1. Signs in with role credentials (nurse / pi / monitor)'
     yamicc.flutterApp.sessionAuth -> yamicc.backendApi.authSecurity '2. POST /auth/login (PBKDF2 verification -> HS256 JWT, 8h)'
     yamicc.flutterApp.apiClient -> yamicc.backendApi.apiGateway '3. Sends Bearer JWT on every API & SSE request (TB1)'
     yamicc.backendApi.apiGateway -> yamicc.backendApi.authSecurity '4. Enforces role permissions server-side (monitor blocked from review; service restricted to runs)'
-    yamicc.backendApi.fhirIngest -> yamicc.hapiFhir '5. Checks FHIR Consent scope during hospital data pull'
+    yamicc.backendApi.fhirIngest -> yamicc.hapiFhir '5. Pulls FHIR resources read-only (no Consent check in the demo)'
     yamicc.backendApi.fhirIngest -> yamicc.postgresDb.ingestPseudoDb '6. Enforces pseudonymization boundary (hospital identifiers isolated in pseudonym_map)'
     yamicc.backendApi.authSecurity -> yamicc.backendApi.auditLedger '7. Records actor, role, and action provenance on every governed mutation'
     yamicc.backendApi.auditLedger -> yamicc.postgresDb.auditChainStore '8. Persists immutable governance trail'
