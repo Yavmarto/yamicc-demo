@@ -168,7 +168,6 @@ model {
     auditEvent -> humanVerification 'records human decision'
     auditEvent -> aiProposal 'records AI proposal & model/prompt'
     auditEvent -> observation 'records eCRF value change & SDV'
-    auditEvent -> consent 'records consent & access checks'
 
     // ── D9 Standards Mapping Relationships ────────────────────────────────────
     study -[mapsTo]-> fhirCanonical 'ResearchStudy'

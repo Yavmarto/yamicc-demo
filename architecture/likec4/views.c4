@@ -121,8 +121,8 @@ views {
   }
 
   dynamic view journey_consent {
-    title 'Journey 3 — Consent & Purpose-Scoped Access'
-    description 'Granular study consent (D8/D9 FR-027 & FR-063): patient consent is captured in the hospital context, enforced server-side on every request, and filters what pseudonymised data may leave the site.'
+    title 'Journey 3 — Consent & Purpose-Scoped Access (D8 target, not built)'
+    description 'D8 TARGET, NOT AS-BUILT: backend/ has no consent code today. Target flow (D8/D9 FR-027 & FR-063): consent captured in the hospital context, enforced server-side on every request, and filters what pseudonymised data may leave the site. Only RBAC (securityAuth) and audit steps exist today.'
 
     patient -> hospitalEhr '1. Grants granular, revocable trial consent'
     hospitalEhr -> yamicc.hapiFhir '2. Records FHIR Consent resource'

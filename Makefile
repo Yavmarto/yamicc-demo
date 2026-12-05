@@ -279,4 +279,4 @@ arch:
 	@$(LIKEC4) export png --flat -o architecture/png $(ARCH_SRC)
 	@echo "== arch: building static site to architecture/site"
 	@$(LIKEC4) build -o architecture/site $(ARCH_SRC)
-	@echo "== arch: done (14 views validated and exported)"
+	@echo "== arch: done (validated and exported)"

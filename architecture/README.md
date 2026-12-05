@@ -16,8 +16,8 @@ The model covers both the **as-built local synthetic demo** (`backend/app`, `app
 | `architecture/likec4/ontology.c4` | Domain ontology concepts and D9 standards-mapping relations in LikeC4 |
 | `architecture/likec4/ontology.ttl` | Equivalent RDF/OWL (Turtle) ontology with classes, object/datatype properties, and FHIR/CDISC/OMOP/PROV/SKOS alignments |
 | `architecture/likec4/views.c4` | 14 views: C4 L1–L3, deployment, 6 dynamic journey data flows, and 2 ontology views |
-| `architecture/site/` | Static interactive LikeC4 web viewer (`likec4 build`) |
-| `architecture/png/` | High-resolution PNG render of every view (`likec4 export png`) |
+| `architecture/site/` | Static interactive LikeC4 web viewer (`likec4 build`, via `make arch`; not committed) |
+| `architecture/png/` | High-resolution PNG render of every view (`likec4 export png --flat`, via `make arch`; not committed) |
 | `architecture/generated/mermaid/` | Generated Mermaid (`.mmd`) sources for all 14 views |
 | `architecture/generated/plantuml/` | Generated PlantUML (`.puml`) sources for all 14 views |
 | `architecture/generated/d2/` | Generated D2 (`.d2`) sources for all 14 views |
@@ -49,7 +49,7 @@ The model covers both the **as-built local synthetic demo** (`backend/app`, `app
 |---|---|---|---|
 | `journey_ingest` | Journey 1 — FHIR Ingest & Pseudonymisation | Nurse triggers `POST /integrations/fhir/sync`; backend pulls FHIR R4 resources from HAPI, HMAC-hashes MRNs in `pseudonym_map`, stores `fhir_fact` & `source_document`, logs audit, and queues AI extraction. | [journey_ingest.png](png/journey_ingest.png) |
 | `journey_screening_enrolment` | Journey 2 — Screening & Enrolment | Patient arrives from EHR/FHIR; pseudonymised participant (`GBM-NL-00x`) is enrolled at site with visit schedule and eCRF fields; PI tracks enrolment KPIs on Dashboard and Participant screens. | [journey_screening_enrolment.png](png/journey_screening_enrolment.png) |
-| `journey_consent` | Journey 3 — Consent & Purpose-Scoped Access | Granular revocable study consent (D8/D9 FR-027, FR-063) filters ingest/sharing and enforces server-side RBAC/purpose checks with immutable audit logging. | [journey_consent.png](png/journey_consent.png) |
+| `journey_consent` | Journey 3 — Consent & Purpose-Scoped Access | **D8 target, not built** (no consent code in `backend/`): granular revocable study consent (D8/D9 FR-027, FR-063) would filter ingest/sharing and enforces server-side RBAC/purpose checks with immutable audit logging. | [journey_consent.png](png/journey_consent.png) |
 | `journey_ai_verify` | Journey 4 — AI Proposal to Human Verification & SDV | AI worker polls queued runs, runs local Ollama (`qwen2.5:7b-instruct`) or `rules` fallback, verifies quote offsets, posts proposals (422 on span mismatch), streams SSE progress; Nurse/PI decides in UI-005 (Accept/Correct/Reject/Defer); Monitor performs SDV. | [journey_ai_verify.png](png/journey_ai_verify.png) |
 | `journey_export` | Journey 5 — Verified-Only Export (CDISC ODM & FHIR R4) | PI exports CDISC ODM 1.3.2 XML or FHIR R4 Bundle (or pushes to HAPI); exporters read only human-verified `ecrf_value` rows (never unverified AI proposals) and log an audit event. | [journey_export.png](png/journey_export.png) |
 | `journey_audit` | Journey 6 — Tamper-Evident Audit Chain & Verification | Advisory-locked SHA-256 hash chain on `audit_event` protected by PostgreSQL immutability triggers, off-DB head-hash anchor (`ops/audit-anchor.log`), and on-demand `/audit/verify` walk. | [journey_audit.png](png/journey_audit.png) |
