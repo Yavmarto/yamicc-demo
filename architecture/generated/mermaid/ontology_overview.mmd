@@ -3,15 +3,15 @@ title: "Domain Ontology — Clinical, Study, AI & Verification Concepts"
 ---
 graph TB
   OntologyPatient@{ shape: rectangle, label: "Patient (Identifiable)" }
+  OntologyConsent@{ shape: rectangle, label: "Consent" }
   OntologyDataQuery@{ shape: rectangle, label: "Data Query" }
   OntologyExtractionRun@{ shape: rectangle, label: "Extraction Run" }
   OntologySdvSignOff@{ shape: rectangle, label: "SDV Sign-Off" }
   OntologyAuditEvent@{ shape: rectangle, label: "Audit Event" }
   OntologyPseudonymisedParticipant@{ shape: rectangle, label: "Pseudonymised Participant" }
-  OntologyConsent@{ shape: rectangle, label: "Consent" }
   OntologyHumanVerification@{ shape: rectangle, label: "Human Verification (Review Decision)" }
-  OntologyVisit@{ shape: rectangle, label: "Visit" }
   OntologyEnrolment@{ shape: rectangle, label: "Enrolment" }
+  OntologyVisit@{ shape: rectangle, label: "Visit" }
   OntologyAiProposal@{ shape: rectangle, label: "AI Proposal (Extraction)" }
   OntologyStudy@{ shape: rectangle, label: "Study" }
   OntologyEvidenceSpan@{ shape: rectangle, label: "Evidence Span" }
@@ -43,17 +43,16 @@ graph TB
   OntologyHumanVerification -. "`Accept / Correct / Reject / Defer`" .-> OntologyAiProposal
   OntologySdvSignOff -. "`verifies against
 source (monitor-only)`" .-> OntologyObservation
-  OntologyAuditEvent -. "`records consent & access checks`" .-> OntologyConsent
   OntologyAuditEvent -. "`records eCRF value change & SDV`" .-> OntologyObservation
   OntologyAuditEvent -. "`records AI proposal
 & model/prompt`" .-> OntologyAiProposal
   OntologyAuditEvent -. "`records human decision`" .-> OntologyHumanVerification
   classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
-  class OntologyPatient,OntologyPseudonymisedParticipant,OntologyVisit,OntologyEnrolment,OntologyStudy,OntologySite,OntologyEcrfField,OntologyObservation,OntologySourceDocument blue
+  class OntologyPatient,OntologyPseudonymisedParticipant,OntologyEnrolment,OntologyVisit,OntologyStudy,OntologySite,OntologyEcrfField,OntologyObservation,OntologySourceDocument blue
   classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
-  class OntologyDataQuery,OntologySdvSignOff,OntologyAuditEvent,OntologyConsent,OntologyHumanVerification amber
+  class OntologyConsent,OntologyDataQuery,OntologySdvSignOff,OntologyAuditEvent,OntologyHumanVerification amber
   classDef indigo fill:#6366f1,stroke:#4f46e5,color:#eef2ff
   class OntologyExtractionRun,OntologyAiProposal,OntologyEvidenceSpan indigo
-  linkStyle 0,1,2,3,4,6,7,8,10,11,13,14,15,16,17,18,20,23,24,25,26 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 0,1,2,3,4,6,7,8,10,11,13,14,15,16,17,18,20,23,24,25 stroke:#8D8D8D,stroke-dasharray:8 4
   linkStyle 5,9,21,22 stroke:#b45309,stroke-dasharray:8 4
   linkStyle 12,19 stroke:#6366f1

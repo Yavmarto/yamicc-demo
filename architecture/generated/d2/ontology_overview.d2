@@ -3,6 +3,9 @@ direction: down
 "OntologyPatient": {
   label: "Patient (Identifiable)"
 }
+"OntologyConsent": {
+  label: "Consent"
+}
 "OntologyDataQuery": {
   label: "Data Query"
 }
@@ -18,17 +21,14 @@ direction: down
 "OntologyPseudonymisedParticipant": {
   label: "Pseudonymised Participant"
 }
-"OntologyConsent": {
-  label: "Consent"
-}
 "OntologyHumanVerification": {
   label: "Human Verification (Review Decision)"
 }
-"OntologyVisit": {
-  label: "Visit"
-}
 "OntologyEnrolment": {
   label: "Enrolment"
+}
+"OntologyVisit": {
+  label: "Visit"
 }
 "OntologyAiProposal": {
   label: "AI Proposal (Extraction)"
@@ -75,7 +75,6 @@ direction: down
 "OntologyHumanVerification" -> "OntologyObservation": "promotes verified value to"
 "OntologyHumanVerification" -> "OntologyAiProposal": "Accept / Correct / Reject / Defer"
 "OntologySdvSignOff" -> "OntologyObservation": "verifies against\nsource (monitor-only)"
-"OntologyAuditEvent" -> "OntologyConsent": "records consent & access checks"
 "OntologyAuditEvent" -> "OntologyObservation": "records eCRF value change & SDV"
 "OntologyAuditEvent" -> "OntologyAiProposal": "records AI proposal\n& model/prompt"
 "OntologyAuditEvent" -> "OntologyHumanVerification": "records human decision"
