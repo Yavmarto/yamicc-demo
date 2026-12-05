@@ -1,33 +1,33 @@
 import os
-import socket
 from pathlib import Path
 
 import pytest
-
-
-def _docker_pg():
-    try:
-        socket.create_connection(("localhost", 5433), timeout=1).close()
-        return "postgresql+psycopg://yammic:yammic@localhost:5433/yammic_test"
-    except OSError:
-        return None
 
 
 def _make_url():
     if os.environ.get("TEST_DATABASE_URL"):
         return os.environ["TEST_DATABASE_URL"]
     import psycopg
-    if url := _docker_pg():
-        admin = "postgresql://yammic:yammic@localhost:5433/postgres"
-    else:  # no Docker: embedded Postgres (pgserver dev dependency) on a unix socket
+
+    try:
+        connection = psycopg.connect(
+            "postgresql://yamicc:yamicc@localhost:5433/postgres",
+            autocommit=True, connect_timeout=2,
+        )
+        url = "postgresql+psycopg://yamicc:yamicc@localhost:5433/yamicc_test"
+    except psycopg.OperationalError:
+        # A previous demo stack or another Postgres instance may own this port.
         import pgserver
-        d = str(Path.home() / ".yammic-pg")
+
+        d = str(Path.home() / ".yamicc-pg")
         pgserver.get_server(d, cleanup_mode=None)
-        admin = f"postgresql://postgres:@/postgres?host={d}"
-        url = f"postgresql+psycopg://postgres:@/yammic_test?host={d}"
-    with psycopg.connect(admin, autocommit=True) as c:
-        if not c.execute("SELECT 1 FROM pg_database WHERE datname='yammic_test'").fetchone():
-            c.execute("CREATE DATABASE yammic_test")
+        connection = psycopg.connect(
+            f"postgresql://postgres:@/postgres?host={d}", autocommit=True,
+        )
+        url = f"postgresql+psycopg://postgres:@/yamicc_test?host={d}"
+    with connection as c:
+        if not c.execute("SELECT 1 FROM pg_database WHERE datname='yamicc_test'").fetchone():
+            c.execute("CREATE DATABASE yamicc_test")
     return url
 
 

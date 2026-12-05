@@ -19,10 +19,10 @@ Every screen that shows this data must display:
 | `dashboard.json` | Dashboard fixture (one study, 3 sites, milestones, alerts, tasks). |
 | `validate_data.py` | See `app/tool/`. |
 
-The JSON is consumed by `app/lib/models/models.dart`. The app contract is:
+The JSON is consumed by `app/lib/api/api.dart` (offline snapshot fallback) and `app/lib/features/review/review_store.dart`. The app contract is:
 `participants.json` → `{"participants": [...]}` and
 `extractions.json` → `{"extractions": [...]}`. Extra keys in a record are
-ignored by the Dart models, so this dataset can stay richer than the models.
+ignored by the app, so this dataset can stay richer than the UI reads.
 
 ## Generator and validation
 

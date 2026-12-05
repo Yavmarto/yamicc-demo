@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Health check for the local Yammic demo stack.
+# Health check for the local Yamicc demo stack.
 #
 #   ops/health.sh            infrastructure must be up; app checks are reported as SKIP when down
 #   ops/health.sh --strict   every component must be up, including the AI worker (used by `make demo`)
@@ -35,7 +35,7 @@ warn() { printf '[WARN] %-10s %s\n' "$1" "$2"; }
 skip() { printf '[SKIP] %-10s %s\n' "$1" "$2"; SKIP=$((SKIP + 1)); }
 bad()  { printf '[FAIL] %-10s %s\n' "$1" "$2"; FAIL=$((FAIL + 1)); }
 
-say "Yammic demo health — $(date '+%Y-%m-%d %H:%M:%S %Z')"
+say "Yamicc demo health — $(date '+%Y-%m-%d %H:%M:%S %Z')"
 say ""
 
 # ---------- Docker daemon ----------
@@ -43,10 +43,10 @@ if ! timeout 10 docker info >/dev/null 2>&1; then
   bad docker "Docker daemon is not reachable. Start Docker Desktop (see ops/RUNBOOK.md)."
 else
   # ---------- PostgreSQL ----------
-  if timeout 15 docker compose exec -T postgres pg_isready -U yammic -d yammic >/dev/null 2>&1; then
-    version="$(timeout 15 docker compose exec -T postgres psql -U yammic -d yammic -tAc 'SHOW server_version' 2>/dev/null | tr -d '[:space:]')"
-    ok postgres "127.0.0.1:${PG_PORT}  PostgreSQL ${version:-16}  db yammic"
-    if ! timeout 15 docker compose exec -T postgres psql -U yammic -d hapi -tAc 'SELECT 1' >/dev/null 2>&1; then
+  if timeout 15 docker compose exec -T postgres pg_isready -U yamicc -d yamicc >/dev/null 2>&1; then
+    version="$(timeout 15 docker compose exec -T postgres psql -U yamicc -d yamicc -tAc 'SHOW server_version' 2>/dev/null | tr -d '[:space:]')"
+    ok postgres "127.0.0.1:${PG_PORT}  PostgreSQL ${version:-16}  db yamicc"
+    if ! timeout 15 docker compose exec -T postgres psql -U yamicc -d hapi -tAc 'SELECT 1' >/dev/null 2>&1; then
       bad postgres "database 'hapi' is not reachable (HAPI FHIR schema not initialised yet?)"
     fi
   else

@@ -7,17 +7,17 @@ Flutter 3.47.5 (`~/flutter/bin/flutter`), Dart ^3.13, Material 3 with the Zeta d
 
 ## Layout (`app/lib`)
 - `main.dart`, `shell/` — app, routes, nav rail, banner (CTO)
-- `models/models.dart` — all Dart models = JSON schema (CTO)
-- `data/` — `app_state.dart` (JSON loader), `audit_store.dart` (CTO)
+- `api/api.dart` — HTTP API client + offline asset snapshot fallback
+- `data/session.dart` — `Session` / `SessionScope` (auth, connectivity, role)
 - `features/dashboard/` UI-001, `features/participant/` UI-002 (CTO)
-- `features/review/`, `features/audit/` (Engineer; stubs exist: `ReviewScreen`, `AuditScreen`)
-- `assets/data/` — `dashboard.json`, `participants.json`, `extractions.json` (Junior Engineer; must match models.dart)
+- `features/review/` (`review_screen.dart`, `review_store.dart`), `features/audit/` (`audit_screen.dart`)
+- `assets/data/` — `dashboard.json`, `participants.json`, `extractions.json` (Junior Engineer; must match API/offline contract in `api/api.dart` and `features/review/review_store.dart`)
 
 ## Routes
 `/` dashboard · `/participants` list · `/participant/<id>` workspace · `/review` (optional arg: participant id) · `/audit`
 
 ## Data model
-See `app/lib/models/models.dart`; field comments list allowed enum strings. Top level:
+See `app/lib/api/api.dart` and `app/lib/features/review/review_store.dart` for the JSON fields and allowed enum strings. Top level:
 - `dashboard.json`: `{studies, sites, milestones, alerts, tasks}`
 - `participants.json`: `{participants:[{id,studyId,siteId,status,age,sex,summary,visits,ecrfs,issues,treatments}]}`
 - `extractions.json`: `{extractions:[{id,participantId,field,value,sourceText,spanStart,spanEnd,confidence,model,promptVersion}]}`
@@ -27,7 +27,7 @@ Dates are ISO `yyyy-MM-dd`. Participant ids look like `SYN-0001`.
 `AppScope.of(context).audit.record(actor, action, field, before, after, source: EventSource.ai|human, model, promptVersion)`. Append-only (no edit/delete), timestamp set on write. Read `audit.events`; listen with `ListenableBuilder(listenable: audit, ...)`.
 
 ## Ownership
-CTO: main/shell/routing/models/data/dashboard/participant. Engineer: review + audit features only (do not edit models.dart; ask CTO). Junior Engineer: `assets/data/*.json`.
+CTO: main/shell/routing/api/data/dashboard/participant. Engineer: review + audit features only (coordinate API contract changes in `app/lib/api/api.dart` with CTO). Junior Engineer: `assets/data/*.json`.
 
 ## Commands (run in `app/`)
 ```

@@ -14,7 +14,7 @@ GENESIS = "0" * 64
 if len(os.environ.get("AUDIT_KEY", "")) < 32:
     raise RuntimeError("AUDIT_KEY missing or shorter than 32 chars (run via make, or set it)")
 KEY = os.environ["AUDIT_KEY"].encode()
-ANCHOR = Path(os.environ.get("AUDIT_ANCHOR") or Path(__file__).resolve().parents[2] / "ops" / "audit-anchor.log")
+ANCHOR = Path(os.environ.get("AUDIT_ANCHOR") or Path(__file__).resolve().parents[2] / "ops" / "yamicc-audit-anchor.log")
 FIELDS = ("ts", "actor", "role", "action", "entity_type", "entity_id", "participant_id",
           "before", "after", "source", "model", "prompt_version")
 

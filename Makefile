@@ -1,4 +1,4 @@
-# Yammic local demo platform — one-command stack.
+# Yamicc local demo platform — one-command stack.
 # Owner: DevOps (CEL-1773). See ops/RUNBOOK.md.
 #
 #   make reset   drop volumes, start Postgres + HAPI FHIR, seed
@@ -32,8 +32,8 @@ STRICT ?= 0
 AI_PROVIDER ?= auto
 
 # Backend runs as the least-privilege role; seed/migrations run as the owner.
-ADMIN_URL := postgresql+psycopg://yammic:yammic@localhost:$(PG_PORT)/yammic
-export DATABASE_URL ?= postgresql+psycopg://yammic_app:$(APP_DB_PASSWORD)@localhost:$(PG_PORT)/yammic
+ADMIN_URL := postgresql+psycopg://yamicc:yamicc@localhost:$(PG_PORT)/yamicc
+export DATABASE_URL ?= postgresql+psycopg://yamicc_app:$(APP_DB_PASSWORD)@localhost:$(PG_PORT)/yamicc
 
 FHIR_LOCAL := http://127.0.0.1:$(FHIR_PORT)
 BACKEND_LOCAL := http://127.0.0.1:$(BACKEND_PORT)
@@ -46,7 +46,7 @@ BUILD_DIR := app/build/web
 .PHONY: help up down seed reset backend web ai demo stop health psql fhir stage-arrivals
 
 help:
-	@echo "Yammic demo platform (local only)"
+	@echo "Yamicc demo platform (local only)"
 	@echo ""
 	@echo "  make up        start Postgres 16 (:$(PG_PORT)) and HAPI FHIR R4 (:$(FHIR_PORT)); wait for healthy"
 	@echo "  make down      stop containers, keep the data volume"
@@ -59,7 +59,7 @@ help:
 	@echo "  make demo      up + seed if empty + backend + AI worker + web in the background, then health --strict"
 	@echo "  make health    check Postgres, FHIR /fhir/metadata, backend /health, AI worker, web (STRICT=1 to require all)"
 	@echo "  make stop      stop backend + AI worker + web processes and containers"
-	@echo "  make psql      open psql on the yammic database"
+	@echo "  make psql      open psql on the yamicc database"
 	@echo ""
 	@echo "Logs: $(LOG_DIR)/  PIDs: $(RUN_DIR)/"
 
@@ -73,7 +73,7 @@ up:
 
 down:
 	@$(COMPOSE) down --remove-orphans
-	@echo "== down: containers removed; data volume yammic-postgres-data kept"
+	@echo "== down: containers removed; data volume yamicc-postgres-data kept"
 
 seed:
 	@mkdir -p $(LOG_DIR)
@@ -84,7 +84,7 @@ seed:
 		echo "== seed: skip FHIR — fhir-seed/load.py not present yet (workstream W3)"; \
 	fi
 	@if [ -f backend/app/seed.py ]; then \
-		n=$$($(COMPOSE) exec -T postgres psql -U yammic -d yammic -tAc "SELECT count(*) FROM study" 2>/dev/null | tr -d '[:space:]'); \
+		n=$$($(COMPOSE) exec -T postgres psql -U yamicc -d yamicc -tAc "SELECT count(*) FROM study" 2>/dev/null | tr -d '[:space:]'); \
 		if [ -n "$$n" ] && [ "$$n" != "0" ]; then \
 			echo "== seed: skip backend — database already has $$n study row(s) (use make reset for a clean slate)"; \
 		else \
@@ -98,7 +98,7 @@ seed:
 reset:
 	@echo "== reset: removing containers and data volume"
 	@$(COMPOSE) down -v --remove-orphans
-	@rm -f ops/audit-anchor.log   # the anchor belongs to the DB it anchors
+	@rm -f ops/yamicc-audit-anchor.log   # the anchor belongs to the DB it anchors
 	@$(MAKE) --no-print-directory up
 	@$(MAKE) --no-print-directory seed
 
@@ -143,7 +143,7 @@ demo: up
 	@echo "Logs: $(LOG_DIR)/backend.log $(LOG_DIR)/ai.log $(LOG_DIR)/web.log (web build: $(LOG_DIR)/web-build.log)"
 
 _seed-if-empty:
-	@backend_n=$$($(COMPOSE) exec -T postgres psql -U yammic -d yammic -tAc "SELECT count(*) FROM study" 2>/dev/null | tr -d '[:space:]'); \
+	@backend_n=$$($(COMPOSE) exec -T postgres psql -U yamicc -d yamicc -tAc "SELECT count(*) FROM study" 2>/dev/null | tr -d '[:space:]'); \
 	fhir_n=$$(timeout 10 curl -fsS "$(FHIR_LOCAL)/Patient?_summary=count" 2>/dev/null | $(PY) -c "import sys,json;print(json.load(sys.stdin).get('total',0))" 2>/dev/null); \
 	backend_n=$${backend_n:-0}; fhir_n=$${fhir_n:-0}; \
 	if [ "$$backend_n" != "0" ] && [ "$$fhir_n" != "0" ]; then \
@@ -255,7 +255,7 @@ stage-arrivals:
 	@echo "== stage-arrivals: done — press Sync now in the app to pull the new patients"
 
 psql:
-	@$(COMPOSE) exec postgres psql -U yammic -d yammic
+	@$(COMPOSE) exec postgres psql -U yamicc -d yamicc
 
 fhir:
 	@curl -fsS $(FHIR_LOCAL)/fhir/metadata | $(PY) -m json.tool | head -40

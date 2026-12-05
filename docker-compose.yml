@@ -1,23 +1,23 @@
-# Local demo infrastructure for the Yammic platform slice.
+# Local demo infrastructure for the Yamicc platform slice.
 # Owner: DevOps (CEL-1773). Only local, synthetic data. No hosting, no real patient data.
 #
-#   postgres  PostgreSQL 16     host 127.0.0.1:5433   db yammic (backend, role yammic_app) + hapi (FHIR store, role hapi)
+#   postgres  PostgreSQL 16     host 127.0.0.1:5433   db yamicc (backend, role yamicc_app) + hapi (FHIR store, role hapi)
 #   hapi      HAPI FHIR JPA R4  host 127.0.0.1:8090   http://127.0.0.1:8090/fhir/metadata
 #
 # The FastAPI backend and the Flutter web app run outside Docker (see Makefile).
 # Images are pinned by digest so a demo run never depends on a registry pull.
 
-name: yammic-demo
+name: yamicc-demo
 
 services:
   postgres:
     # postgres:16, pulled 2026-11-21
     image: postgres:16@sha256:3950ad7c3148ca2175ef1b6c36c9efbf78957ae8fbe8b3a5d7c35af50500382f
-    container_name: yammic-postgres
+    container_name: yamicc-postgres
     environment:
-      POSTGRES_DB: yammic
-      POSTGRES_USER: yammic
-      POSTGRES_PASSWORD: yammic
+      POSTGRES_DB: yamicc
+      POSTGRES_USER: yamicc
+      POSTGRES_PASSWORD: yamicc
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?run via make (ops/ensure-env.sh creates ops/.env.local)}
       HAPI_DB_PASSWORD: ${HAPI_DB_PASSWORD:?run via make (ops/ensure-env.sh creates ops/.env.local)}
       # Keep initdb output small and fast on a laptop.
@@ -28,7 +28,7 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./ops/postgres-init.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U yammic -d yammic"]
+      test: ["CMD-SHELL", "pg_isready -U yamicc -d yamicc"]
       interval: 5s
       timeout: 5s
       retries: 20
@@ -38,7 +38,7 @@ services:
   hapi:
     # hapiproject/hapi:latest, pulled 2026-11-21
     image: hapiproject/hapi:latest@sha256:0ff86aac4c7bd13a1ee226444a70263bb46ed1c28ef543c30a44f865b80ca04e
-    container_name: yammic-hapi
+    container_name: yamicc-hapi
     depends_on:
       postgres:
         condition: service_healthy
@@ -73,4 +73,4 @@ services:
 
 volumes:
   pgdata:
-    name: yammic-postgres-data
+    name: yamicc-postgres-data

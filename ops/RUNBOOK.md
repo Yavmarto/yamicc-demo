@@ -1,4 +1,4 @@
-# Yammic demo — local platform runbook
+# Yamicc demo — local platform runbook
 
 Owner: DevOps (CEL-1773). Scope: the local demo stack for Monday 2026-11-23.
 Everything runs on this machine. **Synthetic data only. No hosting, no outreach, no paid APIs (Gate 3).**
@@ -7,13 +7,14 @@ Everything runs on this machine. **Synthetic data only. No hosting, no outreach,
 
 | Component | Where | Address | Started by |
 |---|---|---|---|
-| PostgreSQL 16 | Docker `yammic-postgres` | `127.0.0.1:5433` · db `yammic` and `hapi` · user/pass `yammic`/`yammic` | `make up` / `make reset` / `make demo` |
-| HAPI FHIR JPA server (R4) | Docker `yammic-hapi` | `http://127.0.0.1:8090/fhir` | `make up` / `make reset` / `make demo` |
+| PostgreSQL 16 | Docker `yamicc-postgres` | `127.0.0.1:5433` · db `yamicc` and `hapi` · user/pass `yamicc`/`yamicc` | `make up` / `make reset` / `make demo` |
+| HAPI FHIR JPA server (R4) | Docker `yamicc-hapi` | `http://127.0.0.1:8090/fhir` | `make up` / `make reset` / `make demo` |
 | FastAPI backend | host process via `uv` | `http://127.0.0.1:8000` · `/health`, `/docs` | `make backend` (foreground) or `make demo` (background) |
 | AI extraction worker | host process via `uv`, `python -m app.ai` | no port; polls `GET /runs?status=queued` and posts proposals through the API | `make ai` (foreground) or `make demo` (background) |
 | Flutter web app | host process, `python3 -m http.server` | `http://127.0.0.1:8080` | `make web` (foreground) or `make demo` (background) |
 
-Data volume: Docker named volume `yammic-postgres-data`. It holds both the backend data and the HAPI schema.
+Data volume: Docker named volume `yamicc-postgres-data`. It holds both the backend data and the HAPI schema.
+The renamed demo starts from fresh synthetic fixtures in this volume and writes to its own audit anchor. Stop any previous demo stack using the Compose configuration from that version before starting this one, since they use the same ports. The previous volume and audit anchor are retained.
 FHIR data is stored in PostgreSQL database `hapi`, created by `ops/postgres-init.sh` on first boot, owned by its own DB role `hapi`.
 
 Ports are bound to `127.0.0.1` on purpose. Other machines cannot reach them. QA runs on this machine.
@@ -35,7 +36,7 @@ The demo does not pull images. If the local image store is wiped, run
 ## 3. Cold start (first time on a machine, or after a reset)
 
 ```bash
-cd ~/yammic-demo
+# Run from the repository root.
 make reset          # remove volumes, start Postgres + HAPI, wait healthy, seed
 make demo           # start backend + AI worker + web in the background, health-check everything
 open http://127.0.0.1:8080
@@ -147,14 +148,14 @@ insufficient memory (Docker Desktop needs ~8 GB; the stack requests 1.5 GB for H
 make reset
 ```
 
-This removes `yammic-postgres-data`, recreates it, and re-seeds. Use it when data is inconsistent,
+This removes `yamicc-postgres-data`, recreates it, and re-seeds. Use it when data is inconsistent,
 after a schema change, or before a demo. It deletes all local demo data; that is expected.
 
 Nuclear option (also clears images/containers for this project):
 
 ```bash
 docker compose down -v --remove-orphans
-docker volume rm yammic-postgres-data 2>/dev/null || true
+docker volume rm yamicc-postgres-data 2>/dev/null || true
 make reset
 ```
 
@@ -162,8 +163,8 @@ make reset
 
 Symptom: `make health` shows `backend ... degraded`, or `backend.log` has `connection refused`.
 
-- Default DSN: `postgresql+psycopg://yammic:yammic@localhost:5433/yammic`.
-- Check: `docker compose exec postgres pg_isready -U yammic -d yammic`.
+- Default DSN: `postgresql+psycopg://yamicc:yamicc@localhost:5433/yamicc`.
+- Check: `docker compose exec postgres pg_isready -U yamicc -d yamicc`.
 - If you changed the host port, export `DATABASE_URL` before `make backend`.
 - `make up` must be running first.
 
@@ -256,10 +257,10 @@ value for every run.
   `PSEUDONYM_KEY`, `AUDIT_KEY` and the DB role passwords. The backend refuses to start without them (no committed
   default). Deleting the file means a new `make reset` (old tokens, pseudonyms and audit hashes no longer match).
 - **DB roles** (made by `ops/postgres-init.sh`, only on a fresh volume, so use `make reset` after pulling this change):
-  `yammic` = owner/superuser for migrations and seed; `yammic_app` = the running backend, INSERT/SELECT only on
+  `yamicc` = owner/superuser for migrations and seed; `yamicc_app` = the running backend, INSERT/SELECT only on
   `audit_event`; `hapi` = HAPI FHIR, can only connect to database `hapi`.
 - **Audit chain.** Hashes are HMAC-SHA256 with `AUDIT_KEY`. Each committed write appends `time count headHash` to
-  `ops/audit-anchor.log`. `/audit/verify` fails on edits, mid-chain deletion, tail deletion and a full rewrite.
+  `ops/yamicc-audit-anchor.log`. `/audit/verify` fails on edits, mid-chain deletion, tail deletion and a full rewrite.
   `make reset` deletes the anchor with the DB. Known limit: the anchor is a plain local file, not WORM storage;
   someone with both the DB and the file system can edit both. Production needs an external append-only store.
 - **Known risk: HAPI image.** `hapiproject/hapi:latest` (digest in `docker-compose.yml`, HAPI 8.12.0) still carries

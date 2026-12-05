@@ -68,17 +68,6 @@ def rule_siteid(text: str):
     return None
 
 
-def rule_labelled(label: str, value_rx: str, *, flags=re.I):
-    rx = re.compile(rf"(?:{label})\s*[:\-]?\s*({value_rx})", flags)
-
-    def match(text: str):
-        m = rx.search(text)
-        if not m:
-            return None
-        return _value(m), m.start(1), m.end(1), 0.96, m.group(0)
-    return match
-
-
 _SEX_NL = re.compile(r"GESLACHT\s*:\s*(vrouw|man)\b", re.I)
 _SEX_EN = re.compile(r"\bSEX\s*:\s*(female|male)\b", re.I)
 

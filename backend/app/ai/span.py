@@ -64,10 +64,6 @@ def locate_quote(text: str, quote: str | None) -> tuple[int, int, str] | None:
     return None
 
 
-def find_pattern(text: str, pattern: str, flags: int = 0) -> re.Match[str] | None:
-    return re.search(pattern, text, flags)
-
-
 def expand_to_line(text: str, start: int, end: int, *, left: int = 40, right: int = 40) -> tuple[int, int]:
     """Grow a match to nearby word boundaries without crossing a line break."""
     a = max(text.rfind("\n", 0, start) + 1, start - left)
@@ -78,9 +74,3 @@ def expand_to_line(text: str, start: int, end: int, *, left: int = 40, right: in
     while b < len(text) and text[b].isalnum():
         b += 1
     return a, b
-
-
-def quote_in(text: str, quote: str) -> bool:
-    if not quote:
-        return False
-    return quote.casefold() in text.casefold()

@@ -17,7 +17,7 @@ class _LoaderState<T> extends State<Loader<T>> {
   Session? s;
   bool _init = false;
 
-  void _reload() => setState(() => f = widget.load(s!));
+  void _reload() => setState(() { f = widget.load(s!); });
 
   @override
   void didChangeDependencies() {

@@ -41,6 +41,9 @@ Sources: https://www.linkedin.com/in/zteven/ , https://www.linkedin.com/in/jeroe
 - [CLAIMED-C] Four pillars incl. "Bioinformatics & AI Diagnostics / Digital Thread" linking clinical history, DICOM imaging and multi-omics to train diagnostic and treatment-recommendation models. Not found on yamicc.org — treat as roadmap/hypothesis until sourced.
 
 ## 4. Maturity assessment (to be completed by Research agent)
+
+> **Superseded 21 Nov 2026 by `deliverables/D2_yamicc.md` §4 (T02, CEL-1729).** The ratings below are the pre-verification estimate and are kept for traceability. Use D2 §4 for all downstream work (D3, D4, D13, D15).
+
 For each capability mark: Announced / Demonstrated / Pilot / Production / Validated / Roadmap.
 Current best estimate [INFERRED]: case management, protocol AI, eCRF integration = Demonstrated (March 2026); EHR access = Demonstrated with mock data only; FAIR/OMOP standardization = Announced; AI diagnostics/digital thread = Roadmap or unconfirmed; ReDiReCCT-GB = trial started at Erasmus MC (platform's role in it unclear).
 

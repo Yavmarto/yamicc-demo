@@ -1,3 +1,9 @@
 .DS_Store
 ops/.env.local
 ops/audit-anchor.log
+ops/yamicc-audit-anchor.log
+
+# Repowise local index (keep decisions.yaml tracked if present)
+/.repowise/*
+!/.repowise/decisions.yaml
+/.repowise-workspace/
