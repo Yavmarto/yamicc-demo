@@ -20,7 +20,7 @@ Component views: [Backend API](diagrams/backend-components.svg) · [Flutter app]
 
 ![Demo relational data model](diagrams/data-model-demo.svg)
 
-The ER view shows foreign-key relationships in migrations 001–002. Audit participant identifiers are not declared foreign keys; users are referenced by text. See [source](diagrams/data-model-demo.mmd).
+The ER view shows foreign-key relationships in migrations 001–007 at delivery commit `8ddd656`. Audit participant identifiers are not declared foreign keys; users are referenced by text. See [source](diagrams/data-model-demo.mmd).
 
 | Table | Key columns |
 |---|---|

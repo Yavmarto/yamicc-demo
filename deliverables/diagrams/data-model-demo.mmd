@@ -21,6 +21,11 @@ erDiagram
  PARTICIPANT ||--o{ FHIR_FACT : has
  FHIR_SYNC_RUN o|--o{ FHIR_FACT : imports
  FHIR_SYNC_RUN o|--o{ SOURCE_DOCUMENT : ingests
+ STUDY ||--o{ SCREENING_CRITERION : defines
+ PARTICIPANT ||--o{ SCREENING_CHECK : has
+ STUDY ||--o{ ECRF_FORM_VERSION : versions
+ EXTRACTION_RUN o|--o{ EXTRACTION_RUN : retry_of
+ APP_USER o|--o{ EXTRACTION : assigned
  AUDIT_EVENT { bigint seq PK
  text prev_hash
  text hash

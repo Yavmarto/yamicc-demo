@@ -1,22 +1,27 @@
 # Interface and message specification — demo and target
 
-The demo contract is generated from the committed FastAPI application in [backend/openapi.json](../backend/openapi.json). It is a synthetic local prototype; role restrictions below come from route dependencies, because the generated schema does not fully express them. The shared development checkout has additional uncommitted code, so regenerate the contract after that code is incorporated. `[TARGET]` identifies proposed interfaces, not implemented promises.
+The demo contract is reconciled against the delivery code, commit `8ddd656` (branch `cel-1857-extraction-accuracy`, the newest commit descending from `demo-v5`): 64 paths in `backend/openapi.json` under that commit. It is a synthetic local prototype; role restrictions below come from route dependencies, because the generated schema does not fully express them. Legacy alias routes hidden from the schema are not listed. `[TARGET]` identifies proposed interfaces, not implemented promises.
 
 ![Demo API components](diagrams/backend-components.svg)
 
 | Area | Endpoint / method | Allowed role or access |
 |---|---|---|
-| System and identity | GET /health; POST /auth/login | Public |
-| Identity | GET /me | Any authenticated role |
-| Study and participant reads | GET /studies/{study_id}/dashboard, /participants, /participants/{pid}, /participants/{pid}/documents, /documents/{did}, /participants/{pid}/extractions, /participants/{pid}/ecrf | Any authenticated role |
-| Review | POST /extractions/{eid}/decision | nurse, pi |
+| System and identity | GET /health; POST /auth/login; GET /me | Health and login public; /me any authenticated role |
+| Study and participant reads | GET /studies/{study_id}/dashboard, /studies/{study_id}/sites, /participants, /participants/{pid}, /participants/{pid}/documents, /documents/{did}, /participants/{pid}/extractions, /participants/{pid}/ecrf, /participants/{pid}/timeline | Any authenticated role |
+| Review | POST /extractions/{eid}/decision; POST /participants/{pid}/ecrf/{field}/manual | nurse, pi |
+| Review assignment | GET /reviewers; POST /extractions/{eid}/assignment | pi |
 | Source verification | POST /participants/{pid}/ecrf/{field}/sdv | monitor |
-| Queries | GET /queries; POST /queries; POST /queries/{qid}/close | Read: any authenticated; open: monitor or pi; close: nurse, pi or monitor |
+| Queries | GET /queries; POST /queries; POST /queries/{qid}/answer; POST /queries/{qid}/close | Read: any authenticated; open: monitor or pi; answer: nurse or pi; close: nurse, pi or monitor |
+| Data quality | GET /data-quality/rules; POST /participants/{pid}/data-quality/run | Rules: any authenticated; run: monitor, nurse, pi or service |
+| Screening and enrolment | GET /screening, /participants/{pid}/screening; POST /participants/{pid}/screening/check, /screening/checks, /screening/criteria/{cid}/confirm, /screening/sign-off, /screening/consent, /screening/screen-fail | Reads: any authenticated; check: nurse, pi or service; checks (bulk write): service; confirm, sign-off, consent, screen-fail: nurse or pi |
+| Screening enrolment | POST /participants/{pid}/screening/enrol | pi |
+| eCRF forms | GET /studies/{study_id}/forms, /forms/current; POST /studies/{study_id}/forms/propose; POST /studies/{study_id}/forms/{version}/approve | Reads: any authenticated; propose: nurse, pi or service; approve: pi |
 | Audit | GET /audit, /audit/verify | Any authenticated role |
-| Runs | POST /participants/{pid}/extraction-runs; GET /runs, /runs/{rid}, /runs/{rid}/events; PATCH /runs/{rid}; POST /runs/{rid}/extractions | Create: nurse or pi; reads and SSE: any authenticated; update and proposals: service |
-| AI | GET /ai/providers, /ai/prompts, /ai/runs, /ai/eval; POST /participants/{pid}/extract | Reads: any authenticated; extract: nurse, pi or service |
-| Integration | GET /integrations, /integrations/fhir/runs; POST /integrations/fhir/sync | Reads: any authenticated; sync: nurse, pi or service |
-| Export | GET /studies/{study_id}/export/odm, /participants/{pid}/export/fhir; POST /participants/{pid}/export/fhir/push | Download: pi, monitor or service; push: pi or monitor |
+| Runs | POST /participants/{pid}/extraction-runs; POST /runs/{rid}/retry; GET /runs, /runs/{rid}, /runs/{rid}/events; PATCH /runs/{rid}; POST /runs/{rid}/extractions | Create and retry: nurse or pi; reads and SSE: any authenticated; update and proposals: service |
+| AI | GET /ai/providers, /ai/prompts, /ai/runs, /ai/eval, /ai/criteria, /ai/screening/eval; POST /participants/{pid}/extract, /ai/participants/{pid}/screen, /ai/participants/{pid}/screening/check, /ai/protocol/proposals (also GET), /ai/protocol-to-form | Reads: any authenticated; POST: nurse, pi or service |
+| Assistant | POST /assistant/turn, /assistant/action | nurse, pi or monitor |
+| Integration | GET /integrations, /integrations/fhir/runs; POST /integrations/fhir/sync, /integrations/fhir/{source_id}/sync | Reads: any authenticated; sync: nurse, pi or service |
+| Export | GET /studies/{study_id}/export/odm, /participants/{pid}/export/fhir; POST /participants/{pid}/export/fhir/push; GET and POST /participants/{pid}/export/synthetic-writeback | ODM and FHIR download: pi, monitor or service; push and synthetic write-back preview/send: pi or monitor |
 
 ## Messages and events
 
