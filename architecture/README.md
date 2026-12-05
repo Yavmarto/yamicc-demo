@@ -3,8 +3,8 @@
 This directory contains the **LikeC4** architecture model, **domain ontology** (`ontology.c4` + `ontology.ttl`), and all generated artifacts (interactive static site, PNGs, Mermaid, PlantUML, D2, and model JSON) for the Yamicc Clinical Research Platform (Demo v3), aligned with:
 
 - `06_ARCHITECTURE_STANDARDS_AI.md` (§4)
-- `deliverables/D8_reference_architecture.md` (trust boundaries TB1–TB6, data zones Z1–Z3)
-- `deliverables/D9_canonical_model_standards.md` (DR-01 canonical FHIR R4 + derived OMOP/CDISC)
+- D8 Reference Architecture (trust boundaries TB1–TB6, data zones Z1–Z3)
+- D9 Canonical Model & Standards (DR-01 canonical FHIR R4 + derived OMOP/CDISC)
 - `deliverables/D10_ai_architecture_evaluation.md` (local Ollama + rules fallback, span check, HITL UI-005)
 - `deliverables/backend_architecture.md`, `docker-compose.yml`, `backend/openapi.json`, `backend/app/`, and `app/lib/`.
 

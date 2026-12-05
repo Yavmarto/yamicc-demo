@@ -267,6 +267,8 @@ arch:
 	@command -v $(LIKEC4) >/dev/null || { echo "ERROR: likec4 not found in PATH (install or add /opt/homebrew/bin)"; exit 1; }
 	@echo "== arch: validating LikeC4 sources"
 	@$(LIKEC4) validate architecture/likec4
+	@echo "== arch: cleaning generated outputs"
+	@rm -rf architecture/site architecture/png architecture/mermaid architecture/plantuml architecture/d2 architecture/model.json
 	@echo "== arch: building static site -> architecture/site"
 	@$(LIKEC4) build -o architecture/site architecture/likec4
 	@echo "== arch: exporting PNGs -> architecture/png"

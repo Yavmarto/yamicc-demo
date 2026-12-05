@@ -18,7 +18,7 @@
     a owl:Ontology ;
     dcterms:title "Yamicc Clinical Research Domain Ontology"@en ;
     dcterms:description "Domain concepts, AI-assisted verification semantics, tamper-evident governance lineage, and D9 canonical-to-derived standards alignments (FHIR R4 canonical, OMOP CDM derived, CDISC ODM/SDTM) for the Yamicc clinical research platform."@en ;
-    dcterms:source "architecture/likec4/ontology.c4, deliverables/D9_canonical_model_standards.md, deliverables/backend_architecture.md" ;
+    dcterms:source "architecture/likec4/ontology.c4, D9 Canonical Model & Standards, deliverables/backend_architecture.md" ;
     owl:versionInfo "0.1.0" .
 
 # =============================================================================
