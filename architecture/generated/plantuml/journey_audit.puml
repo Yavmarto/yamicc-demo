@@ -1,0 +1,61 @@
+@startuml
+title "Journey 6 — Tamper-Evident Audit Chain & Verification"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam rectangle<<YamiccBackendApiCoreRoutes>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiAuditChain>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresAuditStore>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+skinparam database<<YamiccAuditAnchor>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+skinparam person<<Monitor>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppAuditScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+rectangle "==Core Clinical & Review Router\n<size:10>[backend/app/routes.py]</size>\n\nEndpoints for /auth/login, /me, /studies/{id}/dashboard, /participants, /documents, /extractions/{id}/decision, /ecrf/{field}/sdv, /queries, /audit, /runs (+ SSE /events)." <<YamiccBackendApiCoreRoutes>> as YamiccBackendApiCoreRoutes
+rectangle "==Hash-Chained Audit Service\n<size:10>[backend/app/audit.py]</size>\n\nComputes SHA-256(prev_hash + canonical_json) under pg_advisory_xact_lock; verifies full chain and writes external head anchor." <<YamiccBackendApiAuditChain>> as YamiccBackendApiAuditChain
+database "==Append-Only Audit Chain Table\n<size:10>[audit_event + immutability triggers]</size>\n\nSHA-256 hash-chained ledger; PostgreSQL BEFORE UPDATE/DELETE/TRUNCATE triggers enforce immutability." <<YamiccPostgresAuditStore>> as YamiccPostgresAuditStore
+database "==External Audit Head Anchor\n<size:10>[ops/audit-anchor.log]</size>\n\nOff-database head-hash anchor log enabling detection of tail truncation on audit_event." <<YamiccAuditAnchor>> as YamiccAuditAnchor
+person "==CRA / Clinical Monitor\n\nRead-only on AI review; performs Source Data Verification (SDV), opens/closes data queries, inspects audit chain." <<Monitor>> as Monitor
+rectangle "==Audit Trail Screen\n<size:10>[app/lib/features/audit/audit_screen.dart]</size>\n\nPaginated tamper-evident audit log viewer and one-click SHA-256 chain verification." <<YamiccFlutterAppAuditScreen>> as YamiccFlutterAppAuditScreen
+
+YamiccBackendApiCoreRoutes .[#8D8D8D,thickness=2].> YamiccBackendApiAuditChain : <color:#8D8D8D>1. Emits domain event (actor, role, \n<color:#8D8D8D>before, after, model, prompt)
+YamiccBackendApiAuditChain .[#b45309,thickness=2].> YamiccPostgresAuditStore : <color:#b45309>2. Acquires pg_advisory_xact_lock & \n<color:#b45309>computes SHA-256(prev_hash + json)
+YamiccBackendApiAuditChain .[#b45309,thickness=2].> YamiccAuditAnchor : <color:#b45309>3. Records latest headHash off-DB \n<color:#b45309>(tail-truncation defence)
+Monitor .[#8D8D8D,thickness=2].> YamiccFlutterAppAuditScreen : <color:#8D8D8D>4. Opens Audit Trail & clicks Verify \n<color:#8D8D8D>chain
+YamiccFlutterAppAuditScreen .[#8D8D8D,thickness=2].> YamiccBackendApiCoreRoutes : <color:#8D8D8D>5. GET /audit & GET /audit/verify
+YamiccBackendApiCoreRoutes .[#8D8D8D,thickness=2].> YamiccBackendApiAuditChain : <color:#8D8D8D>6. Walks full chain from genesis (64 \n<color:#8D8D8D>zeros) to headHash
+YamiccBackendApiAuditChain .[#b45309,thickness=2].> YamiccPostgresAuditStore : <color:#b45309>7. Recomputes every SHA-256 link
+YamiccBackendApiAuditChain .[#8D8D8D,thickness=2].> YamiccFlutterAppAuditScreen : <color:#8D8D8D>8. Returns {ok, count, brokenSeq, \n<color:#8D8D8D>headHash}
+@enduml

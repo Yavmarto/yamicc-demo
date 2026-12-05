@@ -1,0 +1,63 @@
+direction: right
+
+"YamiccAiWorkerWorkerService": {
+  label: "Run Queue Poller & Orchestrator"
+}
+"YamiccAiWorkerApiBridge": {
+  label: "Service API Client"
+}
+"YamiccBackendApiCoreRoutes": {
+  label: "Core Clinical & Review Router"
+}
+"YamiccAiWorkerOllamaProvider": {
+  label: "Ollama LLM Provider"
+}
+"Ollama": {
+  label: "Local Ollama LLM Runtime"
+}
+"YamiccAiWorkerSpanVerifier": {
+  label: "Evidence Span Locator"
+}
+"YamiccPostgresAiExtractionDb": {
+  label: "AI Runs & Review Tables"
+  shape: stored_data
+}
+"YamiccFlutterAppReviewStore": {
+  label: "Review State Store"
+  shape: stored_data
+}
+"Nurse": {
+  label: "Research Nurse / Data Manager"
+  shape: c4-person
+}
+"YamiccFlutterAppReviewScreen": {
+  label: "AI Review Workbench (UI-005)"
+}
+"YamiccPostgresClinicalOperationalDb": {
+  label: "Operational Study & eCRF Tables"
+  shape: stored_data
+}
+"YamiccBackendApiAuditChain": {
+  label: "Hash-Chained Audit Service"
+}
+"Monitor": {
+  label: "CRA / Clinical Monitor"
+  shape: c4-person
+}
+"YamiccFlutterAppParticipantScreen": {
+  label: "Participant & eCRF Screen"
+}
+
+"YamiccAiWorkerWorkerService" -> "YamiccBackendApiCoreRoutes": "1. Polls GET /runs?status=queued \n(service JWT, TB4)"
+"YamiccAiWorkerWorkerService" -> "YamiccBackendApiCoreRoutes": "2. Fetches source text & eCRF schema"
+"YamiccAiWorkerOllamaProvider" -> "Ollama": "3. Extracts structured fields \n(qwen2.5:7b-instruct, temp 0)"
+"YamiccAiWorkerOllamaProvider" -> "YamiccAiWorkerSpanVerifier": "4. Locates exact [start, end] evidence \nquote"
+"YamiccAiWorkerApiBridge" -> "YamiccBackendApiCoreRoutes": "5. POST /runs/{id}/extractions \n(proposals + abstentions)"
+"YamiccBackendApiCoreRoutes" -> "YamiccPostgresAiExtractionDb": "6. Validates span == stored text (422 if \nmismatch), saves proposals"
+"YamiccBackendApiCoreRoutes" -> "YamiccFlutterAppReviewStore": "7. Streams progress via SSE \n/runs/{id}/events"
+"Nurse" -> "YamiccFlutterAppReviewScreen": "8. Inspects highlighted span & chooses \nAccept/Correct/Reject/Defer"
+"YamiccFlutterAppReviewScreen" -> "YamiccBackendApiCoreRoutes": "9. POST /extractions/{eid}/decision"
+"YamiccBackendApiCoreRoutes" -> "YamiccPostgresClinicalOperationalDb": "10. Writes verified ecrf_value (human \ngate; rejects Accept on abstain)"
+"YamiccBackendApiCoreRoutes" -> "YamiccBackendApiAuditChain": "11. Appends extraction.decision + \necrf.value_set in one TX"
+"Monitor" -> "YamiccFlutterAppParticipantScreen": "12. Performs Source Data Verification \n(SDV)"
+"YamiccFlutterAppParticipantScreen" -> "YamiccBackendApiCoreRoutes": "13. POST \n/participants/{pid}/ecrf/{field}/sdv \n(monitor-only)"

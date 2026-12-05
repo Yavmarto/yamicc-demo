@@ -1,0 +1,120 @@
+@startuml
+title "Deployment — Local Demo Runtime & Trust Boundaries"
+top to bottom direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam rectangle<<DemoLocalHostProcessesWorkerProcAiWorker>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<DemoLocalUserBrowserFlutterApp>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<DemoLocalHostProcessesOllamaProcOllama>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<DemoLocalHostProcessesApiProcBackendApi>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam database<<DemoLocalHostProcessesAnchorFileAuditAnchor>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+skinparam rectangle<<DemoLocalDockerNetHapiContainerHapiFhir>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam database<<DemoLocalDockerNetPgContainerPostgres>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+rectangle "Host Runtime Processes (Makefile)" <<DemoLocalHostProcesses>> as DemoLocalHostProcesses {
+  skinparam RectangleBorderColor<<DemoLocalHostProcesses>> #3b82f6
+  skinparam RectangleFontColor<<DemoLocalHostProcesses>> #3b82f6
+  skinparam RectangleBorderStyle<<DemoLocalHostProcesses>> dashed
+
+  rectangle "Untrusted AI Worker · TB4 (role: service, no DB creds)" <<DemoLocalHostProcessesWorkerProc>> as DemoLocalHostProcessesWorkerProc {
+    skinparam RectangleBorderColor<<DemoLocalHostProcessesWorkerProc>> #6366f1
+    skinparam RectangleFontColor<<DemoLocalHostProcessesWorkerProc>> #6366f1
+    skinparam RectangleBorderStyle<<DemoLocalHostProcessesWorkerProc>> dashed
+
+    rectangle "==AI Extraction Worker\n<size:10>[Python Process (python -m app.ai) · backend/app/ai]</size>\n\nUntrusted separate worker process (role: service). Holds zero DB credentials; polls queued runs and posts evidence-grounded proposals via REST." <<DemoLocalHostProcessesWorkerProcAiWorker>> as DemoLocalHostProcessesWorkerProcAiWorker
+  }
+  rectangle "Local Ollama :11434 (qwen2.5:7b-instruct)" <<DemoLocalHostProcessesOllamaProc>> as DemoLocalHostProcessesOllamaProc {
+    skinparam RectangleBorderColor<<DemoLocalHostProcessesOllamaProc>> #6366f1
+    skinparam RectangleFontColor<<DemoLocalHostProcessesOllamaProc>> #6366f1
+    skinparam RectangleBorderStyle<<DemoLocalHostProcessesOllamaProc>> dashed
+
+    rectangle "==Local Ollama LLM Runtime\n<size:10>[Ollama HTTP API (:11434) · qwen2.5:7b-instruct]</size>\n\nSelf-hosted local open-weight LLM for JSON-schema constrained eCRF extraction. Zero data leaves the machine." <<DemoLocalHostProcessesOllamaProcOllama>> as DemoLocalHostProcessesOllamaProcOllama
+  }
+  rectangle "Uvicorn :8000 · TB1 / TB4 / TB5" <<DemoLocalHostProcessesApiProc>> as DemoLocalHostProcessesApiProc {
+    skinparam RectangleBorderColor<<DemoLocalHostProcessesApiProc>> #6366f1
+    skinparam RectangleFontColor<<DemoLocalHostProcessesApiProc>> #6366f1
+    skinparam RectangleBorderStyle<<DemoLocalHostProcessesApiProc>> dashed
+
+    rectangle "==FastAPI Backend API\n<size:10>[Python 3 / FastAPI / Uvicorn (:8000) · backend/app]</size>\n\nOwns all domain state and rules: JWT auth, RBAC, eCRF values, AI span validation, FHIR ingest/pseudonymisation, ODM/FHIR export, and hash-chained audit." <<DemoLocalHostProcessesApiProcBackendApi>> as DemoLocalHostProcessesApiProcBackendApi
+  }
+  rectangle "Host Filesystem (ops/audit-anchor.log)" <<DemoLocalHostProcessesAnchorFile>> as DemoLocalHostProcessesAnchorFile {
+    skinparam RectangleBorderColor<<DemoLocalHostProcessesAnchorFile>> #6366f1
+    skinparam RectangleFontColor<<DemoLocalHostProcessesAnchorFile>> #6366f1
+    skinparam RectangleBorderStyle<<DemoLocalHostProcessesAnchorFile>> dashed
+
+    database "==External Audit Head Anchor\n<size:10>[ops/audit-anchor.log]</size>\n\nOff-database head-hash anchor log enabling detection of tail truncation on audit_event." <<DemoLocalHostProcessesAnchorFileAuditAnchor>> as DemoLocalHostProcessesAnchorFileAuditAnchor
+  }
+}
+rectangle "Browser / Desktop Client · TB1 (JWT HS256)" <<DemoLocalUserBrowser>> as DemoLocalUserBrowser {
+  skinparam RectangleBorderColor<<DemoLocalUserBrowser>> #3b82f6
+  skinparam RectangleFontColor<<DemoLocalUserBrowser>> #3b82f6
+  skinparam RectangleBorderStyle<<DemoLocalUserBrowser>> dashed
+
+  rectangle "==Flutter Web / Desktop App\n<size:10>[Flutter / Dart (:8080) · app/lib]</size>\n\nSingle-page clinical workbench for Nurse, PI, and Monitor roles. Talks only to FastAPI REST + SSE API; no direct DB or AI access." <<DemoLocalUserBrowserFlutterApp>> as DemoLocalUserBrowserFlutterApp
+}
+rectangle "Docker Compose Network (yammic-demo)" <<DemoLocalDockerNet>> as DemoLocalDockerNet {
+  skinparam RectangleBorderColor<<DemoLocalDockerNet>> #0284c7
+  skinparam RectangleFontColor<<DemoLocalDockerNet>> #0284c7
+  skinparam RectangleBorderStyle<<DemoLocalDockerNet>> dashed
+
+  rectangle "yammic-hapi · HAPI FHIR R4 (:8090)" <<DemoLocalDockerNetHapiContainer>> as DemoLocalDockerNetHapiContainer {
+    skinparam RectangleBorderColor<<DemoLocalDockerNetHapiContainer>> #6366f1
+    skinparam RectangleFontColor<<DemoLocalDockerNetHapiContainer>> #6366f1
+    skinparam RectangleBorderStyle<<DemoLocalDockerNetHapiContainer>> dashed
+
+    rectangle "==HAPI FHIR R4 Server\n<size:10>[HAPI FHIR JPA R4 (:8090) · Docker]</size>\n\nLocal FHIR R4 server seeded with synthetic oncology patients (fhir-seed/load.py) for live ingest sync and FHIR Bundle export push." <<DemoLocalDockerNetHapiContainerHapiFhir>> as DemoLocalDockerNetHapiContainerHapiFhir
+  }
+  rectangle "yammic-postgres · postgres:16 (:5433) · TB5" <<DemoLocalDockerNetPgContainer>> as DemoLocalDockerNetPgContainer {
+    skinparam RectangleBorderColor<<DemoLocalDockerNetPgContainer>> #6366f1
+    skinparam RectangleFontColor<<DemoLocalDockerNetPgContainer>> #6366f1
+    skinparam RectangleBorderStyle<<DemoLocalDockerNetPgContainer>> dashed
+
+    database "==PostgreSQL 16\n<size:10>[PostgreSQL 16 (:5433) · yammic + hapi DBs]</size>\n\nSystem of record for pseudonymised clinical study data, AI proposals, review decisions, pseudonym map, and append-only audit chain." <<DemoLocalDockerNetPgContainerPostgres>> as DemoLocalDockerNetPgContainerPostgres
+  }
+}
+
+DemoLocalHostProcessesApiProcBackendApi .[#b45309,thickness=2].> DemoLocalHostProcessesAnchorFileAuditAnchor : <color:#b45309>[...]
+DemoLocalHostProcessesWorkerProcAiWorker .[#3b82f6,thickness=2].> DemoLocalHostProcessesApiProcBackendApi : <color:#3b82f6>[...]
+DemoLocalHostProcessesWorkerProcAiWorker .[#6366f1,thickness=2].> DemoLocalHostProcessesOllamaProcOllama : <color:#6366f1>[...]
+DemoLocalDockerNetHapiContainerHapiFhir .[#64748b,thickness=2].> DemoLocalDockerNetPgContainerPostgres : <color:#64748b>stores FHIR JPA entities\n<color:#64748b>(hapi DB, role hapi)
+DemoLocalUserBrowserFlutterApp .[#8D8D8D,thickness=2].> DemoLocalHostProcessesApiProcBackendApi : <color:#8D8D8D>[...]
+DemoLocalHostProcessesApiProcBackendApi .[#8D8D8D,thickness=2].> DemoLocalDockerNetPgContainerPostgres : <color:#8D8D8D>[...]
+DemoLocalHostProcessesApiProcBackendApi .[#15803d,thickness=2].> DemoLocalDockerNetHapiContainerHapiFhir : <color:#15803d>[...]
+@enduml

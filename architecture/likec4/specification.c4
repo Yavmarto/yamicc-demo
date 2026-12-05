@@ -1,0 +1,213 @@
+specification {
+  // ── Architecture element kinds ──────────────────────────────────────────────
+  element actor {
+    style {
+      shape person
+      color slate
+    }
+  }
+
+  element externalSystem {
+    style {
+      shape rectangle
+      color muted
+    }
+  }
+
+  element system {
+    style {
+      shape rectangle
+      color primary
+    }
+  }
+
+  element container {
+    style {
+      shape rectangle
+      color blue
+    }
+  }
+
+  element webapp {
+    style {
+      shape browser
+      color sky
+    }
+  }
+
+  element worker {
+    style {
+      shape rectangle
+      color indigo
+    }
+  }
+
+  element database {
+    style {
+      shape cylinder
+      color slate
+    }
+  }
+
+  element storage {
+    style {
+      shape storage
+      color gray
+    }
+  }
+
+  element component {
+    style {
+      shape rectangle
+      color secondary
+    }
+  }
+
+  element screen {
+    style {
+      shape browser
+      color sky
+    }
+  }
+
+  element store {
+    style {
+      shape storage
+      color indigo
+    }
+  }
+
+  // ── Domain ontology element kinds ───────────────────────────────────────────
+  element concept {
+    style {
+      shape rectangle
+      color blue
+    }
+  }
+
+  element aiConcept {
+    style {
+      shape rectangle
+      color indigo
+    }
+  }
+
+  element governanceConcept {
+    style {
+      shape rectangle
+      color amber
+    }
+  }
+
+  element standard {
+    style {
+      shape storage
+      color green
+    }
+  }
+
+  element terminology {
+    style {
+      shape cylinder
+      color slate
+    }
+  }
+
+  // ── Deployment node kinds ───────────────────────────────────────────────────
+  deploymentNode zone {
+    style {
+      color slate
+      opacity 12%
+      border dashed
+    }
+  }
+
+  deploymentNode host {
+    style {
+      color blue
+      opacity 10%
+      border solid
+    }
+  }
+
+  deploymentNode docker {
+    style {
+      color sky
+      opacity 15%
+      border solid
+    }
+  }
+
+  deploymentNode runtime {
+    style {
+      color indigo
+      opacity 15%
+      border solid
+    }
+  }
+
+  // ── Relationship kinds ──────────────────────────────────────────────────────
+  relationship http {
+    color blue
+    line solid
+  }
+
+  relationship sse {
+    color sky
+    line dashed
+  }
+
+  relationship sql {
+    color slate
+    line solid
+  }
+
+  relationship fhir {
+    color green
+    line solid
+  }
+
+  relationship ai {
+    color indigo
+    line dashed
+  }
+
+  relationship audit {
+    color amber
+    line solid
+  }
+
+  relationship export {
+    color green
+    line dashed
+  }
+
+  relationship mapsTo {
+    color green
+    line dashed
+  }
+
+  relationship derivesFrom {
+    color indigo
+    line solid
+  }
+
+  relationship governs {
+    color amber
+    line dashed
+  }
+
+  // ── Tags ────────────────────────────────────────────────────────────────────
+  tag demo
+  tag target
+  tag ai
+  tag fhir
+  tag cdisc
+  tag omop
+  tag audit
+  tag security
+  tag human_gate
+  tag ontology
+  tag pii
+  tag pseudonymised
+}

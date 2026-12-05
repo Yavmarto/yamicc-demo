@@ -1,0 +1,32 @@
+---
+title: "Journey 6 — Tamper-Evident Audit Chain & Verification"
+---
+graph LR
+  YamiccBackendApiCoreRoutes@{ shape: rectangle, label: "Core Clinical & Review Router" }
+  YamiccBackendApiAuditChain@{ shape: rectangle, label: "Hash-Chained Audit Service" }
+  YamiccPostgresAuditStore@{ shape: disk, label: "Append-Only Audit Chain Table" }
+  YamiccAuditAnchor@{ shape: disk, label: "External Audit Head Anchor" }
+  Monitor@{ icon: "fa:user", shape: rounded, label: "CRA / Clinical Monitor" }
+  YamiccFlutterAppAuditScreen@{ shape: rounded, label: "Audit Trail Screen" }
+  YamiccBackendApiCoreRoutes -. "`1. Emits domain event (actor, role, 
+before, after, model, prompt)`" .-> YamiccBackendApiAuditChain
+  YamiccBackendApiAuditChain -- "`2. Acquires pg_advisory_xact_lock & 
+computes SHA-256(prev_hash + json)`" --> YamiccPostgresAuditStore
+  YamiccBackendApiAuditChain -- "`3. Records latest headHash off-DB 
+(tail-truncation defence)`" --> YamiccAuditAnchor
+  Monitor -. "`4. Opens Audit Trail & clicks Verify 
+chain`" .-> YamiccFlutterAppAuditScreen
+  YamiccFlutterAppAuditScreen -. "`5. GET /audit & GET /audit/verify`" .-> YamiccBackendApiCoreRoutes
+  YamiccBackendApiCoreRoutes -. "`6. Walks full chain from genesis (64 
+zeros) to headHash`" .-> YamiccBackendApiAuditChain
+  YamiccBackendApiAuditChain -- "`7. Recomputes every SHA-256 link`" --> YamiccPostgresAuditStore
+  YamiccBackendApiAuditChain -. "`8. Returns {ok, count, brokenSeq, 
+headHash}`" .-> YamiccFlutterAppAuditScreen
+  classDef secondary fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccBackendApiCoreRoutes,YamiccBackendApiAuditChain secondary
+  classDef gray fill:#737373,stroke:#525252,color:#fafafa
+  class YamiccPostgresAuditStore,YamiccAuditAnchor gray
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterAppAuditScreen sky
+  linkStyle 0,3,4,5,7 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 1,2,6 stroke:#b45309

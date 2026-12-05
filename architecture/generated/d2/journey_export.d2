@@ -1,0 +1,44 @@
+direction: right
+
+"Pi": {
+  label: "Principal Investigator (PI)"
+  shape: c4-person
+}
+"YamiccFlutterAppExportScreen": {
+  label: "Export Screen"
+}
+"YamiccBackendApiExportRoutes": {
+  label: "Export Router"
+}
+"YamiccBackendApiSecurityAuth": {
+  label: "Auth & RBAC Guard"
+}
+"YamiccBackendApiOdmExporter": {
+  label: "CDISC ODM 1.3.2 Exporter"
+}
+"YamiccBackendApiFhirExporter": {
+  label: "FHIR R4 Bundle Exporter"
+}
+"YamiccPostgresClinicalOperationalDb": {
+  label: "Operational Study & eCRF Tables"
+  shape: stored_data
+}
+"YamiccHapiFhir": {
+  label: "HAPI FHIR R4 Server"
+}
+"YamiccBackendApiAuditChain": {
+  label: "Hash-Chained Audit Service"
+}
+"ExternalEdc": {
+  label: "External EDC / Regulatory Consumer"
+}
+
+"Pi" -> "YamiccFlutterAppExportScreen": "1. Requests CDISC ODM XML or FHIR R4 \nBundle"
+"YamiccFlutterAppExportScreen" -> "YamiccBackendApiExportRoutes": "2. GET /studies/{id}/export/odm or \n/participants/{pid}/export/fhir"
+"YamiccBackendApiExportRoutes" -> "YamiccBackendApiSecurityAuth": "3. Verifies JWT & permissions"
+"YamiccBackendApiExportRoutes" -> "YamiccBackendApiOdmExporter": "4a. Serializes verified eCRF values to \nODM 1.3.2 XML"
+"YamiccBackendApiExportRoutes" -> "YamiccBackendApiFhirExporter": "4b. Builds FHIR R4 QuestionnaireResponse \n+ Observation + Provenance"
+"YamiccBackendApiOdmExporter" -> "YamiccPostgresClinicalOperationalDb": "5. Queries verified ecrf_value only \n(excludes AI proposals)"
+"YamiccBackendApiFhirExporter" -> "YamiccHapiFhir": "6. Optional POST /export/fhir/push to \nFHIR server"
+"YamiccBackendApiExportRoutes" -> "YamiccBackendApiAuditChain": "7. Appends export audit event"
+"YamiccBackendApiOdmExporter" -> "ExternalEdc": "8. Delivers verified dataset to Sponsor \nEDC"

@@ -1,0 +1,46 @@
+direction: right
+
+"Patient": {
+  label: "Study Patient"
+  shape: c4-person
+}
+"HospitalEhr": {
+  label: "Hospital EHR & Clinical Systems"
+}
+"YamiccBackendApiFhirSync": {
+  label: "FHIR Sync & Normaliser"
+}
+"YamiccHapiFhir": {
+  label: "HAPI FHIR R4 Server"
+}
+"YamiccBackendApiPseudonymiser": {
+  label: "HMAC Pseudonymiser"
+}
+"YamiccPostgresClinicalOperationalDb": {
+  label: "Operational Study & eCRF Tables"
+  shape: stored_data
+}
+"Pi": {
+  label: "Principal Investigator (PI)"
+  shape: c4-person
+}
+"YamiccFlutterAppDashboardScreen": {
+  label: "Study Dashboard Screen"
+}
+"YamiccBackendApiCoreRoutes": {
+  label: "Core Clinical & Review Router"
+}
+"YamiccFlutterAppParticipantScreen": {
+  label: "Participant & eCRF Screen"
+}
+
+"Patient" -> "HospitalEhr": "1. Diagnosed & screened for oncology \ntrial"
+"HospitalEhr" -> "YamiccHapiFhir": "2. Publishes ResearchSubject / Patient / \nCondition"
+"YamiccBackendApiFhirSync" -> "YamiccHapiFhir": "3. Syncs newly arrived patient bundle"
+"YamiccBackendApiFhirSync" -> "YamiccBackendApiPseudonymiser": "4. Assigns study pseudonym (e.g. \nGBM-NL-005)"
+"YamiccBackendApiFhirSync" -> "YamiccPostgresClinicalOperationalDb": "5. Creates participant, site link, \nvisits & eCRF template"
+"Pi" -> "YamiccFlutterAppDashboardScreen": "6. Reviews enrolment vs target KPIs"
+"YamiccFlutterAppDashboardScreen" -> "YamiccBackendApiCoreRoutes": "7. GET /studies/{id}/dashboard"
+"YamiccBackendApiCoreRoutes" -> "YamiccPostgresClinicalOperationalDb": "8. Aggregates enrolled count & \ncompleteness"
+"Pi" -> "YamiccFlutterAppParticipantScreen": "9. Opens participant profile & visit \nschedule"
+"YamiccFlutterAppParticipantScreen" -> "YamiccBackendApiCoreRoutes": "10. GET /participants/{pid} & /ecrf"

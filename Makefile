@@ -43,7 +43,7 @@ LOG_DIR := ops/logs
 RUN_DIR := ops/run
 BUILD_DIR := app/build/web
 
-.PHONY: help up down seed reset backend web ai demo stop health psql fhir stage-arrivals
+.PHONY: help up down seed reset backend web ai demo stop health psql fhir stage-arrivals arch
 
 help:
 	@echo "Yammic demo platform (local only)"
@@ -60,6 +60,7 @@ help:
 	@echo "  make health    check Postgres, FHIR /fhir/metadata, backend /health, AI worker, web (STRICT=1 to require all)"
 	@echo "  make stop      stop backend + AI worker + web processes and containers"
 	@echo "  make psql      open psql on the yammic database"
+	@echo "  make arch      validate LikeC4 model and regenerate site, PNGs, Mermaid, PlantUML, D2, JSON"
 	@echo ""
 	@echo "Logs: $(LOG_DIR)/  PIDs: $(RUN_DIR)/"
 
@@ -259,3 +260,23 @@ psql:
 
 fhir:
 	@curl -fsS $(FHIR_LOCAL)/fhir/metadata | $(PY) -m json.tool | head -40
+
+# ---------------------------------------------------------------- architecture (LikeC4)
+LIKEC4 ?= likec4
+ARCH_SRC := architecture/likec4
+
+arch:
+	@command -v $(LIKEC4) >/dev/null || { echo "ERROR: likec4 not found in PATH (expected /opt/homebrew/bin/likec4)"; exit 1; }
+	@echo "== arch: validating $(ARCH_SRC)"
+	@$(LIKEC4) validate $(ARCH_SRC)
+	@mkdir -p architecture/site architecture/png architecture/generated/mermaid architecture/generated/plantuml architecture/generated/d2
+	@echo "== arch: generating Mermaid, PlantUML, D2, and model JSON"
+	@$(LIKEC4) gen mermaid -o architecture/generated/mermaid $(ARCH_SRC)
+	@$(LIKEC4) gen plantuml -o architecture/generated/plantuml $(ARCH_SRC)
+	@$(LIKEC4) gen d2 -o architecture/generated/d2 $(ARCH_SRC)
+	@$(LIKEC4) export json -o architecture/generated/model.json $(ARCH_SRC)
+	@echo "== arch: exporting PNGs to architecture/png"
+	@$(LIKEC4) export png --flat -o architecture/png $(ARCH_SRC)
+	@echo "== arch: building static site to architecture/site"
+	@$(LIKEC4) build -o architecture/site $(ARCH_SRC)
+	@echo "== arch: done (validated and exported)"

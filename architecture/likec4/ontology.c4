@@ -1,0 +1,195 @@
+model {
+  // ── Domain Ontology Namespace (aligned with D9 DR-01 & backend/migrations) ──
+  ontology = system 'Yamicc Domain Ontology' {
+    #ontology
+    description 'Conceptual domain model of clinical oncology trials, human-in-the-loop AI extraction, governance/audit, and D9 standards mappings (FHIR R4 canonical, CDISC ODM/SDTM, OMOP CDM).'
+
+    // ── Core Clinical & Study Concepts ────────────────────────────────────────
+    study = concept 'Study' {
+      #ontology
+      technology 'Table: study · FHIR: ResearchStudy · CDISC: Study'
+      description 'Clinical research protocol with phase, status, target enrolment, milestones, and ODM-shaped form library.'
+    }
+
+    site = concept 'Site' {
+      #ontology
+      technology 'Table: site · FHIR: Organization / Location'
+      description 'Participating hospital or oncology centre (e.g. Erasmus MC, UMC Utrecht, NKI-AVL) with local PI and site enrolment target.'
+    }
+
+    patient = concept 'Patient (Identifiable)' {
+      #ontology #pii
+      technology 'Zone Z1 only · FHIR: Patient (local)'
+      description 'Identifiable hospital patient with MRN and demographics. Never leaves Hospital Data Node (Zone Z1); pseudonymised via HMAC before study ingestion.'
+    }
+
+    pseudonymisedParticipant = concept 'Pseudonymised Participant' {
+      #ontology #pseudonymised
+      technology 'Table: participant, pseudonym_map · FHIR: Patient (pseudonymised)'
+      description 'Study-scoped pseudonymised subject (e.g. GBM-NL-001) linked to hospital MRN only via keyed HMAC in pseudonym_map.'
+    }
+
+    enrolment = concept 'Enrolment' {
+      #ontology
+      technology 'Table: participant.enrolled_date/status · FHIR: ResearchSubject'
+      description 'Lifecycle binding of a pseudonymised participant to a Study and Site (screened, enrolled, active, withdrawn, completed).'
+    }
+
+    consent = governanceConcept 'Consent' {
+      #ontology #security
+      technology 'D9 FR-027 / FR-063 · FHIR: Consent + Policy Engine'
+      description 'Granular, revocable patient consent governing permissible data sharing, research purpose, and institution-scoped access.'
+    }
+
+    visit = concept 'Visit' {
+      #ontology
+      technology 'Table: visit · FHIR: Encounter · OMOP: VISIT_OCCURRENCE'
+      description 'Scheduled or clinical trial visit (baseline, surgery, follow-up, progression) contextualising observations and forms.'
+    }
+
+    sourceDocument = concept 'Source Document' {
+      #ontology
+      technology 'Table: source_document · FHIR: DocumentReference'
+      description 'Immutable clinical document (pathology report, MRI report, clinical note) anchored by SHA-256 content hash.'
+    }
+
+    ecrfField = concept 'eCRF Field Definition' {
+      #ontology #cdisc
+      technology 'Table: ecrf_field · CDISC: ODM ItemDef · FHIR: Questionnaire.item'
+      description 'Versioned case-report-form data element with label, section, value type, unit, required flag, terminology binding, and CDISC metadata.'
+    }
+
+    observation = concept 'Observation (Verified eCRF Value)' {
+      #ontology #human_gate
+      technology 'Table: ecrf_value, fhir_fact · FHIR: Observation / Condition / MedicationAdministration'
+      description 'Human-verified clinical data point (e.g. MGMT promoter methylation, IDH1 status, KPS) with code, verifier, and optional SDV sign-off.'
+    }
+
+    dataQuery = governanceConcept 'Data Query' {
+      #ontology
+      technology 'Table: data_query'
+      description 'Open/closed data discrepancy ticket raised by PI or Monitor against a participant eCRF field at a site.'
+    }
+
+    // ── AI Extraction, Verification & Audit Concepts ──────────────────────────
+    extractionRun = aiConcept 'Extraction Run' {
+      #ontology #ai
+      technology 'Table: extraction_run'
+      description 'Tracked execution of an AI provider (ollama or rules), pinned model ID, and SHA-256 prompt version over participant documents.'
+    }
+
+    aiProposal = aiConcept 'AI Proposal (Extraction)' {
+      #ontology #ai
+      technology 'Table: extraction · FHIR: Provenance (proposal)'
+      description 'Untrusted candidate field value or abstention with confidence score, proposed terminology code, and provenance. Never exported without human verification.'
+    }
+
+    evidenceSpan = aiConcept 'Evidence Span' {
+      #ontology #ai #human_gate
+      technology 'Table: extraction.span_start/end/evidence · FHIR: DocumentReference span ext.'
+      description 'Exact character-offset quote [start, end] verified by API against source_document.text (HTTP 422 on mismatch).'
+    }
+
+    humanVerification = governanceConcept 'Human Verification (Review Decision)' {
+      #ontology #human_gate
+      technology 'Table: review_decision · FHIR: Provenance (verified)'
+      description 'Mandatory human gate (Accept, Correct, Reject, Defer) by Nurse or PI that promotes an AI Proposal into a verified Observation.'
+    }
+
+    sdvSignOff = governanceConcept 'SDV Sign-Off' {
+      #ontology #human_gate
+      technology 'Table: ecrf_value.sdv_by/sdv_at · FHIR: Provenance (SDV)'
+      description 'Monitor-only Source Data Verification attestation confirming a verified eCRF value against source documentation.'
+    }
+
+    auditEvent = governanceConcept 'Audit Event' {
+      #ontology #audit
+      technology 'Table: audit_event · FHIR: AuditEvent (export)'
+      description 'Append-only, SHA-256 hash-chained ledger record capturing actor, role, action, before/after state, source (human|ai), model, and prompt version.'
+    }
+
+    // ── D9 Standards & Canonical Mapping Concepts ─────────────────────────────
+    fhirCanonical = standard 'FHIR R4 Canonical Model (DR-01)' {
+      #ontology #fhir
+      technology 'HL7 FHIR R4 (4.0.1) + mCODE + Nictiz zib'
+      description 'Canonical operational clinical store (D9 DR-01): ResearchStudy, ResearchSubject, Observation, Condition, MedicationAdministration, DocumentReference, Provenance, Consent, QuestionnaireResponse.'
+    }
+
+    cdiscOdmSdtm = standard 'CDISC ODM / CDASH / SDTM' {
+      #ontology #cdisc
+      technology 'CDISC ODM 1.3.2 XML · CDASH · SDTM (DM/AE/MH/LB/TU/RS)'
+      description 'Canonical study/form definition (ODM) and derived regulatory tabulation datasets (SDTM) exported from verified values only (T5/T7).'
+    }
+
+    omopCdm = standard 'OMOP CDM (Derived Analytics)' {
+      #ontology #omop
+      technology 'OHDSI OMOP CDM + Oncology Extension (T3/T6)'
+      description 'Derived observational research view (PERSON, VISIT_OCCURRENCE, CONDITION_OCCURRENCE, MEASUREMENT, DRUG_EXPOSURE); never operational input due to documented loss.'
+    }
+
+    terminologySet = terminology 'Clinical Terminologies' {
+      #ontology #fhir
+      technology 'SNOMED CT · LOINC · ICD-10 · ICD-O-3 · NCIt · RxNorm/ATC · HGNC · HGVS'
+      description 'Version-pinned reference code systems served via FHIR terminology operations ($lookup, $validate-code, $translate, $expand).'
+    }
+
+    mappingVersion = governanceConcept 'Mapping Version & Loss Control' {
+      #ontology #fhir #cdisc #omop
+      technology 'D9 §5–6 · Semver T1–T7 · LOSSLESS / LOSSY-DOCUMENTED / UNMAPPED'
+      description 'Version-pinned transformation specification stamping every derived row with mappingId, mappingVersion, sourceResourceId, and reconciliation loss metrics.'
+    }
+
+    // ── Clinical & Study Relationships ────────────────────────────────────────
+    study -> site 'conducted at'
+    study -> ecrfField 'defines form schema'
+    patient -> pseudonymisedParticipant 'pseudonymised to (HMAC, T2)'
+    pseudonymisedParticipant -> enrolment 'participates via'
+    enrolment -> study 'enrols in'
+    enrolment -> site 'managed at'
+    consent -[governs]-> enrolment 'authorises participation & sharing'
+    consent -[governs]-> observation 'filters permitted secondary use'
+    pseudonymisedParticipant -> visit 'attends'
+    pseudonymisedParticipant -> sourceDocument 'has clinical records'
+    visit -> observation 'contextualises'
+    ecrfField -> observation 'structures'
+    dataQuery -> observation 'challenges / tracks discrepancy on'
+    dataQuery -> site 'assigned to'
+
+    // ── AI, Verification & Audit Relationships ────────────────────────────────
+    extractionRun -> sourceDocument 'processes'
+    extractionRun -> aiProposal 'produces'
+    aiProposal -> ecrfField 'targets'
+    aiProposal -> evidenceSpan 'grounded by'
+    evidenceSpan -[derivesFrom]-> sourceDocument 'exact offset quote in'
+    humanVerification -[governs]-> aiProposal 'Accept / Correct / Reject / Defer'
+    humanVerification -> observation 'promotes verified value to'
+    observation -[derivesFrom]-> sourceDocument 'traceable to'
+    sdvSignOff -[governs]-> observation 'verifies against source (monitor-only)'
+    auditEvent -> humanVerification 'records human decision'
+    auditEvent -> aiProposal 'records AI proposal & model/prompt'
+    auditEvent -> observation 'records eCRF value change & SDV'
+
+    // ── D9 Standards Mapping Relationships ────────────────────────────────────
+    study -[mapsTo]-> fhirCanonical 'ResearchStudy'
+    pseudonymisedParticipant -[mapsTo]-> fhirCanonical 'Patient + ResearchSubject'
+    consent -[mapsTo]-> fhirCanonical 'Consent'
+    sourceDocument -[mapsTo]-> fhirCanonical 'DocumentReference'
+    observation -[mapsTo]-> fhirCanonical 'Observation / Condition / MedicationAdministration'
+    aiProposal -[mapsTo]-> fhirCanonical 'Provenance + DocumentReference span ext.'
+    humanVerification -[mapsTo]-> fhirCanonical 'Provenance (verified agent)'
+    auditEvent -[mapsTo]-> fhirCanonical 'AuditEvent (export)'
+
+    ecrfField -[mapsTo]-> cdiscOdmSdtm 'ODM ItemDef + CDASH variable'
+    observation -[mapsTo]-> cdiscOdmSdtm 'ODM ClinicalData / SDTM domain (T5, verified only)'
+    fhirCanonical -[mapsTo]-> cdiscOdmSdtm 'T5 Trial tabulation (FHIR + ODM def -> SDTM)'
+    fhirCanonical -[mapsTo]-> omopCdm 'T3/T6 Derived ETL (lossy; never operational input)'
+
+    ecrfField -[mapsTo]-> terminologySet 'binds allowed value sets'
+    observation -[mapsTo]-> terminologySet 'coded with pinned concepts'
+    aiProposal -[mapsTo]-> terminologySet 'proposes candidate codes'
+    mappingVersion -[governs]-> fhirCanonical 'pins IG & profile versions (T1/T4)'
+    mappingVersion -[governs]-> cdiscOdmSdtm 'pins ODM/SDTM mapping & manifest (T5/T7)'
+    mappingVersion -[governs]-> omopCdm 'pins OMOP ETL & loss reconciliation (T3/T6)'
+    mappingVersion -> terminologySet 'pins vocabulary edition dates'
+  }
+}

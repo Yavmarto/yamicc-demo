@@ -1,0 +1,47 @@
+direction: down
+
+"Nurse": {
+  label: "Research Nurse / Data Manager"
+  shape: c4-person
+}
+"Pi": {
+  label: "Principal Investigator (PI)"
+  shape: c4-person
+}
+"Monitor": {
+  label: "CRA / Clinical Monitor"
+  shape: c4-person
+}
+"Patient": {
+  label: "Study Patient"
+  shape: c4-person
+}
+"Sponsor": {
+  label: "Sponsor / Regulatory Authority"
+  shape: c4-person
+}
+"HospitalEhr": {
+  label: "Hospital EHR & Clinical Systems"
+}
+"Yamicc": {
+  label: "Yamicc Clinical Data Platform"
+}
+"Ollama": {
+  label: "Local Ollama LLM Runtime"
+}
+"ExternalEdc": {
+  label: "External EDC / Regulatory Consumer"
+}
+"TerminologySvc": {
+  label: "Terminology Services"
+}
+
+"Nurse" -> "Yamicc": "reviews AI proposals, triggers\nsync/runs, closes queries"
+"Pi" -> "Yamicc": "oversees enrolment,\nreviews proposals,\nmanages queries, exports"
+"Monitor" -> "Yamicc": "performs SDV, opens/closes\nqueries, verifies audit chain"
+"Patient" -> "HospitalEhr": "receives oncology care\n& grants trial consent"
+"HospitalEhr" -> "Yamicc": "exposes clinical resources (FHIR\nR4 / HL7v2 / CSV in target)"
+"Yamicc" -> "Ollama": "[...]"
+"Sponsor" -> "ExternalEdc": "reviews trial datasets &\nregulatory submissions"
+"Yamicc" -> "ExternalEdc": "[...]"
+"Yamicc" -> "TerminologySvc": "references pinned\nclinical code systems"

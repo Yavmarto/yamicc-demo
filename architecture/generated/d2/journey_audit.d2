@@ -1,0 +1,32 @@
+direction: right
+
+"YamiccBackendApiCoreRoutes": {
+  label: "Core Clinical & Review Router"
+}
+"YamiccBackendApiAuditChain": {
+  label: "Hash-Chained Audit Service"
+}
+"YamiccPostgresAuditStore": {
+  label: "Append-Only Audit Chain Table"
+  shape: stored_data
+}
+"YamiccAuditAnchor": {
+  label: "External Audit Head Anchor"
+  shape: stored_data
+}
+"Monitor": {
+  label: "CRA / Clinical Monitor"
+  shape: c4-person
+}
+"YamiccFlutterAppAuditScreen": {
+  label: "Audit Trail Screen"
+}
+
+"YamiccBackendApiCoreRoutes" -> "YamiccBackendApiAuditChain": "1. Emits domain event (actor, role, \nbefore, after, model, prompt)"
+"YamiccBackendApiAuditChain" -> "YamiccPostgresAuditStore": "2. Acquires pg_advisory_xact_lock & \ncomputes SHA-256(prev_hash + json)"
+"YamiccBackendApiAuditChain" -> "YamiccAuditAnchor": "3. Records latest headHash off-DB \n(tail-truncation defence)"
+"Monitor" -> "YamiccFlutterAppAuditScreen": "4. Opens Audit Trail & clicks Verify \nchain"
+"YamiccFlutterAppAuditScreen" -> "YamiccBackendApiCoreRoutes": "5. GET /audit & GET /audit/verify"
+"YamiccBackendApiCoreRoutes" -> "YamiccBackendApiAuditChain": "6. Walks full chain from genesis (64 \nzeros) to headHash"
+"YamiccBackendApiAuditChain" -> "YamiccPostgresAuditStore": "7. Recomputes every SHA-256 link"
+"YamiccBackendApiAuditChain" -> "YamiccFlutterAppAuditScreen": "8. Returns {ok, count, brokenSeq, \nheadHash}"

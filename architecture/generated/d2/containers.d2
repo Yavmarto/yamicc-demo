@@ -1,0 +1,64 @@
+direction: right
+
+"Nurse": {
+  label: "Research Nurse / Data Manager"
+  shape: c4-person
+}
+"Pi": {
+  label: "Principal Investigator (PI)"
+  shape: c4-person
+}
+"Monitor": {
+  label: "CRA / Clinical Monitor"
+  shape: c4-person
+}
+"HospitalEhr": {
+  label: "Hospital EHR & Clinical Systems"
+}
+"Yamicc": {
+  label: "Yamicc Clinical Data Platform"
+
+  "FlutterApp": {
+    label: "Flutter Web / Desktop App"
+  }
+  "AiWorker": {
+    label: "AI Extraction Worker"
+  }
+  "BackendApi": {
+    label: "FastAPI Backend API"
+  }
+  "HapiFhir": {
+    label: "HAPI FHIR R4 Server"
+  }
+  "AuditAnchor": {
+    label: "External Audit Head Anchor"
+    shape: stored_data
+  }
+  "Postgres": {
+    label: "PostgreSQL 16"
+    shape: cylinder
+  }
+}
+"Ollama": {
+  label: "Local Ollama LLM Runtime"
+}
+"TerminologySvc": {
+  label: "Terminology Services"
+}
+"ExternalEdc": {
+  label: "External EDC / Regulatory Consumer"
+}
+
+"Nurse" -> "Yamicc"."FlutterApp": "reviews AI proposals, triggers\nsync/runs, closes queries"
+"Pi" -> "Yamicc"."FlutterApp": "oversees enrolment,\nreviews proposals,\nmanages queries, exports"
+"Monitor" -> "Yamicc"."FlutterApp": "performs SDV, opens/closes\nqueries, verifies audit chain"
+"HospitalEhr" -> "Yamicc"."HapiFhir": "exposes clinical resources (FHIR\nR4 / HL7v2 / CSV in target)"
+"Yamicc"."FlutterApp" -> "Yamicc"."BackendApi": "[...]"
+"Yamicc"."BackendApi" -> "Yamicc"."Postgres": "reads/writes via psycopg\n(yammic_app role, TB5)"
+"Yamicc"."BackendApi" -> "Yamicc"."HapiFhir": "pulls FHIR R4 resources\n& pushes verified Bundles"
+"Yamicc"."BackendApi" -> "Yamicc"."AuditAnchor": "writes periodic audit\nchain head hash"
+"Yamicc"."AiWorker" -> "Yamicc"."BackendApi": "polls queued runs & posts\nproposals (service JWT, TB4)"
+"Yamicc"."HapiFhir" -> "Yamicc"."Postgres": "stores FHIR JPA entities\n(hapi DB, role hapi)"
+"Yamicc"."BackendApi" -> "ExternalEdc": "exports verified-only CDISC\nODM & FHIR R4 Bundles"
+"Yamicc"."AiWorker" -> "Ollama": "requests JSON-schema\nconstrained extraction (local)"
+"Yamicc"."AiWorker" -> "TerminologySvc": "references pinned\nclinical code systems"

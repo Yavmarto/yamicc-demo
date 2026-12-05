@@ -1,0 +1,42 @@
+---
+title: "Journey 2 — Screening & Enrolment"
+---
+graph LR
+  Patient@{ icon: "fa:user", shape: rounded, label: "Study Patient" }
+  HospitalEhr@{ shape: rectangle, label: "Hospital EHR & Clinical Systems" }
+  YamiccBackendApiFhirSync@{ shape: rectangle, label: "FHIR Sync & Normaliser" }
+  YamiccHapiFhir@{ shape: rectangle, label: "HAPI FHIR R4 Server" }
+  YamiccBackendApiPseudonymiser@{ shape: rectangle, label: "HMAC Pseudonymiser" }
+  YamiccPostgresClinicalOperationalDb@{ shape: disk, label: "Operational Study & eCRF Tables" }
+  Pi@{ icon: "fa:user", shape: rounded, label: "Principal Investigator (PI)" }
+  YamiccFlutterAppDashboardScreen@{ shape: rounded, label: "Study Dashboard Screen" }
+  YamiccBackendApiCoreRoutes@{ shape: rectangle, label: "Core Clinical & Review Router" }
+  YamiccFlutterAppParticipantScreen@{ shape: rounded, label: "Participant & eCRF Screen" }
+  Patient -. "`1. Diagnosed & screened for oncology 
+trial`" .-> HospitalEhr
+  HospitalEhr -- "`2. Publishes ResearchSubject / Patient / 
+Condition`" --> YamiccHapiFhir
+  YamiccBackendApiFhirSync -- "`3. Syncs newly arrived patient bundle`" --> YamiccHapiFhir
+  YamiccBackendApiFhirSync -. "`4. Assigns study pseudonym (e.g. 
+GBM-NL-005)`" .-> YamiccBackendApiPseudonymiser
+  YamiccBackendApiFhirSync -. "`5. Creates participant, site link, 
+visits & eCRF template`" .-> YamiccPostgresClinicalOperationalDb
+  Pi -. "`6. Reviews enrolment vs target KPIs`" .-> YamiccFlutterAppDashboardScreen
+  YamiccFlutterAppDashboardScreen -. "`7. GET /studies/{id}/dashboard`" .-> YamiccBackendApiCoreRoutes
+  YamiccBackendApiCoreRoutes -. "`8. Aggregates enrolled count & 
+completeness`" .-> YamiccPostgresClinicalOperationalDb
+  Pi -. "`9. Opens participant profile & visit 
+schedule`" .-> YamiccFlutterAppParticipantScreen
+  YamiccFlutterAppParticipantScreen -. "`10. GET /participants/{pid} & /ecrf`" .-> YamiccBackendApiCoreRoutes
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class HospitalEhr muted
+  classDef secondary fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccBackendApiFhirSync,YamiccBackendApiPseudonymiser,YamiccBackendApiCoreRoutes secondary
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class YamiccHapiFhir blue
+  classDef gray fill:#737373,stroke:#525252,color:#fafafa
+  class YamiccPostgresClinicalOperationalDb gray
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterAppDashboardScreen,YamiccFlutterAppParticipantScreen sky
+  linkStyle 0,3,4,5,6,7,8,9 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 1,2 stroke:#15803d

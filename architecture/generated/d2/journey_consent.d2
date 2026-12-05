@@ -1,0 +1,49 @@
+direction: right
+
+"Patient": {
+  label: "Study Patient"
+  shape: c4-person
+}
+"HospitalEhr": {
+  label: "Hospital EHR & Clinical Systems"
+}
+"YamiccBackendApiFhirSync": {
+  label: "FHIR Sync & Normaliser"
+}
+"YamiccHapiFhir": {
+  label: "HAPI FHIR R4 Server"
+}
+"YamiccPostgresIngestStore": {
+  label: "FHIR Ingest & Pseudonym Tables"
+  shape: stored_data
+}
+"Nurse": {
+  label: "Research Nurse / Data Manager"
+  shape: c4-person
+}
+"YamiccFlutterAppParticipantScreen": {
+  label: "Participant & eCRF Screen"
+}
+"YamiccBackendApiCoreRoutes": {
+  label: "Core Clinical & Review Router"
+}
+"YamiccBackendApiSecurityAuth": {
+  label: "Auth & RBAC Guard"
+}
+"YamiccBackendApiAuditChain": {
+  label: "Hash-Chained Audit Service"
+}
+"YamiccPostgresAuditStore": {
+  label: "Append-Only Audit Chain Table"
+  shape: stored_data
+}
+
+"Patient" -> "HospitalEhr": "1. Grants granular, revocable trial \nconsent"
+"HospitalEhr" -> "YamiccHapiFhir": "2. Records FHIR Consent resource"
+"YamiccBackendApiFhirSync" -> "YamiccHapiFhir": "3. Evaluates consent scope before \ningest/sharing"
+"YamiccBackendApiFhirSync" -> "YamiccPostgresIngestStore": "4. Stores only consented pseudonymised \nfacts"
+"Nurse" -> "YamiccFlutterAppParticipantScreen": "5. Requests participant clinical records"
+"YamiccFlutterAppParticipantScreen" -> "YamiccBackendApiCoreRoutes": "6. GET /participants/{pid}/documents \n(Bearer JWT)"
+"YamiccBackendApiCoreRoutes" -> "YamiccBackendApiSecurityAuth": "7. Enforces server-side RBAC & \npurpose/site policy (TB1)"
+"YamiccBackendApiCoreRoutes" -> "YamiccBackendApiAuditChain": "8. Records access/consent audit event"
+"YamiccBackendApiAuditChain" -> "YamiccPostgresAuditStore": "9. Appends immutable audit_event"

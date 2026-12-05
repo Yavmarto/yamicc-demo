@@ -1,0 +1,81 @@
+direction: down
+
+"OntologyPatient": {
+  label: "Patient (Identifiable)"
+}
+"OntologyDataQuery": {
+  label: "Data Query"
+}
+"OntologyExtractionRun": {
+  label: "Extraction Run"
+}
+"OntologySdvSignOff": {
+  label: "SDV Sign-Off"
+}
+"OntologyAuditEvent": {
+  label: "Audit Event"
+}
+"OntologyPseudonymisedParticipant": {
+  label: "Pseudonymised Participant"
+}
+"OntologyConsent": {
+  label: "Consent"
+}
+"OntologyHumanVerification": {
+  label: "Human Verification (Review Decision)"
+}
+"OntologyVisit": {
+  label: "Visit"
+}
+"OntologyEnrolment": {
+  label: "Enrolment"
+}
+"OntologyAiProposal": {
+  label: "AI Proposal (Extraction)"
+}
+"OntologyStudy": {
+  label: "Study"
+}
+"OntologyEvidenceSpan": {
+  label: "Evidence Span"
+}
+"OntologySite": {
+  label: "Site"
+}
+"OntologyEcrfField": {
+  label: "eCRF Field Definition"
+}
+"OntologyObservation": {
+  label: "Observation (Verified eCRF Value)"
+}
+"OntologySourceDocument": {
+  label: "Source Document"
+}
+
+"OntologyStudy" -> "OntologySite": "conducted at"
+"OntologyPatient" -> "OntologyPseudonymisedParticipant": "pseudonymised to (HMAC, T2)"
+"OntologyPseudonymisedParticipant" -> "OntologyEnrolment": "participates via"
+"OntologyEnrolment" -> "OntologyStudy": "enrols in"
+"OntologyEnrolment" -> "OntologySite": "managed at"
+"OntologyConsent" -> "OntologyEnrolment": "authorises participation & sharing"
+"OntologyPseudonymisedParticipant" -> "OntologyVisit": "attends"
+"OntologyPseudonymisedParticipant" -> "OntologySourceDocument": "has clinical records"
+"OntologyStudy" -> "OntologyEcrfField": "defines form schema"
+"OntologyConsent" -> "OntologyObservation": "filters permitted secondary use"
+"OntologyVisit" -> "OntologyObservation": "contextualises"
+"OntologyEcrfField" -> "OntologyObservation": "structures"
+"OntologyObservation" -> "OntologySourceDocument": "traceable to"
+"OntologyDataQuery" -> "OntologySite": "assigned to"
+"OntologyDataQuery" -> "OntologyObservation": "challenges / tracks discrepancy on"
+"OntologyExtractionRun" -> "OntologySourceDocument": "processes"
+"OntologyExtractionRun" -> "OntologyAiProposal": "produces"
+"OntologyAiProposal" -> "OntologyEcrfField": "targets"
+"OntologyAiProposal" -> "OntologyEvidenceSpan": "grounded by"
+"OntologyEvidenceSpan" -> "OntologySourceDocument": "exact offset quote in"
+"OntologyHumanVerification" -> "OntologyObservation": "promotes verified value to"
+"OntologyHumanVerification" -> "OntologyAiProposal": "Accept / Correct / Reject / Defer"
+"OntologySdvSignOff" -> "OntologyObservation": "verifies against\nsource (monitor-only)"
+"OntologyAuditEvent" -> "OntologyConsent": "records consent & access checks"
+"OntologyAuditEvent" -> "OntologyObservation": "records eCRF value change & SDV"
+"OntologyAuditEvent" -> "OntologyAiProposal": "records AI proposal\n& model/prompt"
+"OntologyAuditEvent" -> "OntologyHumanVerification": "records human decision"

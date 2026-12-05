@@ -1,0 +1,85 @@
+direction: right
+
+"OntologyPseudonymisedParticipant": {
+  label: "Pseudonymised Participant"
+}
+"OntologyStudy": {
+  label: "Study"
+}
+"OntologyAuditEvent": {
+  label: "Audit Event"
+}
+"OntologyMappingVersion": {
+  label: "Mapping Version & Loss Control"
+}
+"OntologyConsent": {
+  label: "Consent"
+}
+"OntologyHumanVerification": {
+  label: "Human Verification (Review Decision)"
+}
+"OntologyAiProposal": {
+  label: "AI Proposal (Extraction)"
+}
+"OntologyEcrfField": {
+  label: "eCRF Field Definition"
+}
+"OntologyEvidenceSpan": {
+  label: "Evidence Span"
+}
+"OntologyObservation": {
+  label: "Observation (Verified eCRF Value)"
+}
+"OntologySourceDocument": {
+  label: "Source Document"
+}
+"OntologyTerminologySet": {
+  label: "Clinical Terminologies"
+  shape: cylinder
+}
+"OntologyFhirCanonical": {
+  label: "FHIR R4 Canonical Model (DR-01)"
+  shape: stored_data
+}
+"OntologyCdiscOdmSdtm": {
+  label: "CDISC ODM / CDASH / SDTM"
+  shape: stored_data
+}
+"OntologyOmopCdm": {
+  label: "OMOP CDM (Derived Analytics)"
+  shape: stored_data
+}
+
+"OntologyPseudonymisedParticipant" -> "OntologySourceDocument": "has clinical records"
+"OntologyStudy" -> "OntologyEcrfField": "defines form schema"
+"OntologyConsent" -> "OntologyObservation": "filters permitted secondary use"
+"OntologyEcrfField" -> "OntologyObservation": "structures"
+"OntologyObservation" -> "OntologySourceDocument": "traceable to"
+"OntologyAiProposal" -> "OntologyEcrfField": "targets"
+"OntologyAiProposal" -> "OntologyEvidenceSpan": "grounded by"
+"OntologyEvidenceSpan" -> "OntologySourceDocument": "exact offset quote in"
+"OntologyHumanVerification" -> "OntologyObservation": "promotes verified value to"
+"OntologyHumanVerification" -> "OntologyAiProposal": "Accept / Correct / Reject / Defer"
+"OntologyAuditEvent" -> "OntologyConsent": "records consent & access checks"
+"OntologyAuditEvent" -> "OntologyObservation": "records eCRF value change & SDV"
+"OntologyAuditEvent" -> "OntologyAiProposal": "records AI proposal\n& model/prompt"
+"OntologyAuditEvent" -> "OntologyHumanVerification": "records human decision"
+"OntologyStudy" -> "OntologyFhirCanonical": "ResearchStudy"
+"OntologyPseudonymisedParticipant" -> "OntologyFhirCanonical": "Patient + ResearchSubject"
+"OntologyConsent" -> "OntologyFhirCanonical": "Consent"
+"OntologySourceDocument" -> "OntologyFhirCanonical": "DocumentReference"
+"OntologyObservation" -> "OntologyFhirCanonical": "Observation / Condition /\nMedicationAdministration"
+"OntologyAiProposal" -> "OntologyFhirCanonical": "Provenance +\nDocumentReference span ext."
+"OntologyHumanVerification" -> "OntologyFhirCanonical": "Provenance (verified agent)"
+"OntologyAuditEvent" -> "OntologyFhirCanonical": "AuditEvent (export)"
+"OntologyEcrfField" -> "OntologyCdiscOdmSdtm": "ODM ItemDef + CDASH variable"
+"OntologyObservation" -> "OntologyCdiscOdmSdtm": "ODM ClinicalData / SDTM\ndomain (T5, verified only)"
+"OntologyFhirCanonical" -> "OntologyCdiscOdmSdtm": "T5 Trial tabulation (FHIR\n+ ODM def -> SDTM)"
+"OntologyFhirCanonical" -> "OntologyOmopCdm": "T3/T6 Derived ETL (lossy;\nnever operational input)"
+"OntologyEcrfField" -> "OntologyTerminologySet": "binds allowed value sets"
+"OntologyObservation" -> "OntologyTerminologySet": "coded with pinned concepts"
+"OntologyAiProposal" -> "OntologyTerminologySet": "proposes candidate codes"
+"OntologyMappingVersion" -> "OntologyFhirCanonical": "pins IG & profile versions (T1/T4)"
+"OntologyMappingVersion" -> "OntologyCdiscOdmSdtm": "pins ODM/SDTM mapping\n& manifest (T5/T7)"
+"OntologyMappingVersion" -> "OntologyOmopCdm": "pins OMOP ETL & loss\nreconciliation (T3/T6)"
+"OntologyMappingVersion" -> "OntologyTerminologySet": "pins vocabulary edition dates"

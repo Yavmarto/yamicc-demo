@@ -1,0 +1,43 @@
+---
+title: "Journey 1 — FHIR Ingest & Pseudonymisation"
+---
+graph LR
+  Nurse@{ icon: "fa:user", shape: rounded, label: "Research Nurse / Data Manager" }
+  YamiccFlutterAppIntegrationsScreen@{ shape: rounded, label: "Integrations & FHIR Sync Screen" }
+  YamiccFlutterAppApiClient@{ shape: rectangle, label: "HTTP / SSE API Client" }
+  YamiccBackendApiIngestRoutes@{ shape: rectangle, label: "FHIR Ingest Router" }
+  YamiccBackendApiSecurityAuth@{ shape: rectangle, label: "Auth & RBAC Guard" }
+  YamiccBackendApiFhirSync@{ shape: rectangle, label: "FHIR Sync & Normaliser" }
+  YamiccHapiFhir@{ shape: rectangle, label: "HAPI FHIR R4 Server" }
+  YamiccBackendApiPseudonymiser@{ shape: rectangle, label: "HMAC Pseudonymiser" }
+  YamiccPostgresIngestStore@{ shape: disk, label: "FHIR Ingest & Pseudonym Tables" }
+  YamiccPostgresClinicalOperationalDb@{ shape: disk, label: "Operational Study & eCRF Tables" }
+  YamiccBackendApiAuditChain@{ shape: rectangle, label: "Hash-Chained Audit Service" }
+  YamiccPostgresAiExtractionDb@{ shape: disk, label: "AI Runs & Review Tables" }
+  Nurse -. "`1. Clicks Sync now`" .-> YamiccFlutterAppIntegrationsScreen
+  YamiccFlutterAppIntegrationsScreen -. "`2. Triggers FHIR sync`" .-> YamiccFlutterAppApiClient
+  YamiccFlutterAppApiClient -. "`3. POST /integrations/fhir/sync (Bearer 
+JWT)`" .-> YamiccBackendApiIngestRoutes
+  YamiccBackendApiIngestRoutes -. "`4. Verifies JWT & role (nurse/pi)`" .-> YamiccBackendApiSecurityAuth
+  YamiccBackendApiIngestRoutes -. "`5. Starts sync run`" .-> YamiccBackendApiFhirSync
+  YamiccBackendApiFhirSync -- "`6. GET Patient, Condition, Observation, 
+DocumentReference`" --> YamiccHapiFhir
+  YamiccBackendApiFhirSync -. "`7. Hashes MRN with PSEUDONYM_KEY (strips 
+PII)`" .-> YamiccBackendApiPseudonymiser
+  YamiccBackendApiFhirSync -. "`8. Writes pseudonym_map, fhir_fact, 
+fhir_sync_run`" .-> YamiccPostgresIngestStore
+  YamiccBackendApiFhirSync -. "`9. Upserts pseudonymised participant & 
+source_document`" .-> YamiccPostgresClinicalOperationalDb
+  YamiccBackendApiFhirSync -. "`10. Appends fhir.sync audit event`" .-> YamiccBackendApiAuditChain
+  YamiccBackendApiFhirSync -. "`11. Queues extraction_run for new 
+documents`" .-> YamiccPostgresAiExtractionDb
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterAppIntegrationsScreen sky
+  classDef secondary fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterAppApiClient,YamiccBackendApiIngestRoutes,YamiccBackendApiSecurityAuth,YamiccBackendApiFhirSync,YamiccBackendApiPseudonymiser,YamiccBackendApiAuditChain secondary
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class YamiccHapiFhir blue
+  classDef gray fill:#737373,stroke:#525252,color:#fafafa
+  class YamiccPostgresIngestStore,YamiccPostgresClinicalOperationalDb,YamiccPostgresAiExtractionDb gray
+  linkStyle 0,1,2,3,4,6,7,8,9,10 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 5 stroke:#15803d

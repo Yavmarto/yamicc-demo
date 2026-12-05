@@ -1,0 +1,234 @@
+views {
+  // ── C4 Level 1: System Context ──────────────────────────────────────────────
+  view index {
+    title 'C4 L1 — Yamicc System Context'
+    description 'High-level system context showing clinical actors, external healthcare/AI/regulatory systems, and the Yamicc Clinical Data Platform.'
+    include
+      nurse,
+      pi,
+      monitor,
+      sponsor,
+      patient,
+      yamicc,
+      hospitalEhr,
+      ollama,
+      externalEdc,
+      terminologySvc
+
+    autoLayout TopBottom
+  }
+
+  // ── C4 Level 2: Containers ──────────────────────────────────────────────────
+  view containers of yamicc {
+    title 'C4 L2 — Yamicc Containers'
+    description 'Runtime containers of the Yamicc platform: Flutter workbench, FastAPI backend, separate untrusted AI worker, PostgreSQL 16, HAPI FHIR R4, and external audit anchor.'
+    include
+      *,
+      nurse,
+      pi,
+      monitor,
+      hospitalEhr,
+      ollama,
+      externalEdc
+
+    autoLayout LeftRight
+  }
+
+  // ── C4 Level 3: Backend & AI Worker Components ──────────────────────────────
+  view components_backend of yamicc.backendApi {
+    title 'C4 L3 — FastAPI Backend & AI Worker Components'
+    description 'Internal FastAPI routers, domain services (FHIR sync, HMAC pseudonymiser, ODM/FHIR exporters, hash-chained audit), and AI worker components derived from backend/app.'
+    include
+      *,
+      yamicc.flutterApp.apiClient,
+      yamicc.aiWorker.*,
+      yamicc.postgres.*,
+      yamicc.hapiFhir,
+      yamicc.auditAnchor,
+      ollama,
+      externalEdc
+
+    autoLayout LeftRight
+  }
+
+  // ── C4 Level 3: Flutter App Components ──────────────────────────────────────
+  view components_app of yamicc.flutterApp {
+    title 'C4 L3 — Flutter App Components'
+    description 'Flutter workbench screens, navigation shell, state stores, API client, and shared UI kit derived from app/lib.'
+    include
+      *,
+      nurse,
+      pi,
+      monitor,
+      yamicc.backendApi
+
+    autoLayout LeftRight
+  }
+
+  // ── Deployment Views (with Trust Boundaries) ────────────────────────────────
+  deployment view deploy_demo {
+    title 'Deployment — Local Demo Runtime & Trust Boundaries'
+    description 'As-built local demo topology (docker-compose.yml + Makefile) with explicit trust boundaries TB1 (User↔API), TB4 (AI↔API), and TB5 (API↔DB). Synthetic data only.'
+    include
+      demoLocal.**
+
+    autoLayout TopBottom
+  }
+
+  deployment view deploy_hybrid_target {
+    title 'Deployment — D8 Reference Hybrid Architecture (Option B)'
+    description 'Target hybrid deployment with Zone Z1 (Hospital Data Node, identifiable PII stays on-prem), Zones Z2/Z3 (EU Central Coordination, pseudonymised only), and Trust Boundaries TB1–TB6.'
+    include
+      hospitalZone.**,
+      euCentralZone.**,
+      externalZone.**
+
+    autoLayout LeftRight
+  }
+
+  // ── Dynamic Views (Data Flows for Main Journeys) ────────────────────────────
+  dynamic view journey_ingest {
+    title 'Journey 1 — FHIR Ingest & Pseudonymisation'
+    description 'Nurse triggers incremental/full FHIR sync; backend pulls clinical resources from HAPI FHIR, pseudonymises hospital MRNs via HMAC, persists facts & source documents, logs audit, and queues AI extraction.'
+
+    nurse -> yamicc.flutterApp.integrationsScreen '1. Clicks Sync now'
+    yamicc.flutterApp.integrationsScreen -> yamicc.flutterApp.apiClient '2. Triggers FHIR sync'
+    yamicc.flutterApp.apiClient -> yamicc.backendApi.ingestRoutes '3. POST /integrations/fhir/sync (Bearer JWT)'
+    yamicc.backendApi.ingestRoutes -> yamicc.backendApi.securityAuth '4. Verifies JWT & role (nurse/pi)'
+    yamicc.backendApi.ingestRoutes -> yamicc.backendApi.fhirSync '5. Starts sync run'
+    yamicc.backendApi.fhirSync -> yamicc.hapiFhir '6. GET Patient, Condition, Observation, DocumentReference'
+    yamicc.backendApi.fhirSync -> yamicc.backendApi.pseudonymiser '7. Hashes MRN with PSEUDONYM_KEY (strips PII)'
+    yamicc.backendApi.fhirSync -> yamicc.postgres.ingestStore '8. Writes pseudonym_map, fhir_fact, fhir_sync_run'
+    yamicc.backendApi.fhirSync -> yamicc.postgres.clinicalOperationalDb '9. Upserts pseudonymised participant & source_document'
+    yamicc.backendApi.fhirSync -> yamicc.backendApi.auditChain '10. Appends fhir.sync audit event'
+    yamicc.backendApi.fhirSync -> yamicc.postgres.aiExtractionDb '11. Queues extraction_run for new documents'
+  }
+
+  dynamic view journey_screening_enrolment {
+    title 'Journey 2 — Screening & Enrolment'
+    description 'Patient arrives from hospital EHR/FHIR; pseudonymised participant is registered at site, visits and eCRF fields are initialized, and PI/Nurse tracks enrolment KPIs on the dashboard.'
+
+    patient -> hospitalEhr '1. Diagnosed & screened for oncology trial'
+    hospitalEhr -> yamicc.hapiFhir '2. Publishes ResearchSubject / Patient / Condition'
+    yamicc.backendApi.fhirSync -> yamicc.hapiFhir '3. Syncs newly arrived patient bundle'
+    yamicc.backendApi.fhirSync -> yamicc.backendApi.pseudonymiser '4. Assigns study pseudonym (e.g. GBM-NL-005)'
+    yamicc.backendApi.fhirSync -> yamicc.postgres.clinicalOperationalDb '5. Creates participant, site link, visits & eCRF template'
+    pi -> yamicc.flutterApp.dashboardScreen '6. Reviews enrolment vs target KPIs'
+    yamicc.flutterApp.dashboardScreen -> yamicc.backendApi.coreRoutes '7. GET /studies/{id}/dashboard'
+    yamicc.backendApi.coreRoutes -> yamicc.postgres.clinicalOperationalDb '8. Aggregates enrolled count & completeness'
+    pi -> yamicc.flutterApp.participantScreen '9. Opens participant profile & visit schedule'
+    yamicc.flutterApp.participantScreen -> yamicc.backendApi.coreRoutes '10. GET /participants/{pid} & /ecrf'
+  }
+
+  dynamic view journey_consent {
+    title 'Journey 3 — Consent & Purpose-Scoped Access (D8 target, not built)'
+    description 'D8 TARGET, NOT AS-BUILT: backend/ has no consent code today. Target flow (D8/D9 FR-027 & FR-063): consent captured in the hospital context, enforced server-side on every request, and filters what pseudonymised data may leave the site. Only RBAC (securityAuth) and audit steps exist today.'
+
+    patient -> hospitalEhr '1. Grants granular, revocable trial consent'
+    hospitalEhr -> yamicc.hapiFhir '2. Records FHIR Consent resource'
+    yamicc.backendApi.fhirSync -> yamicc.hapiFhir '3. Evaluates consent scope before ingest/sharing'
+    yamicc.backendApi.fhirSync -> yamicc.postgres.ingestStore '4. Stores only consented pseudonymised facts'
+    nurse -> yamicc.flutterApp.participantScreen '5. Requests participant clinical records'
+    yamicc.flutterApp.participantScreen -> yamicc.backendApi.coreRoutes '6. GET /participants/{pid}/documents (Bearer JWT)'
+    yamicc.backendApi.coreRoutes -> yamicc.backendApi.securityAuth '7. Enforces server-side RBAC & purpose/site policy (TB1)'
+    yamicc.backendApi.coreRoutes -> yamicc.backendApi.auditChain '8. Records access/consent audit event'
+    yamicc.backendApi.auditChain -> yamicc.postgres.auditStore '9. Appends immutable audit_event'
+  }
+
+  dynamic view journey_ai_verify {
+    title 'Journey 4 — AI Proposal to Human Verification & SDV'
+    description 'Untrusted AI worker extracts proposals with evidence spans via Ollama (or rules fallback); API validates spans (422 on mismatch); Nurse/PI reviews in UI-005; Monitor performs SDV.'
+
+    yamicc.aiWorker.workerService -> yamicc.backendApi.coreRoutes '1. Polls GET /runs?status=queued (service JWT, TB4)'
+    yamicc.aiWorker.workerService -> yamicc.backendApi.coreRoutes '2. Fetches source text & eCRF schema'
+    yamicc.aiWorker.ollamaProvider -> ollama '3. Extracts structured fields (qwen2.5:7b-instruct, temp 0)'
+    yamicc.aiWorker.ollamaProvider -> yamicc.aiWorker.spanVerifier '4. Locates exact [start, end] evidence quote'
+    yamicc.aiWorker.apiBridge -> yamicc.backendApi.coreRoutes '5. POST /runs/{id}/extractions (proposals + abstentions)'
+    yamicc.backendApi.coreRoutes -> yamicc.postgres.aiExtractionDb '6. Validates span == stored text (422 if mismatch), saves proposals'
+    yamicc.backendApi.coreRoutes -> yamicc.flutterApp.reviewStore '7. Streams progress via SSE /runs/{id}/events'
+    nurse -> yamicc.flutterApp.reviewScreen '8. Inspects highlighted span & chooses Accept/Correct/Reject/Defer'
+    yamicc.flutterApp.reviewScreen -> yamicc.backendApi.coreRoutes '9. POST /extractions/{eid}/decision'
+    yamicc.backendApi.coreRoutes -> yamicc.postgres.clinicalOperationalDb '10. Writes verified ecrf_value (human gate; rejects Accept on abstain)'
+    yamicc.backendApi.coreRoutes -> yamicc.backendApi.auditChain '11. Appends extraction.decision + ecrf.value_set in one TX'
+    monitor -> yamicc.flutterApp.participantScreen '12. Performs Source Data Verification (SDV)'
+    yamicc.flutterApp.participantScreen -> yamicc.backendApi.coreRoutes '13. POST /participants/{pid}/ecrf/{field}/sdv (monitor-only)'
+  }
+
+  dynamic view journey_export {
+    title 'Journey 5 — Verified-Only Export (CDISC ODM & FHIR R4)'
+    description 'PI exports study or participant data. Exporters query only human-verified ecrf_value rows (never unverified AI proposals), validate against ODM 1.3.2 XSD or build FHIR R4 Bundle with Provenance, and log the export.'
+
+    pi -> yamicc.flutterApp.exportScreen '1. Requests CDISC ODM XML or FHIR R4 Bundle'
+    yamicc.flutterApp.exportScreen -> yamicc.backendApi.exportRoutes '2. GET /studies/{id}/export/odm or /participants/{pid}/export/fhir'
+    yamicc.backendApi.exportRoutes -> yamicc.backendApi.securityAuth '3. Verifies JWT & permissions'
+    yamicc.backendApi.exportRoutes -> yamicc.backendApi.odmExporter '4a. Serializes verified eCRF values to ODM 1.3.2 XML'
+    yamicc.backendApi.exportRoutes -> yamicc.backendApi.fhirExporter '4b. Builds FHIR R4 QuestionnaireResponse + Observation + Provenance'
+    yamicc.backendApi.odmExporter -> yamicc.postgres.clinicalOperationalDb '5. Queries verified ecrf_value only (excludes AI proposals)'
+    yamicc.backendApi.fhirExporter -> yamicc.hapiFhir '6. Optional POST /export/fhir/push to FHIR server'
+    yamicc.backendApi.exportRoutes -> yamicc.backendApi.auditChain '7. Appends export audit event'
+    yamicc.backendApi.odmExporter -> externalEdc '8. Delivers verified dataset to Sponsor EDC'
+  }
+
+  dynamic view journey_audit {
+    title 'Journey 6 — Tamper-Evident Audit Chain & Verification'
+    description 'Every clinical, AI, review, SDV, and export event is appended to an advisory-locked SHA-256 hash chain protected by DB immutability triggers and verified on demand by Monitor/PI.'
+
+    yamicc.backendApi.coreRoutes -> yamicc.backendApi.auditChain '1. Emits domain event (actor, role, before, after, model, prompt)'
+    yamicc.backendApi.auditChain -> yamicc.postgres.auditStore '2. Acquires pg_advisory_xact_lock & computes SHA-256(prev_hash + json)'
+    yamicc.backendApi.auditChain -> yamicc.auditAnchor '3. Records latest headHash off-DB (tail-truncation defence)'
+    monitor -> yamicc.flutterApp.auditScreen '4. Opens Audit Trail & clicks Verify chain'
+    yamicc.flutterApp.auditScreen -> yamicc.backendApi.coreRoutes '5. GET /audit & GET /audit/verify'
+    yamicc.backendApi.coreRoutes -> yamicc.backendApi.auditChain '6. Walks full chain from genesis (64 zeros) to headHash'
+    yamicc.backendApi.auditChain -> yamicc.postgres.auditStore '7. Recomputes every SHA-256 link'
+    yamicc.backendApi.auditChain -> yamicc.flutterApp.auditScreen '8. Returns {ok, count, brokenSeq, headHash}'
+  }
+
+  // ── Domain Ontology Views ───────────────────────────────────────────────────
+  view ontology_overview of ontology {
+    title 'Domain Ontology — Clinical, Study, AI & Verification Concepts'
+    description 'Core Yamicc domain concepts and relationships spanning study operations, consent, pseudonymised enrolment, observations, AI extraction proposals, human verification, SDV, and hash-chained audit.'
+    include
+      ontology.study,
+      ontology.site,
+      ontology.patient,
+      ontology.pseudonymisedParticipant,
+      ontology.enrolment,
+      ontology.consent,
+      ontology.visit,
+      ontology.sourceDocument,
+      ontology.ecrfField,
+      ontology.observation,
+      ontology.dataQuery,
+      ontology.extractionRun,
+      ontology.aiProposal,
+      ontology.evidenceSpan,
+      ontology.humanVerification,
+      ontology.sdvSignOff,
+      ontology.auditEvent
+
+    autoLayout TopBottom
+  }
+
+  view ontology_standards of ontology {
+    title 'Domain Ontology — D9 Canonical Model & Standards Mappings'
+    description 'Alignment of Yamicc domain concepts with D9 DR-01: FHIR R4 canonical operational store, CDISC ODM/CDASH/SDTM study definitions and exports, derived OMOP CDM analytics, versioned mappings (T1–T7), and clinical terminologies.'
+    include
+      ontology.study,
+      ontology.pseudonymisedParticipant,
+      ontology.consent,
+      ontology.sourceDocument,
+      ontology.ecrfField,
+      ontology.observation,
+      ontology.aiProposal,
+      ontology.evidenceSpan,
+      ontology.humanVerification,
+      ontology.auditEvent,
+      ontology.fhirCanonical,
+      ontology.cdiscOdmSdtm,
+      ontology.omopCdm,
+      ontology.terminologySet,
+      ontology.mappingVersion
+
+    autoLayout LeftRight
+  }
+}

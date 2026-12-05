@@ -1,0 +1,114 @@
+@startuml
+title "Journey 4 — AI Proposal to Human Verification & SDV"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam rectangle<<YamiccAiWorkerWorkerService>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccAiWorkerApiBridge>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiCoreRoutes>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccAiWorkerOllamaProvider>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<Ollama>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccAiWorkerSpanVerifier>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresAiExtractionDb>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+skinparam database<<YamiccFlutterAppReviewStore>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam person<<Nurse>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppReviewScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresClinicalOperationalDb>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+skinparam rectangle<<YamiccBackendApiAuditChain>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam person<<Monitor>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppParticipantScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+rectangle "==Run Queue Poller & Orchestrator\n<size:10>[backend/app/ai/service.py · __main__.py]</size>\n\nPolls queued runs, dispatches documents to active provider with automatic Ollama -> rules fallback." <<YamiccAiWorkerWorkerService>> as YamiccAiWorkerWorkerService
+rectangle "==Service API Client\n<size:10>[backend/app/ai/client.py]</size>\n\nAuthenticates as service role; calls GET /runs, GET /documents, PATCH /runs, POST /runs/{id}/extractions." <<YamiccAiWorkerApiBridge>> as YamiccAiWorkerApiBridge
+rectangle "==Core Clinical & Review Router\n<size:10>[backend/app/routes.py]</size>\n\nEndpoints for /auth/login, /me, /studies/{id}/dashboard, /participants, /documents, /extractions/{id}/decision, /ecrf/{field}/sdv, /queries, /audit, /runs (+ SSE /events)." <<YamiccBackendApiCoreRoutes>> as YamiccBackendApiCoreRoutes
+rectangle "==Ollama LLM Provider\n<size:10>[backend/app/ai/providers/ollama.py]</size>\n\nStructured JSON-schema extraction via local qwen2.5:7b-instruct (temp 0, seed 42); caps confidence on hedged/unsupported text." <<YamiccAiWorkerOllamaProvider>> as YamiccAiWorkerOllamaProvider
+rectangle "==Local Ollama LLM Runtime\n<size:10>[Ollama HTTP API (:11434) · qwen2.5:7b-instruct]</size>\n\nSelf-hosted local open-weight LLM for JSON-schema constrained eCRF extraction. Zero data leaves the machine." <<Ollama>> as Ollama
+rectangle "==Evidence Span Locator\n<size:10>[backend/app/ai/span.py]</size>\n\nLocates exact character offsets [start, end] in source document text; converts unlocated quotes to abstentions." <<YamiccAiWorkerSpanVerifier>> as YamiccAiWorkerSpanVerifier
+database "==AI Runs & Review Tables\n<size:10>[extraction_run, extraction, review_decision]</size>\n\nQueued/completed extraction runs, proposed/abstained extractions with evidence spans, and human decision history." <<YamiccPostgresAiExtractionDb>> as YamiccPostgresAiExtractionDb
+database "==Review State Store\n<size:10>[app/lib/features/review/review_store.dart]</size>\n\nManages extraction proposals, SSE run progress, and optimistic review updates." <<YamiccFlutterAppReviewStore>> as YamiccFlutterAppReviewStore
+person "==Research Nurse / Data Manager\n\nReviews AI extraction proposals (Accept/Correct/Reject/Defer), triggers FHIR sync and AI runs, closes data queries." <<Nurse>> as Nurse
+rectangle "==AI Review Workbench (UI-005)\n<size:10>[app/lib/features/review/review_screen.dart]</size>\n\nThree-column human-in-the-loop review: source document with highlighted evidence spans, AI proposals, target eCRF field (Accept/Correct/Reject/Defer)." <<YamiccFlutterAppReviewScreen>> as YamiccFlutterAppReviewScreen
+database "==Operational Study & eCRF Tables\n<size:10>[study, site, app_user, participant, visit, ecrf_field, source_document, ecrf_value, data_query]</size>\n\nPseudonymised cohort, visits, source documents, verified eCRF values, SDV flags, and data queries." <<YamiccPostgresClinicalOperationalDb>> as YamiccPostgresClinicalOperationalDb
+rectangle "==Hash-Chained Audit Service\n<size:10>[backend/app/audit.py]</size>\n\nComputes SHA-256(prev_hash + canonical_json) under pg_advisory_xact_lock; verifies full chain and writes external head anchor." <<YamiccBackendApiAuditChain>> as YamiccBackendApiAuditChain
+person "==CRA / Clinical Monitor\n\nRead-only on AI review; performs Source Data Verification (SDV), opens/closes data queries, inspects audit chain." <<Monitor>> as Monitor
+rectangle "==Participant & eCRF Screen\n<size:10>[app/lib/features/participant/participant_screen.dart]</size>\n\nParticipant list, visits, source documents, verified eCRF values, SDV sign-off (monitor), and data queries." <<YamiccFlutterAppParticipantScreen>> as YamiccFlutterAppParticipantScreen
+
+YamiccAiWorkerWorkerService .[#8D8D8D,thickness=2].> YamiccBackendApiCoreRoutes : <color:#8D8D8D>1. Polls GET /runs?status=queued \n<color:#8D8D8D>(service JWT, TB4)
+YamiccAiWorkerWorkerService .[#8D8D8D,thickness=2].> YamiccBackendApiCoreRoutes : <color:#8D8D8D>2. Fetches source text & eCRF schema
+YamiccAiWorkerOllamaProvider .[#6366f1,thickness=2].> Ollama : <color:#6366f1>3. Extracts structured fields \n<color:#6366f1>(qwen2.5:7b-instruct, temp 0)
+YamiccAiWorkerOllamaProvider .[#8D8D8D,thickness=2].> YamiccAiWorkerSpanVerifier : <color:#8D8D8D>4. Locates exact [start, end] evidence \n<color:#8D8D8D>quote
+YamiccAiWorkerApiBridge .[#3b82f6,thickness=2].> YamiccBackendApiCoreRoutes : <color:#3b82f6>5. POST /runs/{id}/extractions \n<color:#3b82f6>(proposals + abstentions)
+YamiccBackendApiCoreRoutes .[#8D8D8D,thickness=2].> YamiccPostgresAiExtractionDb : <color:#8D8D8D>6. Validates span == stored text (422 if \n<color:#8D8D8D>mismatch), saves proposals
+YamiccBackendApiCoreRoutes .[#8D8D8D,thickness=2].> YamiccFlutterAppReviewStore : <color:#8D8D8D>7. Streams progress via SSE \n<color:#8D8D8D>/runs/{id}/events
+Nurse .[#8D8D8D,thickness=2].> YamiccFlutterAppReviewScreen : <color:#8D8D8D>8. Inspects highlighted span & chooses \n<color:#8D8D8D>Accept/Correct/Reject/Defer
+YamiccFlutterAppReviewScreen .[#8D8D8D,thickness=2].> YamiccBackendApiCoreRoutes : <color:#8D8D8D>9. POST /extractions/{eid}/decision
+YamiccBackendApiCoreRoutes .[#8D8D8D,thickness=2].> YamiccPostgresClinicalOperationalDb : <color:#8D8D8D>10. Writes verified ecrf_value (human \n<color:#8D8D8D>gate; rejects Accept on abstain)
+YamiccBackendApiCoreRoutes .[#8D8D8D,thickness=2].> YamiccBackendApiAuditChain : <color:#8D8D8D>11. Appends extraction.decision + \n<color:#8D8D8D>ecrf.value_set in one TX
+Monitor .[#8D8D8D,thickness=2].> YamiccFlutterAppParticipantScreen : <color:#8D8D8D>12. Performs Source Data Verification \n<color:#8D8D8D>(SDV)
+YamiccFlutterAppParticipantScreen .[#8D8D8D,thickness=2].> YamiccBackendApiCoreRoutes : <color:#8D8D8D>13. POST \n<color:#8D8D8D>/participants/{pid}/ecrf/{field}/sdv \n<color:#8D8D8D>(monitor-only)
+@enduml

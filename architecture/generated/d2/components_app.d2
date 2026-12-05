@@ -1,0 +1,91 @@
+direction: right
+
+"Nurse": {
+  label: "Research Nurse / Data Manager"
+  shape: c4-person
+}
+"Pi": {
+  label: "Principal Investigator (PI)"
+  shape: c4-person
+}
+"Monitor": {
+  label: "CRA / Clinical Monitor"
+  shape: c4-person
+}
+"YamiccFlutterApp": {
+  label: "Flutter Web / Desktop App"
+
+  "AppEntry": {
+    label: "App Entry & Router"
+  }
+  "AppShell": {
+    label: "Navigation Shell"
+  }
+  "LoginScreen": {
+    label: "Login Screen"
+  }
+  "DashboardScreen": {
+    label: "Study Dashboard Screen"
+  }
+  "ParticipantScreen": {
+    label: "Participant & eCRF Screen"
+  }
+  "ReviewScreen": {
+    label: "AI Review Workbench (UI-005)"
+  }
+  "AuditScreen": {
+    label: "Audit Trail Screen"
+  }
+  "IntegrationsScreen": {
+    label: "Integrations & FHIR Sync Screen"
+  }
+  "AiQualityScreen": {
+    label: "AI Quality & Eval Screen"
+  }
+  "ExportScreen": {
+    label: "Export Screen"
+  }
+  "UiKit": {
+    label: "Shared UI Kit & Theme"
+  }
+  "ReviewStore": {
+    label: "Review State Store"
+    shape: stored_data
+  }
+  "ApiClient": {
+    label: "HTTP / SSE API Client"
+  }
+  "SessionStore": {
+    label: "Session & Auth Store"
+    shape: stored_data
+  }
+}
+"YamiccBackendApi": {
+  label: "FastAPI Backend API"
+}
+
+"YamiccFlutterApp"."AppEntry" -> "YamiccFlutterApp"."AppShell": "mounts authenticated workspace"
+"YamiccFlutterApp"."AppEntry" -> "YamiccFlutterApp"."LoginScreen": "routes unauthenticated users"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."DashboardScreen": "navigates (/)"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."ParticipantScreen": "navigates (/participants)"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."ReviewScreen": "navigates (/review)"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."AuditScreen": "navigates (/audit)"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."IntegrationsScreen": "navigates (/integrations)"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."AiQualityScreen": "navigates (/ai-quality)"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."ExportScreen": "navigates (/export)"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."UiKit": "uses tokens & widgets"
+"YamiccFlutterApp"."LoginScreen" -> "YamiccFlutterApp"."SessionStore": "stores JWT & role"
+"YamiccFlutterApp"."LoginScreen" -> "YamiccFlutterApp"."ApiClient": "POST /auth/login"
+"YamiccFlutterApp"."DashboardScreen" -> "YamiccFlutterApp"."ApiClient": "GET /studies/{id}/dashboard"
+"YamiccFlutterApp"."ParticipantScreen" -> "YamiccFlutterApp"."ApiClient": "GET/POST participants,\neCRF, SDV, queries"
+"YamiccFlutterApp"."ReviewScreen" -> "YamiccFlutterApp"."ReviewStore": "reads/mutates review state"
+"YamiccFlutterApp"."AuditScreen" -> "YamiccFlutterApp"."ApiClient": "GET /audit, /audit/verify"
+"YamiccFlutterApp"."IntegrationsScreen" -> "YamiccFlutterApp"."ApiClient": "GET/POST /integrations/fhir/*"
+"YamiccFlutterApp"."AiQualityScreen" -> "YamiccFlutterApp"."ApiClient": "GET /ai/providers,\nprompts, runs, eval"
+"YamiccFlutterApp"."ExportScreen" -> "YamiccFlutterApp"."ApiClient": "GET/POST /export/odm,\n/export/fhir"
+"YamiccFlutterApp"."ReviewStore" -> "YamiccFlutterApp"."ApiClient": "fetches proposals\n& posts decisions"
+"YamiccFlutterApp"."ApiClient" -> "YamiccFlutterApp"."SessionStore": "reads Bearer JWT"
+"YamiccFlutterApp"."ApiClient" -> "YamiccBackendApi": "REST & SSE over localhost:8000"
+"Nurse" -> "YamiccFlutterApp": "reviews AI proposals, triggers\nsync/runs, closes queries"
+"Pi" -> "YamiccFlutterApp": "oversees enrolment,\nreviews proposals,\nmanages queries, exports"
+"Monitor" -> "YamiccFlutterApp": "performs SDV, opens/closes\nqueries, verifies audit chain"

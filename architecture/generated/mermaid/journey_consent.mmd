@@ -1,0 +1,42 @@
+---
+title: "Journey 3 — Consent & Purpose-Scoped Access"
+---
+graph LR
+  Patient@{ icon: "fa:user", shape: rounded, label: "Study Patient" }
+  HospitalEhr@{ shape: rectangle, label: "Hospital EHR & Clinical Systems" }
+  YamiccBackendApiFhirSync@{ shape: rectangle, label: "FHIR Sync & Normaliser" }
+  YamiccHapiFhir@{ shape: rectangle, label: "HAPI FHIR R4 Server" }
+  YamiccPostgresIngestStore@{ shape: disk, label: "FHIR Ingest & Pseudonym Tables" }
+  Nurse@{ icon: "fa:user", shape: rounded, label: "Research Nurse / Data Manager" }
+  YamiccFlutterAppParticipantScreen@{ shape: rounded, label: "Participant & eCRF Screen" }
+  YamiccBackendApiCoreRoutes@{ shape: rectangle, label: "Core Clinical & Review Router" }
+  YamiccBackendApiSecurityAuth@{ shape: rectangle, label: "Auth & RBAC Guard" }
+  YamiccBackendApiAuditChain@{ shape: rectangle, label: "Hash-Chained Audit Service" }
+  YamiccPostgresAuditStore@{ shape: disk, label: "Append-Only Audit Chain Table" }
+  Patient -. "`1. Grants granular, revocable trial 
+consent`" .-> HospitalEhr
+  HospitalEhr -- "`2. Records FHIR Consent resource`" --> YamiccHapiFhir
+  YamiccBackendApiFhirSync -- "`3. Evaluates consent scope before 
+ingest/sharing`" --> YamiccHapiFhir
+  YamiccBackendApiFhirSync -. "`4. Stores only consented pseudonymised 
+facts`" .-> YamiccPostgresIngestStore
+  Nurse -. "`5. Requests participant clinical records`" .-> YamiccFlutterAppParticipantScreen
+  YamiccFlutterAppParticipantScreen -. "`6. GET /participants/{pid}/documents 
+(Bearer JWT)`" .-> YamiccBackendApiCoreRoutes
+  YamiccBackendApiCoreRoutes -. "`7. Enforces server-side RBAC & 
+purpose/site policy (TB1)`" .-> YamiccBackendApiSecurityAuth
+  YamiccBackendApiCoreRoutes -. "`8. Records access/consent audit event`" .-> YamiccBackendApiAuditChain
+  YamiccBackendApiAuditChain -- "`9. Appends immutable audit_event`" --> YamiccPostgresAuditStore
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class HospitalEhr muted
+  classDef secondary fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccBackendApiFhirSync,YamiccBackendApiCoreRoutes,YamiccBackendApiSecurityAuth,YamiccBackendApiAuditChain secondary
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class YamiccHapiFhir blue
+  classDef gray fill:#737373,stroke:#525252,color:#fafafa
+  class YamiccPostgresIngestStore,YamiccPostgresAuditStore gray
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterAppParticipantScreen sky
+  linkStyle 0,3,4,5,6,7 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 1,2 stroke:#15803d
+  linkStyle 8 stroke:#b45309

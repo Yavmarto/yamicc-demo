@@ -1,0 +1,114 @@
+@startuml
+title "C4 L2 — Yamicc Containers"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<Nurse>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<Pi>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<Monitor>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<HospitalEhr>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterApp>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccAiWorker>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<YamiccBackendApi>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<Ollama>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<TerminologySvc>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccHapiFhir>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam database<<YamiccAuditAnchor>>{
+  BackgroundColor #737373
+  FontColor #fafafa
+  BorderColor #525252
+}
+skinparam rectangle<<ExternalEdc>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam database<<YamiccPostgres>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+person "==Research Nurse / Data Manager\n\nReviews AI extraction proposals (Accept/Correct/Reject/Defer), triggers FHIR sync and AI runs, closes data queries." <<Nurse>> as Nurse
+person "==Principal Investigator (PI)\n\nOversees study enrolment, reviews AI proposals, opens and closes data queries, approves exports." <<Pi>> as Pi
+person "==CRA / Clinical Monitor\n\nRead-only on AI review; performs Source Data Verification (SDV), opens/closes data queries, inspects audit chain." <<Monitor>> as Monitor
+rectangle "==Hospital EHR & Clinical Systems\n<size:10>[ChipSoft HiX / Epic / HL7v2 / FHIR R4 / CSV]</size>\n\nSource of patient clinical records, pathology/radiology reports, lab results, and consent. Platform never writes back to EHR." <<HospitalEhr>> as HospitalEhr
+rectangle "Yamicc Clinical Data Platform" <<Yamicc>> as Yamicc {
+  skinparam RectangleBorderColor<<Yamicc>> #3b82f6
+  skinparam RectangleFontColor<<Yamicc>> #3b82f6
+  skinparam RectangleBorderStyle<<Yamicc>> dashed
+
+  rectangle "==Flutter Web / Desktop App\n<size:10>[Flutter / Dart (:8080) · app/lib]</size>\n\nSingle-page clinical workbench for Nurse, PI, and Monitor roles. Talks only to FastAPI REST + SSE API; no direct DB or AI access." <<YamiccFlutterApp>> as YamiccFlutterApp
+  rectangle "==AI Extraction Worker\n<size:10>[Python Process (python -m app.ai) · backend/app/ai]</size>\n\nUntrusted separate worker process (role: service). Holds zero DB credentials; polls queued runs and posts evidence-grounded proposals via REST." <<YamiccAiWorker>> as YamiccAiWorker
+  rectangle "==FastAPI Backend API\n<size:10>[Python 3 / FastAPI / Uvicorn (:8000) · backend/app]</size>\n\nOwns all domain state and rules: JWT auth, RBAC, eCRF values, AI span validation, FHIR ingest/pseudonymisation, ODM/FHIR export, and hash-chained audit." <<YamiccBackendApi>> as YamiccBackendApi
+  rectangle "==HAPI FHIR R4 Server\n<size:10>[HAPI FHIR JPA R4 (:8090) · Docker]</size>\n\nLocal FHIR R4 server seeded with synthetic oncology patients (fhir-seed/load.py) for live ingest sync and FHIR Bundle export push." <<YamiccHapiFhir>> as YamiccHapiFhir
+  database "==External Audit Head Anchor\n<size:10>[ops/audit-anchor.log]</size>\n\nOff-database head-hash anchor log enabling detection of tail truncation on audit_event." <<YamiccAuditAnchor>> as YamiccAuditAnchor
+  database "==PostgreSQL 16\n<size:10>[PostgreSQL 16 (:5433) · yammic + hapi DBs]</size>\n\nSystem of record for pseudonymised clinical study data, AI proposals, review decisions, pseudonym map, and append-only audit chain." <<YamiccPostgres>> as YamiccPostgres
+}
+rectangle "==Local Ollama LLM Runtime\n<size:10>[Ollama HTTP API (:11434) · qwen2.5:7b-instruct]</size>\n\nSelf-hosted local open-weight LLM for JSON-schema constrained eCRF extraction. Zero data leaves the machine." <<Ollama>> as Ollama
+rectangle "==Terminology Services\n<size:10>[SNOMED CT · LOINC · ICD-O-3 · NCIt · ATC · HGVS]</size>\n\nReference clinical vocabularies (Snowstorm / HAPI terminology / OHDSI Athena) pinned by edition version." <<TerminologySvc>> as TerminologySvc
+rectangle "==External EDC / Regulatory Consumer\n<size:10>[CDISC ODM 1.3.2 XML / FHIR R4 Bundle]</size>\n\nDownstream sponsor EDC or regulatory review system consuming verified-only exports (never unverified AI proposals)." <<ExternalEdc>> as ExternalEdc
+
+Nurse .[#3b82f6,thickness=2].> YamiccFlutterApp : <color:#3b82f6>reviews AI proposals, triggers\n<color:#3b82f6>sync/runs, closes queries
+Pi .[#3b82f6,thickness=2].> YamiccFlutterApp : <color:#3b82f6>oversees enrolment,\n<color:#3b82f6>reviews proposals,\n<color:#3b82f6>manages queries, exports
+Monitor .[#3b82f6,thickness=2].> YamiccFlutterApp : <color:#3b82f6>performs SDV, opens/closes\n<color:#3b82f6>queries, verifies audit chain
+HospitalEhr .[#15803d,thickness=2].> YamiccHapiFhir : <color:#15803d>exposes clinical resources (FHIR\n<color:#15803d>R4 / HL7v2 / CSV in target)
+YamiccFlutterApp .[#8D8D8D,thickness=2].> YamiccBackendApi : <color:#8D8D8D>[...]
+YamiccBackendApi .[#64748b,thickness=2].> YamiccPostgres : <color:#64748b>reads/writes via psycopg\n<color:#64748b>(yammic_app role, TB5)
+YamiccBackendApi .[#15803d,thickness=2].> YamiccHapiFhir : <color:#15803d>pulls FHIR R4 resources\n<color:#15803d>& pushes verified Bundles
+YamiccBackendApi .[#b45309,thickness=2].> YamiccAuditAnchor : <color:#b45309>writes periodic audit\n<color:#b45309>chain head hash
+YamiccAiWorker .[#3b82f6,thickness=2].> YamiccBackendApi : <color:#3b82f6>polls queued runs & posts\n<color:#3b82f6>proposals (service JWT, TB4)
+YamiccHapiFhir .[#64748b,thickness=2].> YamiccPostgres : <color:#64748b>stores FHIR JPA entities\n<color:#64748b>(hapi DB, role hapi)
+YamiccBackendApi .[#15803d,thickness=2].> ExternalEdc : <color:#15803d>exports verified-only CDISC\n<color:#15803d>ODM & FHIR R4 Bundles
+YamiccAiWorker .[#6366f1,thickness=2].> Ollama : <color:#6366f1>requests JSON-schema\n<color:#6366f1>constrained extraction (local)
+YamiccAiWorker .[#15803d,thickness=2].> TerminologySvc : <color:#15803d>references pinned\n<color:#15803d>clinical code systems
+@enduml

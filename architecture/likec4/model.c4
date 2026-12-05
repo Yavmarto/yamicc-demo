@@ -1,0 +1,407 @@
+model {
+  // ── Actors ──────────────────────────────────────────────────────────────────
+  nurse = actor 'Research Nurse / Data Manager' {
+    #demo #human_gate
+    description 'Reviews AI extraction proposals (Accept/Correct/Reject/Defer), triggers FHIR sync and AI runs, closes data queries.'
+  }
+
+  pi = actor 'Principal Investigator (PI)' {
+    #demo #human_gate
+    description 'Oversees study enrolment, reviews AI proposals, opens and closes data queries, approves exports.'
+  }
+
+  monitor = actor 'CRA / Clinical Monitor' {
+    #demo #human_gate
+    description 'Read-only on AI review; performs Source Data Verification (SDV), opens/closes data queries, inspects audit chain.'
+  }
+
+  sponsor = actor 'Sponsor / Regulatory Authority' {
+    #target #cdisc
+    description 'Receives verified CDISC ODM/SDTM datasets and FHIR R4 bundles for trial oversight and regulatory submission.'
+  }
+
+  patient = actor 'Study Patient' {
+    #target #pii
+    description 'Oncology trial subject whose clinical records reside in the hospital EHR and who provides granular study consent.'
+  }
+
+  // ── External Systems ────────────────────────────────────────────────────────
+  hospitalEhr = externalSystem 'Hospital EHR & Clinical Systems' {
+    #target #pii #fhir
+    technology 'ChipSoft HiX / Epic / HL7v2 / FHIR R4 / CSV'
+    description 'Source of patient clinical records, pathology/radiology reports, lab results, and consent. Platform never writes back to EHR.'
+  }
+
+  ollama = externalSystem 'Local Ollama LLM Runtime' {
+    #demo #ai
+    technology 'Ollama HTTP API (:11434) · qwen2.5:7b-instruct'
+    description 'Self-hosted local open-weight LLM for JSON-schema constrained eCRF extraction. Zero data leaves the machine.'
+  }
+
+  externalEdc = externalSystem 'External EDC / Regulatory Consumer' {
+    #target #cdisc
+    technology 'CDISC ODM 1.3.2 XML / FHIR R4 Bundle'
+    description 'Downstream sponsor EDC or regulatory review system consuming verified-only exports (never unverified AI proposals).'
+  }
+
+  terminologySvc = externalSystem 'Terminology Services' {
+    #target #fhir
+    technology 'SNOMED CT · LOINC · ICD-O-3 · NCIt · ATC · HGVS'
+    description 'Reference clinical vocabularies (Snowstorm / HAPI terminology / OHDSI Athena) pinned by edition version.'
+  }
+
+  // ── Yamicc Platform System ──────────────────────────────────────────────────
+  yamicc = system 'Yamicc Clinical Data Platform' {
+    #demo
+    description 'Clinical trial data platform (synthetic local demo + D8 hybrid reference architecture) with human-in-the-loop AI extraction, pseudonymised FHIR ingest, hash-chained audit trail, and verified-only CDISC ODM / FHIR exports.'
+
+    // ── Container 1: Flutter Web / Desktop App ────────────────────────────────
+    flutterApp = webapp 'Flutter Web / Desktop App' {
+      #demo #human_gate
+      technology 'Flutter / Dart (:8080) · app/lib'
+      description 'Single-page clinical workbench for Nurse, PI, and Monitor roles. Talks only to FastAPI REST + SSE API; no direct DB or AI access.'
+
+      appEntry = component 'App Entry & Router' {
+        technology 'app/lib/main.dart'
+        description 'Bootstraps session, theme tokens, and named routes.'
+      }
+
+      appShell = component 'Navigation Shell' {
+        technology 'app/lib/shell/shell.dart'
+        description 'Role-aware navigation rail with pending AI review badge and synthetic-data disclaimer banner.'
+      }
+
+      loginScreen = screen 'Login Screen' {
+        technology 'app/lib/features/login/login_screen.dart'
+        description 'Authenticates nurse, pi, or monitor against POST /auth/login.'
+      }
+
+      dashboardScreen = screen 'Study Dashboard Screen' {
+        technology 'app/lib/features/dashboard/dashboard_screen.dart'
+        description 'Study KPIs: enrolment vs target, eCRF completeness, AI acceptance rate, needs attention, open queries, SDV, audit count.'
+      }
+
+      participantScreen = screen 'Participant & eCRF Screen' {
+        technology 'app/lib/features/participant/participant_screen.dart'
+        description 'Participant list, visits, source documents, verified eCRF values, SDV sign-off (monitor), and data queries.'
+      }
+
+      reviewScreen = screen 'AI Review Workbench (UI-005)' {
+        #ai #human_gate
+        technology 'app/lib/features/review/review_screen.dart'
+        description 'Three-column human-in-the-loop review: source document with highlighted evidence spans, AI proposals, target eCRF field (Accept/Correct/Reject/Defer).'
+      }
+
+      auditScreen = screen 'Audit Trail Screen' {
+        #audit
+        technology 'app/lib/features/audit/audit_screen.dart'
+        description 'Paginated tamper-evident audit log viewer and one-click SHA-256 chain verification.'
+      }
+
+      integrationsScreen = screen 'Integrations & FHIR Sync Screen' {
+        #fhir
+        technology 'app/lib/features/integrations/integrations_screen.dart'
+        description 'Triggers full/incremental HAPI FHIR sync runs and displays sync history and counts.'
+      }
+
+      aiQualityScreen = screen 'AI Quality & Eval Screen' {
+        #ai
+        technology 'app/lib/features/ai_quality/ai_quality_screen.dart'
+        description 'Displays AI providers, prompt registry versions, run history, and gold-set evaluation metrics.'
+      }
+
+      exportScreen = screen 'Export Screen' {
+        #cdisc #fhir
+        technology 'app/lib/features/export/export_screen.dart'
+        description 'Downloads verified-only CDISC ODM 1.3.2 XML and FHIR R4 Bundles, or pushes FHIR Bundle to HAPI.'
+      }
+
+      reviewStore = store 'Review State Store' {
+        #ai
+        technology 'app/lib/features/review/review_store.dart'
+        description 'Manages extraction proposals, SSE run progress, and optimistic review updates.'
+      }
+
+      sessionStore = store 'Session & Auth Store' {
+        #security
+        technology 'app/lib/data/session.dart'
+        description 'Holds Bearer JWT, active user role, and pending review count.'
+      }
+
+      apiClient = component 'HTTP / SSE API Client' {
+        technology 'app/lib/api/api.dart'
+        description 'Typed REST client (live backend or read-only offline snapshot fallback).'
+      }
+
+      uiKit = component 'Shared UI Kit & Theme' {
+        technology 'app/lib/theme/tokens.dart · app/lib/ui/*'
+        description 'Design tokens, async state helpers, file download, formatting, and shared widgets.'
+      }
+
+      // Internal Flutter relationships
+      appEntry -> loginScreen 'routes unauthenticated users'
+      appEntry -> appShell 'mounts authenticated workspace'
+      appShell -> dashboardScreen 'navigates (/)'
+      appShell -> participantScreen 'navigates (/participants)'
+      appShell -> reviewScreen 'navigates (/review)'
+      appShell -> auditScreen 'navigates (/audit)'
+      appShell -> integrationsScreen 'navigates (/integrations)'
+      appShell -> aiQualityScreen 'navigates (/ai-quality)'
+      appShell -> exportScreen 'navigates (/export)'
+      reviewScreen -> reviewStore 'reads/mutates review state'
+      reviewStore -> apiClient 'fetches proposals & posts decisions'
+      loginScreen -> sessionStore 'stores JWT & role'
+      loginScreen -> apiClient 'POST /auth/login'
+      dashboardScreen -> apiClient 'GET /studies/{id}/dashboard'
+      participantScreen -> apiClient 'GET/POST participants, eCRF, SDV, queries'
+      auditScreen -> apiClient 'GET /audit, /audit/verify'
+      integrationsScreen -> apiClient 'GET/POST /integrations/fhir/*'
+      aiQualityScreen -> apiClient 'GET /ai/providers, prompts, runs, eval'
+      exportScreen -> apiClient 'GET/POST /export/odm, /export/fhir'
+      apiClient -> sessionStore 'reads Bearer JWT'
+      appShell -> uiKit 'uses tokens & widgets'
+    }
+
+    // ── Container 2: FastAPI Backend API ──────────────────────────────────────
+    backendApi = container 'FastAPI Backend API' {
+      #demo #security
+      technology 'Python 3 / FastAPI / Uvicorn (:8000) · backend/app'
+      description 'Owns all domain state and rules: JWT auth, RBAC, eCRF values, AI span validation, FHIR ingest/pseudonymisation, ODM/FHIR export, and hash-chained audit.'
+
+      fastapiApp = component 'FastAPI Application & CORS' {
+        technology 'backend/app/main.py'
+        description 'Mounts core, AI, ingest, and export routers; publishes OpenAPI contract (backend/openapi.json).'
+      }
+
+      securityAuth = component 'Auth & RBAC Guard' {
+        #security
+        technology 'backend/app/security.py'
+        description 'HS256 JWT issuance/verification (8h TTL), PBKDF2 password hashing, server-side role checks (nurse, pi, monitor, service).'
+      }
+
+      coreRoutes = component 'Core Clinical & Review Router' {
+        #human_gate
+        technology 'backend/app/routes.py'
+        description 'Endpoints for /auth/login, /me, /studies/{id}/dashboard, /participants, /documents, /extractions/{id}/decision, /ecrf/{field}/sdv, /queries, /audit, /runs (+ SSE /events).'
+      }
+
+      aiRoutes = component 'AI Control Router' {
+        #ai
+        technology 'backend/app/ai/routes.py'
+        description 'Endpoints for /ai/providers, /ai/prompts, /ai/runs, /ai/eval, and POST /participants/{pid}/extract.'
+      }
+
+      ingestRoutes = component 'FHIR Ingest Router' {
+        #fhir
+        technology 'backend/app/ingest/routes.py'
+        description 'Endpoints for /integrations, POST /integrations/fhir/sync, and /integrations/fhir/runs.'
+      }
+
+      exportRoutes = component 'Export Router' {
+        #cdisc #fhir
+        technology 'backend/app/export/routes.py'
+        description 'Endpoints for GET /studies/{id}/export/odm, GET /participants/{pid}/export/fhir, POST /participants/{pid}/export/fhir/push.'
+      }
+
+      fhirSync = component 'FHIR Sync & Normaliser' {
+        #fhir
+        technology 'backend/app/ingest/fhir.py · sync.py'
+        description 'Pulls Patient, Condition, Observation, MedicationAdministration, DocumentReference from HAPI FHIR R4; stores fhir_fact and source_document; queues AI runs.'
+      }
+
+      pseudonymiser = component 'HMAC Pseudonymiser' {
+        #security #pseudonymised
+        technology 'backend/app/ingest/pseudo.py'
+        description 'Irreversibly hashes hospital MRN with PSEUDONYM_KEY into pseudonym_map; strips direct identifiers before storage.'
+      }
+
+      odmExporter = component 'CDISC ODM 1.3.2 Exporter' {
+        #cdisc
+        technology 'backend/app/export/odm.py · xsd/ODM1-3-2.xsd'
+        description 'Serializes verified eCRF values only into XSD-validated CDISC ODM 1.3.2 XML.'
+      }
+
+      fhirExporter = component 'FHIR R4 Bundle Exporter' {
+        #fhir
+        technology 'backend/app/export/fhir_export.py'
+        description 'Builds FHIR R4 QuestionnaireResponse + Observation + Provenance Bundle from verified eCRF values only.'
+      }
+
+      auditChain = component 'Hash-Chained Audit Service' {
+        #audit
+        technology 'backend/app/audit.py'
+        description 'Computes SHA-256(prev_hash + canonical_json) under pg_advisory_xact_lock; verifies full chain and writes external head anchor.'
+      }
+
+      dbLayer = component 'Database Access & Migrations' {
+        technology 'backend/app/db.py · devpg.py · migrations/*.sql'
+        description 'psycopg connection pool (least-privilege yammic_app role), SQL migration runner, and embedded Postgres fallback.'
+      }
+
+      schemas = component 'Pydantic Schemas & Seed' {
+        technology 'backend/app/schemas.py · seed.py · export_openapi.py'
+        description 'camelCase API DTOs, synthetic cohort seeder, and OpenAPI schema generator.'
+      }
+
+      // Internal Backend relationships
+      fastapiApp -> coreRoutes 'mounts'
+      fastapiApp -> aiRoutes 'mounts'
+      fastapiApp -> ingestRoutes 'mounts'
+      fastapiApp -> exportRoutes 'mounts'
+      coreRoutes -> securityAuth 'enforces JWT & RBAC'
+      aiRoutes -> securityAuth 'enforces JWT & RBAC'
+      ingestRoutes -> securityAuth 'enforces JWT & RBAC'
+      exportRoutes -> securityAuth 'enforces JWT & RBAC'
+      coreRoutes -> dbLayer 'reads/writes clinical & review tables'
+      coreRoutes -> auditChain 'appends human/AI audit events'
+      aiRoutes -> dbLayer 'queues & lists extraction runs'
+      ingestRoutes -> fhirSync 'triggers FHIR sync'
+      fhirSync -> pseudonymiser 'pseudonymises hospital MRN'
+      fhirSync -> dbLayer 'stores fhir_fact, source_document, sync_run'
+      fhirSync -> auditChain 'logs sync & ingest events'
+      exportRoutes -> odmExporter 'generates ODM XML'
+      exportRoutes -> fhirExporter 'generates FHIR Bundle'
+      odmExporter -> dbLayer 'queries verified ecrf_value only'
+      fhirExporter -> dbLayer 'queries verified ecrf_value & audit'
+      exportRoutes -> auditChain 'logs export events'
+      auditChain -> dbLayer 'appends & verifies audit_event'
+      coreRoutes -> schemas 'validates camelCase payloads'
+    }
+
+    // ── Container 3: AI Extraction Worker ─────────────────────────────────────
+    aiWorker = worker 'AI Extraction Worker' {
+      #demo #ai
+      technology 'Python Process (python -m app.ai) · backend/app/ai'
+      description 'Untrusted separate worker process (role: service). Holds zero DB credentials; polls queued runs and posts evidence-grounded proposals via REST.'
+
+      workerService = component 'Run Queue Poller & Orchestrator' {
+        #ai
+        technology 'backend/app/ai/service.py · __main__.py'
+        description 'Polls queued runs, dispatches documents to active provider with automatic Ollama -> rules fallback.'
+      }
+
+      apiBridge = component 'Service API Client' {
+        #security
+        technology 'backend/app/ai/client.py'
+        description 'Authenticates as service role; calls GET /runs, GET /documents, PATCH /runs, POST /runs/{id}/extractions.'
+      }
+
+      ollamaProvider = component 'Ollama LLM Provider' {
+        #ai
+        technology 'backend/app/ai/providers/ollama.py'
+        description 'Structured JSON-schema extraction via local qwen2.5:7b-instruct (temp 0, seed 42); caps confidence on hedged/unsupported text.'
+      }
+
+      rulesProvider = component 'Deterministic Rules Provider' {
+        #ai
+        technology 'backend/app/ai/providers/rules.py'
+        description 'Offline regex & terminology extractor (<10ms/doc) used as deterministic baseline and automatic fallback.'
+      }
+
+      promptRegistry = component 'Versioned Prompt Registry' {
+        #ai
+        technology 'backend/app/ai/registry.py · prompts/extract_v1..v4.md'
+        description 'Loads immutable prompt templates and computes SHA-256 version tags recorded on every run and proposal.'
+      }
+
+      spanVerifier = component 'Evidence Span Locator' {
+        #ai #human_gate
+        technology 'backend/app/ai/span.py'
+        description 'Locates exact character offsets [start, end] in source document text; converts unlocated quotes to abstentions.'
+      }
+
+      terminologyMapper = component 'Clinical Terminology Mapper' {
+        #ai #fhir
+        technology 'backend/app/ai/terminology.py'
+        description 'Maps extracted values to SNOMED CT, LOINC, ICD-O-3, and NCIt codes.'
+      }
+
+      // Internal AI Worker relationships
+      workerService -> apiBridge 'polls runs & posts proposals'
+      workerService -> ollamaProvider 'invokes live LLM extraction'
+      workerService -> rulesProvider 'falls back / deterministic extraction'
+      ollamaProvider -> promptRegistry 'loads pinned prompt & SHA-256 tag'
+      ollamaProvider -> spanVerifier 'verifies quote offsets in source text'
+      rulesProvider -> spanVerifier 'verifies quote offsets in source text'
+      ollamaProvider -> terminologyMapper 'assigns proposed clinical codes'
+      rulesProvider -> terminologyMapper 'assigns proposed clinical codes'
+    }
+
+    // ── Container 4: PostgreSQL Database ──────────────────────────────────────
+    postgres = database 'PostgreSQL 16' {
+      #demo #pseudonymised
+      technology 'PostgreSQL 16 (:5433) · yammic + hapi DBs'
+      description 'System of record for pseudonymised clinical study data, AI proposals, review decisions, pseudonym map, and append-only audit chain.'
+
+      clinicalOperationalDb = storage 'Operational Study & eCRF Tables' {
+        technology 'study, site, app_user, participant, visit, ecrf_field, source_document, ecrf_value, data_query'
+        description 'Pseudonymised cohort, visits, source documents, verified eCRF values, SDV flags, and data queries.'
+      }
+
+      aiExtractionDb = storage 'AI Runs & Review Tables' {
+        #ai
+        technology 'extraction_run, extraction, review_decision'
+        description 'Queued/completed extraction runs, proposed/abstained extractions with evidence spans, and human decision history.'
+      }
+
+      ingestStore = storage 'FHIR Ingest & Pseudonym Tables' {
+        #fhir #security
+        technology 'fhir_sync_run, pseudonym_map, fhir_fact'
+        description 'Sync run telemetry, keyed MRN HMAC map (unreadable via API), and normalized FHIR facts.'
+      }
+
+      auditStore = storage 'Append-Only Audit Chain Table' {
+        #audit
+        technology 'audit_event + immutability triggers'
+        description 'SHA-256 hash-chained ledger; PostgreSQL BEFORE UPDATE/DELETE/TRUNCATE triggers enforce immutability.'
+      }
+    }
+
+    // ── Container 5: HAPI FHIR R4 Server ──────────────────────────────────────
+    hapiFhir = container 'HAPI FHIR R4 Server' {
+      #demo #fhir
+      technology 'HAPI FHIR JPA R4 (:8090) · Docker'
+      description 'Local FHIR R4 server seeded with synthetic oncology patients (fhir-seed/load.py) for live ingest sync and FHIR Bundle export push.'
+    }
+
+    // ── Container 6: Audit Head Anchor ────────────────────────────────────────
+    auditAnchor = storage 'External Audit Head Anchor' {
+      #demo #audit
+      technology 'ops/audit-anchor.log'
+      description 'Off-database head-hash anchor log enabling detection of tail truncation on audit_event.'
+    }
+  }
+
+  // ── System-Level & Container-Level Relationships ────────────────────────────
+  nurse -[http]-> yamicc.flutterApp 'reviews AI proposals, triggers sync/runs, closes queries'
+  pi -[http]-> yamicc.flutterApp 'oversees enrolment, reviews proposals, manages queries, exports'
+  monitor -[http]-> yamicc.flutterApp 'performs SDV, opens/closes queries, verifies audit chain'
+  patient -> hospitalEhr 'receives oncology care & grants trial consent'
+  hospitalEhr -[fhir]-> yamicc.hapiFhir 'exposes clinical resources (FHIR R4 / HL7v2 / CSV in target)'
+  yamicc.backendApi -[export]-> externalEdc 'exports verified-only CDISC ODM & FHIR R4 Bundles'
+  sponsor -> externalEdc 'reviews trial datasets & regulatory submissions'
+  yamicc.aiWorker -[ai]-> ollama 'requests JSON-schema constrained extraction (local)'
+  yamicc.aiWorker -[fhir]-> terminologySvc 'references pinned clinical code systems'
+
+  // Container-to-Container links
+  yamicc.flutterApp -[http]-> yamicc.backendApi 'REST JSON (camelCase) + Bearer JWT (TB1)'
+  yamicc.flutterApp -[sse]-> yamicc.backendApi 'SSE run progress stream (/runs/{id}/events)'
+  yamicc.aiWorker -[http]-> yamicc.backendApi 'polls queued runs & posts proposals (service JWT, TB4)'
+  yamicc.backendApi -[sql]-> yamicc.postgres 'reads/writes via psycopg (yammic_app role, TB5)'
+  yamicc.backendApi -[fhir]-> yamicc.hapiFhir 'pulls FHIR R4 resources & pushes verified Bundles'
+  yamicc.hapiFhir -[sql]-> yamicc.postgres 'stores FHIR JPA entities (hapi DB, role hapi)'
+  yamicc.backendApi -[audit]-> yamicc.auditAnchor 'writes periodic audit chain head hash'
+
+  // Component-to-Container cross-boundary links for L3 fidelity
+  yamicc.flutterApp.apiClient -[http]-> yamicc.backendApi.fastapiApp 'REST & SSE over localhost:8000'
+  yamicc.aiWorker.apiBridge -[http]-> yamicc.backendApi.coreRoutes 'GET /runs, GET /documents, PATCH /runs, POST /extractions'
+  yamicc.aiWorker.ollamaProvider -[ai]-> ollama 'POST /api/chat (qwen2.5:7b-instruct)'
+  yamicc.backendApi.fhirSync -[fhir]-> yamicc.hapiFhir 'GET Patient, Condition, Observation, DocumentReference'
+  yamicc.backendApi.fhirExporter -[fhir]-> yamicc.hapiFhir 'POST verified FHIR R4 Transaction Bundle'
+  yamicc.backendApi.odmExporter -[export]-> externalEdc 'CDISC ODM 1.3.2 XML download'
+  yamicc.backendApi.dbLayer -[sql]-> yamicc.postgres.clinicalOperationalDb 'SQL CRUD'
+  yamicc.backendApi.dbLayer -[sql]-> yamicc.postgres.aiExtractionDb 'SQL CRUD'
+  yamicc.backendApi.dbLayer -[sql]-> yamicc.postgres.ingestStore 'SQL CRUD'
+  yamicc.backendApi.auditChain -[audit]-> yamicc.postgres.auditStore 'advisory-locked INSERT & chain verify'
+  yamicc.backendApi.auditChain -[audit]-> yamicc.auditAnchor 'appends headHash anchor'
+}

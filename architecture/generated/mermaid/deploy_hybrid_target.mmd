@@ -1,0 +1,77 @@
+---
+title: "Deployment — D8 Reference Hybrid Architecture (Option B)"
+---
+graph LR
+  subgraph HospitalZone["`Zone Z1 — Hospital Data Node (On-Prem · Identifiable PII Never Leaves)`"]
+    subgraph HospitalZone.NodeStack["`Hospital Node Bundle (Docker Compose / Helm)`"]
+      subgraph HospitalZone.NodeStack.NodeAi["`Local Text-Level AI Extractor · TB4`"]
+        HospitalZone.NodeStack.NodeAi.AiWorker@{ shape: rectangle, label: "AI Extraction Worker" }
+      end
+      subgraph HospitalZone.NodeStack.NodeLlm["`Hospital-Local Open-Weight LLM`"]
+        HospitalZone.NodeStack.NodeLlm.Ollama@{ shape: rectangle, label: "Local Ollama LLM Runtime" }
+      end
+      subgraph HospitalZone.NodeStack.NodeFhir["`Local Identifiable FHIR Store + Connectors (T1)`"]
+        HospitalZone.NodeStack.NodeFhir.HapiFhir@{ shape: rectangle, label: "HAPI FHIR R4 Server" }
+      end
+    end
+    subgraph HospitalZone.HospitalEhrHost["`Hospital Clinical Network · TB3 (Read-Only)`"]
+      HospitalZone.HospitalEhrHost.HospitalEhr@{ shape: rectangle, label: "Hospital EHR & Clinical Systems" }
+    end
+  end
+  subgraph EuCentralZone["`Zones Z2 & Z3 — Central Coordination Layer (EU Sovereign Cloud · Pseudonymised Only)`"]
+    subgraph EuCentralZone.CentralPortalHost["`Web Portal Tier · TB1 (OIDC + MFA)`"]
+      EuCentralZone.CentralPortalHost.FlutterApp@{ shape: rounded, label: "Flutter Web / Desktop App" }
+    end
+    subgraph EuCentralZone.CentralCore["`Central Application & Policy Tier · TB2 (Outbound-Only mTLS from Node)`"]
+      subgraph EuCentralZone.CentralCore.CentralApi["`Application API + RBAC / Purpose Policy Engine`"]
+        EuCentralZone.CentralCore.CentralApi.BackendApi@{ shape: rectangle, label: "FastAPI Backend API" }
+      end
+      subgraph EuCentralZone.CentralCore.CentralDb["`Operational, Pseudonymised & Audit PostgreSQL · TB5`"]
+        EuCentralZone.CentralCore.CentralDb.Postgres@{ shape: cylinder, label: "PostgreSQL 16" }
+      end
+      subgraph EuCentralZone.CentralCore.CentralAnchor["`Off-System Audit Head Anchor`"]
+        EuCentralZone.CentralCore.CentralAnchor.AuditAnchor@{ shape: disk, label: "External Audit Head Anchor" }
+      end
+    end
+  end
+  subgraph ExternalZone["`External Consumers · TB6 (Service Boundary Only)`"]
+    subgraph ExternalZone.VocabHost["`Pinned Clinical Terminology Service`"]
+      ExternalZone.VocabHost.TerminologySvc@{ shape: rectangle, label: "Terminology Services" }
+    end
+    subgraph ExternalZone.SponsorHost["`Sponsor EDC / Regulatory Portal`"]
+      ExternalZone.SponsorHost.ExternalEdc@{ shape: rectangle, label: "External EDC / Regulatory Consumer" }
+    end
+  end
+  HospitalZone.NodeStack.NodeAi.AiWorker -. "`[...]`" .-> HospitalZone.NodeStack.NodeLlm.Ollama
+  HospitalZone.HospitalEhrHost.HospitalEhr -- "`exposes clinical resources (FHIR
+R4 / HL7v2 / CSV in target)`" --> HospitalZone.NodeStack.NodeFhir.HapiFhir
+  HospitalZone.NodeStack.NodeAi.AiWorker -- "`[...]`" --> EuCentralZone.CentralCore.CentralApi.BackendApi
+  HospitalZone.NodeStack.NodeFhir.HapiFhir -- "`stores FHIR JPA entities
+(hapi DB, role hapi)`" --> EuCentralZone.CentralCore.CentralDb.Postgres
+  EuCentralZone.CentralCore.CentralApi.BackendApi -- "`[...]`" --> EuCentralZone.CentralCore.CentralDb.Postgres
+  EuCentralZone.CentralCore.CentralApi.BackendApi -- "`[...]`" --> EuCentralZone.CentralCore.CentralAnchor.AuditAnchor
+  EuCentralZone.CentralPortalHost.FlutterApp -. "`[...]`" .-> EuCentralZone.CentralCore.CentralApi.BackendApi
+  EuCentralZone.CentralCore.CentralApi.BackendApi -- "`[...]`" --> HospitalZone.NodeStack.NodeFhir.HapiFhir
+  EuCentralZone.CentralCore.CentralApi.BackendApi -. "`[...]`" .-> ExternalZone.SponsorHost.ExternalEdc
+  HospitalZone.NodeStack.NodeAi.AiWorker -- "`references pinned
+clinical code systems`" --> ExternalZone.VocabHost.TerminologySvc
+  classDef indigo fill:#6366f1,stroke:#4f46e5,color:#eef2ff
+  class HospitalZone.NodeStack.NodeAi.AiWorker indigo
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class HospitalZone.HospitalEhrHost.HospitalEhr,HospitalZone.NodeStack.NodeLlm.Ollama,ExternalZone.SponsorHost.ExternalEdc,ExternalZone.VocabHost.TerminologySvc muted
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class EuCentralZone.CentralPortalHost.FlutterApp sky
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class HospitalZone.NodeStack.NodeFhir.HapiFhir,EuCentralZone.CentralCore.CentralApi.BackendApi blue
+  classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
+  class EuCentralZone.CentralCore.CentralDb.Postgres slate
+  classDef gray fill:#737373,stroke:#525252,color:#fafafa
+  class EuCentralZone.CentralCore.CentralAnchor.AuditAnchor gray
+  linkStyle 0 stroke:#6366f1,stroke-dasharray:8 4
+  linkStyle 1,7,9 stroke:#15803d
+  linkStyle 2 stroke:#3b82f6
+  linkStyle 3 stroke:#64748b
+  linkStyle 4 stroke:#8D8D8D
+  linkStyle 5 stroke:#b45309
+  linkStyle 6 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 8 stroke:#15803d,stroke-dasharray:8 4
