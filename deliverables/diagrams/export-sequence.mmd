@@ -1,0 +1,14 @@
+sequenceDiagram
+ actor Reviewer as PI / monitor
+ participant App as Flutter app
+ participant API as FastAPI
+ participant DB as PostgreSQL
+ participant EDC as Configured FHIR endpoint
+ Reviewer->>App: Request export
+ App->>API: ODM or FHIR export (synthetic participant data)
+ API->>DB: Read verified values and audit export
+ API-->>App: ODM XML or FHIR bundle
+ opt FHIR push configured
+ Reviewer->>API: Request FHIR push
+ API->>EDC: FHIR bundle over configured boundary
+ end

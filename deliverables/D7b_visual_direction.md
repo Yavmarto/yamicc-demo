@@ -1,19 +1,19 @@
-# D7b - Visual direction v2 (connected demo)
+# D7b — Visual direction v3 (corrected connected demo)
 
-**Owner:** Designer (W6) · **For:** Engineer (W7), CEO, QA · **Date:** 2026-11-21
-**Status:** Implementation spec, committed on `dev`
-**Replaces:** the visual layer of `D7_demo_screens.md` (its interaction rules for UI-005 and the audit remain valid)
-**Scope:** login, dashboard, participant workspace, UI-005 review, audit trail, integrations, AI quality, export.
+**Owner:** Designer (W6) · **For:** Engineer (W7), CEO, QA · **Date:** 2026-11-24
+**Status:** Corrected implementation spec (rev. 3); supersedes D7 in full
+**Replaces:** `D7_demo_screens.md` in full. D7 is historical and not a build authority; any retained interaction rules are restated here.
+**Scope:** login, dashboard, participant workspace, AI extraction review, audit trail, integrations, AI quality, export.
 **Plan:** [CEL-1727 plan v3](</CEL/issues/CEL-1727#document-plan>) · **Code freeze:** Sun 2026-11-22 20:00 CET.
 
 Read this with:
 - `04_REQUIREMENTS_SPEC.md` (FR-001, FR-002, FR-022, FR-035, FR-038, FR-040, FR-042, FR-045, FR-050..059)
 - `05_UX_UI_SPEC.md` §1 (AI output must not look like confirmed data), §3 (UI-001/002/005/007), §4 (journeys)
-- `06_ARCHITECTURE_STANDARDS_AI.md` §3 (evidence spans, model and prompt registry, precision/recall)
+- `06_ARCHITECTURE_STANDARDS_AI.md` §3 (evidence spans and model/prompt provenance; evaluation metrics require a separate labeled evaluation set)
 - `07_REGULATORY_SECURITY.md` §5 (validation, traceability)
-- The existing scaffold: `app/lib/models/models.dart`, `app/lib/data/repository.dart`, `app/lib/theme/tokens.dart`, `app/lib/ui/widgets.dart`
+- Current Flutter scaffold: `app/lib/api/api.dart`, `app/lib/data/session.dart`, `app/lib/theme/tokens.dart`, `app/lib/ui/widgets.dart`; screen routes are defined in `app/lib/main.dart`
 
-Everything here is implementable with **Zeta 1.4.5 + custom Flutter widgets**. No new packages, no chart library, no network calls from the UI.
+Everything here is implementable with **Zeta 1.4.5 + custom Flutter widgets**. No new packages or chart library. The UI calls the local backend API; it does not call external services directly.
 
 ---
 
@@ -25,11 +25,11 @@ Ship these eight surfaces:
 1. **Login** (local demo accounts, role cards, no SSO).
 2. **Dashboard** (metric strip, recruitment chart, site table, AI queue).
 3. **Participant workspace** (timeline, eCRF, quality, treatment Gantt, right rail).
-4. **UI-005 review** (three panes, evidence highlight, fixed action bar).
+4. **AI extraction review** (three panes, evidence highlight, fixed action bar).
 5. **Audit trail** (dense table, chain-verified badge, event detail panel).
 6. **Integrations** (FHIR connection, sync history, sync steps).
-7. **AI quality** (per-field precision/recall, model + prompt registry).
-8. **Export** (ODM / FHIR format cards, validation, step stepper, result).
+7. **AI quality** (fixture provenance and explicit no-evaluation state).
+8. **Export** (ODM / FHIR format cards, validation, stepper, result).
 
 Hard rules:
 - Only IBM Plex Sans weights **300, 400, 500** exist in Zeta. Do not use 600 or 700.
@@ -190,10 +190,10 @@ Verification and system states. **These are the only colours allowed for data st
 | **Offline (system)** | `#F3F6FA` | `#8A94A6` (1 px) | `#3F4B58` | `Icons.cloud_off` | `Offline snapshot` |
 
 Contrast evidence (WCAG 2.2 AA):
-- AI ink 6.77:1 on AI surface; AI border 4.24:1 on white, 3.84:1 on AI surface.
+- AI ink is 7.20:1 on AI surface. The AI border is 4.24:1 on white and 3.84:1 on the AI surface. These values are calculations for the listed colours, not a complete accessibility audit.
 - Verified ink 8.32:1; verified border 3.13:1.
 - Rejected ink 8.73:1; rejected border 5.33:1.
-- Deferred ink 8.21:1.
+- Deferred ink 8.21:1. The deferred border `#8A94A6` against its `#F3F6FA` surface is 2.82:1, below the 3:1 non-text contrast target. Do not use that border as the only control boundary; add a darker boundary or another clear shape cue and verify the final pair.
 - Accent 4.57:1 on white; accent ink 6.59:1; focus 6.59:1.
 - Ink3 4.97:1 on white, 4.59:1 on canvas.
 - Never put grey text on an AI/verified surface. Use that state's ink.
@@ -331,33 +331,16 @@ Rules:
 
 ### 4.1 Shell layout
 
-```
-┌ Synthetic data banner 28 ─────────────────────────────────────────────────────┐
-├──────────────┬────────────────────────────────────────────────────────────────┤
-│ Sidebar 232  │ Top context bar 56: breadcrumb · study · sync · role · user     │
-│              ├────────────────────────────────────────────────────────────────┤
-│ Yammic       │ Screen content (page padding 24, max 1440)                      │
-│ Study        │                                                                │
-│  Dashboard   │                                                                │
-│  Participants│                                                                │
-│  AI review 5 │                                                                │
-│  Audit trail │                                                                │
-│ Platform     │                                                                │
-│  Integrations│                                                                │
-│  AI quality  │                                                                │
-│  Export      │                                                                │
-│              │                                                                │
-│ ● FHIR 42ms  │                                                                │
-│ SYN-JD nurse │                                                                │
-└──────────────┴────────────────────────────────────────────────────────────────┘
-```
+![Shell layout](diagrams/ui-visual-shell.svg)
 
-- Sidebar: 232 expanded, 72 collapsed. UI-005 always uses the 72 px focus rail so the three panes fit at 1440. Background `surfaceSunken`, 1 px right border `line`. No shadow.
-- Wordmark: "Yammic" in `h2` 20/500, with a 24 px square mark (ink background, white "Y" or a simple 3-node graph). Do not use a hospital cross.
+[Mermaid source](diagrams/ui-visual-shell.mmd)
+
+- Sidebar: 232 expanded, 72 collapsed. The review screen always uses the 72 px focus rail so the three panes fit at 1440. Background `surfaceSunken`, 1 px right border `line`. No shadow.
+- Wordmark: "Yamicc" in `h2` 20/500, with a 24 px square mark (ink background, white "Y" or a simple 3-node graph). Do not use a hospital cross.
 - Nav sections with 11 px uppercase `label` headings: `STUDY` and `PLATFORM`.
-- Nav item: 40 px high, 8 px radius, 12 px icon, 8 px gap, 14 px label. Selected: `surfaceSelected` background, 1 px `borderPrimary`? No, use background + accent icon + 500 weight. No side stripe.
+- Nav item: 40 px high, 8 px radius, 12 px icon, 8 px gap, 14 px label. Selected: `surfaceSelected` background + accent icon + 500 weight. No side stripe.
 - Badges: AI review shows the pending count in a neutral `ZetaTag`; if >0, amber dot + number. Audit has no badge.
-- Footer: connection pill and role menu. Connection pill: 8 px dot + `FHIR · 42 ms` (teal if connected, amber syncing, grey offline). Role menu: `ZetaAvatar` initials + name + role, opens a `ZetaDropdown` or `ZetaBottomSheet` with "Switch demo role".
+- Footer: connection pill and role menu. Connection pill: 8 px dot + `FHIR · [INFERRED latency]` (teal if connected, amber syncing, grey offline). Role menu: `ZetaAvatar` initials + name + role, opens a `ZetaDropdown` or `ZetaBottomSheet` with "Switch demo role".
 - Top context bar 56: breadcrumb (12.5 px), study chip, "Data as of 23 Nov 2026", a `ConnectionPill`, and a 32 px avatar menu. On scroll, the bar stays fixed; content scrolls under it with a 1 px border.
 - Command palette (recommended): `Ctrl/Cmd+K`, 560 px wide, 16 radius, search nav + participants + actions. It is a strong "slick" signal and helps the demo move fast. If time is short, ship the keyboard shortcut to the AI queue only.
 - Synthetic banner: 28 px, `#FEF2E2` background, 1 px `#F0D3A8` bottom border, `Icons.science_outlined` 14, text 12.5/500 `#6E4A00`: "Synthetic data · Prototype, not for clinical use". Right side: `DEMO` tag. Not dismissible. At 200% text, height grows, never clips.
@@ -368,10 +351,10 @@ Rules:
 | Route | Screen | Sidebar | Role visibility |
 |---|---|---|---|
 | `/login` | Login | none | all |
-| `/dashboard` | Dashboard | Dashboard | nurse, monitor, PI |
+| `/` | Dashboard | Dashboard | nurse, monitor, PI |
 | `/participants` | Participant list | Participants | nurse, monitor, PI |
 | `/participants/:id` | Participant workspace | Participants | nurse, monitor, PI |
-| `/review/:id?` | UI-005 review | AI review | nurse, PI (monitor read-only) |
+| `/review` (participant filter via route argument) | AI extraction review | AI review | nurse, PI (monitor read-only) |
 | `/audit` | Audit trail | Audit trail | all |
 | `/integrations` | Integrations | Integrations | nurse (read), PI |
 | `/ai-quality` | AI quality | AI quality | PI, monitor (read) |
@@ -404,23 +387,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** split 44/56 at ≥1200; single column below.
 
-```
-┌───────────────────────────────┬──────────────────────────────────────────────┐
-│ BRAND PANEL #0E1B2C           │  Sign in                                     │
-│                               │  Local demo · synthetic data                 │
-│ Yammic                        │                                              │
-│ Clinical research,            │  [ Research nurse ] [ Monitor ] [ PI ]       │
-│ connected.                    │                                              │
-│                               │  Email        [ nurse@demo.yammic         ]  │
-│ One connected record from     │  Password     [ ••••••••              ] [e]  │
-│ hospital to regulator-ready   │  [ ] Remember me on this machine            │
-│ evidence.                     │                                              │
-│                               │  [ Sign in                              ]    │
-│ ● Local backend healthy       │  Use demo account · Forgot password          │
-│ FHIR R4 · Postgres 16         │                                              │
-│                               │  SSO is disabled in the local demo.          │
-└───────────────────────────────┴──────────────────────────────────────────────┘
-```
+![Login layout](diagrams/ui-visual-login.svg)
+
+[Mermaid source](diagrams/ui-visual-login.mmd)
 
 - Brand panel: `#0E1B2C`, white text, a subtle 1 px grid or contour pattern at 4% white. No gradient. A 32 px wordmark, 32/40 `display` headline, 14/22 body at `#9FB3C8` (8.05:1).
 - Form card: white, 480 px wide, 40 px padding, 16 radius, 1 px `line`. Centered vertically.
@@ -442,22 +411,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** page header, metric strip, 12-col grid.
 
-```
-┌ Page header: Research dashboard        [Study: GBM-NL-2026-01 v] [23 Nov] ┐
-│ ReDiReCT-GB · 3 sites · last sync 2 min ago                              │
-├──────────────────────────────────────────────────────────────────────────┤
-│ METRIC STRIP   Enrolled 8/24  Active 6  eCRF 71%  Queries 9  AI queue 46  │
-├─────────────────────────────────────────────┬────────────────────────────┤
-│ Recruitment (8 col)                         │ AI review queue (4 col)    │
-│  bars + cumulative line + target             │ 46 pending · low first      │
-│                                             │ [Review queue →]           │
-├─────────────────────────────────────────────┼────────────────────────────┤
-│ Site performance (8 col)                    │ Alerts + next milestone    │
-│ table: site, enrolled, queries, completeness│ (one 4-col panel)          │
-├─────────────────────────────────────────────┴────────────────────────────┤
-│ Tasks due (7 col)                         │ Recent activity (5 col)      │
-└──────────────────────────────────────────────────────────────────────────┘
-```
+![Dashboard layout](diagrams/ui-visual-dashboard.svg)
+
+[Mermaid source](diagrams/ui-visual-dashboard.mmd)
 
 **Metric strip:** one continuous white panel with 5 segments separated by 1 px `line`, 92 px high. No 5 floating cards. Each segment: `label` 11/500 uppercase `ink3`, value `metric` 28/500 tabular `ink`, delta `small` with a 12 px arrow (`+3 this week` in `chartPositive`, `-2` in `mainNegative`), optional 48x18 sparkline. The Enrolled segment has a 2 px progress bar at the bottom (value/target). The AI queue segment has an amber dot and a chevron; it links to review.
 - Values from the API: enrolled, active, completeness (verified only), open queries, AI pending. Never add AI-pending to completeness.
@@ -481,14 +437,14 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 - Site name two lines max: "FUMC Zuidhaven" + "fictional · Site 01" 11 px `ink3`.
 - Status: neutral pill (`Active`, `Paused`) with an icon. Do not use verified green.
 - Sort: open queries desc by default; clickable header for enrolled/completeness.
-- Footer: "3 sites · 8 enrolled · 9 open queries" 12 px `ink3`.
+- Footer: "3 fictional sites · 8 enrolled · open query count [INFERRED]" 12 px `ink3`.
 - Empty: "No sites for this study." + "Show all studies".
 
 **AI review queue card:**
 - Header: "AI review" + `46` tag; subline "Lowest confidence first".
-- 3 rows, 44 px: field label, participant ID, confidence as a 3-segment meter (low <0.7, medium 0.7-0.9, high >0.9) + number, and a tiny state icon. Low confidence first; abstained has a dashed help icon. Put the queue CTA in the header ("46 pending · Review →"); do not add a footer row. A fourth row clips the card at 1440x900.
+- 3 rows, 44 px: field label, participant ID, confidence as a 3-segment meter (low <0.7, medium 0.7-0.9, high >0.9) + number, and a tiny state icon. Low confidence first; abstained has a dashed help icon. Put the queue CTA in the header ("46 extraction records · Review →"); do not add a footer row. A fourth row clips the card at 1440x900.
 - A 4 px stacked bar at the top: pending amber, verified green, rejected red, deferred grey.
-- Footer: "46 pending · 2 abstained" + `Review queue →` (`accentInk`).
+- Footer: "46 extraction records · 3 abstained" + `Review queue →` (`accentInk`).
 - Empty: "Queue clear. All values reviewed." + check icon + "Open audit trail".
 - Loading: 4 skeleton rows.
 
@@ -516,25 +472,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** page header, main 8 col + right rail 4 col.
 
-```
-┌ Participants / GBM-NL-001        [Open eCRF] [Review AI (3)]  ⋯          ┐
-│ GBM-NL-001  [Active]  GBM-NL-2026-01 · Site 01 · 57 y · F               │
-├───────────────────────────────────────────────┬─────────────────────────┤
-│ Clinical summary (verified only)              │ AI review queue (3)     │
-│ 2 lines + "Source: FHIR · synced 2 min ago"   │ 3 rows + Review →       │
-│                                               ├─────────────────────────┤
-│ Visit timeline                                │ Demographics            │
-│  Screening  ● 22 May  ✓ completed   eCRF 100% │  Age, sex, site, study  │
-│  Baseline   ● 05 Jun  ✓ completed   eCRF 100% │  Pseudonym, consent     │
-│  ...                                          ├─────────────────────────┤
-│                                               │ Source & sync           │
-│ eCRF status                                   │  FHIR R4 · 2 min ago    │
-│  table: form, progress, status, pending       │  Provenance 4 records   │
-│                                               ├─────────────────────────┤
-│ Quality issues (2)                            │ Recent audit (3)        │
-│ Treatment history (Gantt)                     │  ...                    │
-└───────────────────────────────────────────────┴─────────────────────────┘
-```
+![Participant layout](diagrams/ui-visual-participant.svg)
+
+[Mermaid source](diagrams/ui-visual-participant.mmd)
 
 **Header:** breadcrumb `Participants / GBM-NL-001`. `display` ID + neutral status pill. Meta line 12.5 px `ink2`: study · site · age · sex · consent `Active`. Right: `Open eCRF` outline, `Review AI (3)` primary with the pending count, overflow menu (`Copy pseudonym`, `Open audit filtered`, `Flag for SDV`).
 - Withdrawn: a `ZetaInPageBanner(status: warning)` "Participant withdrawn. Data is read-only." Disable eCRF and review actions; keep audit visible.
@@ -579,23 +519,9 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** full-height workspace, no page scroll.
 
-```
-┌ AI review / GBM-NL-001 / Visit V8        [Participant v] [Batch] [?]      ┐
-│ Review 46 AI values      ▓▓▓▓▓░░░░░ 1 of 46 reviewed · 45 pending        │
-│ [All] [Needs review] [Low confidence] [Abstained]                         │
-├──────────────────────────────┬──────────────────┬────────────────────────┤
-│ SOURCE                       │ PROPOSED VALUES  │ TARGET eCRF            │
-│ Pathology report · DOC-001   │ 46 fields        │ Histology              │
-│ p.2 · 05 Jun 2026            │ ┌──────────────┐ │ Glioblastoma, IDH-wt   │
-│                              │ │ Histology    │ │ [AI · Unverified]      │
-│ text with the evidence span  │ │ 0.98  ●●●    │ │                        │
-│ highlighted in amber, with   │ └──────────────┘ │ Evidence 1 of 2        │
-│ a superscript marker and the │ ...              │ Provenance ▾           │
-│ evidence navigator below.    │                  │ ─────────────────────  │
-│                              │                  │ [Accept] [Correct]     │
-│                              │                  │ [Reject] [Defer]       │
-└──────────────────────────────┴──────────────────┴────────────────────────┘
-```
+![AI review layout](diagrams/ui-visual-ai-review.svg)
+
+[Mermaid source](diagrams/ui-visual-ai-review.mmd)
 
 **Top bar (72 px; the sidebar collapses to the 72 px focus rail on this screen):**
 - Breadcrumb 12 px `ink3`: `AI review / GBM-NL-001 / Visit V8`.
@@ -666,38 +592,26 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Acceptance:** three panes fit at 1440 and 1280 with the widths above; Accept disabled without evidence; every action writes one audit event with before/after/model/prompt; low-confidence first sorting; conflict never overwrites; batch produces one event per field; full keyboard pass; grayscale pass; 200% pass.
 
-### 5.5 Audit trail (UI-012 evidence view)
+### 5.5 Audit trail (supporting screen; no UI ID assigned)
 
 **Goal:** prove that every AI proposal and human decision is attributable, ordered, and tamper-evident.
 
 **Layout:** header, chain badge, filters, table + detail side panel.
 
-```
-┌ Audit trail                         [Verify chain] [Export log]            ┐
-│ Append-only, hash-chained. 1,284 events.                                   │
-├────────────────────────────────────────────────────────────────────────────┤
-│ [shield] Chain verified · 1,284 events · checked 12s ago  0x8f3a...c21d    │
-├────────────────────────────────────────────────────────────────────────────┤
-│ [All | AI | Human] [Action v] [Participant v] [Search]  [23 Nov v]        │
-│ Time    Actor   Source  Action  Participant  Field        Change      Hash │
-│ 14:04   JD      [AI]    correct GBM-NL-001   Histology    WT → IDH-wt  8f3a│
-│ ...                                                                        │
-├──────────────────────────────────────────────────────────┬─────────────────┤
-│ Table                                                    │ Event detail    │
-│                                                          │ chain, hashes   │
-└──────────────────────────────────────────────────────────┴─────────────────┘
-```
+![Audit layout](diagrams/ui-visual-audit.svg)
+
+[Mermaid source](diagrams/ui-visual-audit.mmd)
 
 **Chain badge:**
-- Verified: teal `#E7F7F7` panel, 1 px `#1A8080`, `verified_user` 20 teal, "Chain verified" `h3`, second line "1,284 events · last checked 12 s ago · SHA-256", short hash mono, `Verify again` text button. Height 64.
-- Verifying: neutral panel, 16 px spinner, "Verifying 1,284 events...", button disabled. 600 ms demo.
+- Verified: teal `#E7F7F7` panel, 1 px `#1A8080`, `verified_user` 20 teal, "Chain verified" `h3`, second line "event count [INFERRED] · last checked 12 s ago · SHA-256", short hash mono, `Verify again` text button. Height 64.
+- Verifying: neutral panel, 16 px spinner, "Verifying event count [INFERRED]...", button disabled. 600 ms demo.
 - Broken: red `#FFF0F1` panel, `gpp_bad`/`shield` icon red, "Chain broken at event #0042", "Expected prev-hash does not match. Data may have been altered.", `Inspect` primary/outline. A debug-only "Simulate tamper" action lives in the `⋯` menu, not on stage by default.
 - Unavailable: grey panel, `cloud_off`, "Verification unavailable. The audit service is unreachable." + Retry.
 - The badge is deliberately teal, not green: green means human-verified clinical data; teal means system integrity. This distinction is part of the visual language.
 
 **Table:**
 - Columns (fixed layout, ellipsis + tooltip): Time 72, Actor 100, Source 64, Action 62, Participant 88, Field 104, Change flex, Hash 96, chevron 32. At 1440 the table is about 788 px and the detail 340; at 1280 the table is about 720 and the detail 300.
-- 40 px rows, sticky header `label` on `surfaceSunken`, 1 px dividers. Right-aligned? No, all left except hash. Numeric/time mono tabular.
+- 40 px rows, sticky header `label` on `surfaceSunken`, 1 px dividers. Align text left and hashes right. Numeric/time mono tabular.
 - Actor cell: 20 px avatar initials + `SYN-JD`; source badge: AI amber pill with sparkle, Human green pill with person (this is the one place green is used for a human actor; the label "Human" and the icon carry it; do not use green for the row background).
 - Action chip: neutral, icon + label (`extract`, `accept`, `correct`, `reject`, `defer`, `undo`, `sync`).
 - Change cell: mono `7.1 → 7.2`, with `n/a` for null. Truncate with a tooltip at 1280.
@@ -734,35 +648,22 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 
 **Layout:** header, connection card, two-column stats/history.
 
-```
-┌ Integrations                         [Add connection] [Sync now]          ┐
-│ Hospital connections and data sync. Local demo, no internet.              │
-├──────────────────────────────────────────────────────────────────────────┤
-│ [HAPI] Erasmus MC · HAPI FHIR R4            ● Connected  42 ms  R4       │
-│ http://localhost:8090/fhir                                  [copy]       │
-│ Last sync 2 min ago · next in 13 min · 8 participants · 46 documents      │
-│ [Sync now] [Test connection]                              ⋯             │
-├───────────────────────────────────────┬──────────────────────────────────┤
-│ Sync history (8 col)                  │ Mapping coverage (4 col)         │
-│ table: started, trigger, resources,   │ mCODE 92% · LOINC 88%            │
-│ new, updated, errors, status          │ SNOMED 84% · "Review mappings"   │
-├───────────────────────────────────────┴──────────────────────────────────┤
-│ Sync detail (when a row is selected): steps, counts, errors, logs         │
-└──────────────────────────────────────────────────────────────────────────┘
-```
+![Integrations layout](diagrams/ui-visual-integrations.svg)
+
+[Mermaid source](diagrams/ui-visual-integrations.mmd)
 
 **Connection card:**
 - 88-104 px tall, white panel, 12 radius, 1 px `line`. The static mock uses 104 to fit the metadata line.
 - Monogram 40 px: `#0E1B2C` square, white "H" or "FHIR" 12/500; no external logo assets.
 - Name `h2` + "HAPI FHIR R4" 12 px; endpoint mono 12 px with a copy icon (tooltip "Copy endpoint").
-- Status: `Connected` pill (teal dot + link icon), latency `42 ms`, FHIR version `R4`, "TLS off (local)" in `ink3` (honest for the demo).
+- Status: `Connected` pill (teal dot + link icon), latency `[INFERRED]`, FHIR version `R4`, "TLS off (local)" in `ink3` (honest for the demo).
 - Meta line: last sync, next sync, participants, documents. Separate with 12 px bullets.
 - Actions: `Sync now` primary, `Test connection` outline, overflow `Edit mapping`, `View logs`, `Disable`.
-- Syncing: status pill amber `Syncing 12/46`, `Sync now` becomes disabled with a 16 px spinner, a 2 px indeterminate bar under the card, and the history gets a live row at the top. On completion, pulse the dot once and toast "Sync complete. 3 new documents, 2 updated."
+- Syncing: status pill amber `Syncing [INFERRED progress]`, `Sync now` becomes disabled with a 16 px spinner, a 2 px indeterminate bar under the card, and the history gets a live row at the top. On completion, pulse the dot once and toast "Sync complete. 3 new documents, 2 updated."
 - Error: status red `Authentication failed (401)` + "Check the FHIR client credentials." + `Retry` + `View logs`. The card border becomes red; do not hide the endpoint.
 - Offline: grey `Backend unreachable`, actions disabled, offline banner.
 
-**Stats row:** 4 inline stats separated by 1 px lines: Resources 1,284; Participants 8; Documents 46; Errors 0. Use the metric typography at 20/500, not a hero.
+**Stats row:** show only fixture-backed counts (8 participants and 10 source documents). Any resource or error totals are [INFERRED] and must be labeled or omitted. Use the metric typography at 20/500, not a hero.
 
 **Sync history table:**
 - Columns: Started 120, Trigger 88, Duration 72, Resources 88, New 64, Updated 72, Errors 64, Status 96.
@@ -772,88 +673,36 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 - Loading: 5 skeleton rows.
 
 **Mapping coverage card:**
-- 3 rows: `mCODE 92%` (bar), `LOINC 88%`, `SNOMED 84%`, each with a small 48 px bar and a count. A note "3 unmapped fields" in amber + `Review mappings →` (placeholder for UI-008; if not built, a `ZetaTooltip` "Mapping workspace is out of scope for this demo").
+- 3 rows: `mCODE [INFERRED]` (bar), `LOINC [INFERRED]`, `SNOMED [INFERRED]`, each with a small 48 px bar and a count. A note "3 unmapped fields" in amber + `Review mappings →` (placeholder for UI-008; if not built, a `ZetaTooltip` "Mapping workspace is out of scope for this demo").
 - Empty: "No mappings loaded." 
 
 **Add connection:** primary button opens a `ZetaDialog`/side sheet with fields (Name, FHIR base URL, Auth: none / basic / token, Test connection). For the demo, it can be disabled with a tooltip "One local connection is configured for this demo." Do not fake a second connection.
 
 **Widgets:** `IntegrationsScreen`, `ConnectionCard`, `StatusDot`, `SyncHistoryTable`, `SyncSteps`, `MappingCoverage`, `EndpointField`, `MetricRow`, `ZetaInPageBanner`, `EmptyPanel`, `Skeleton`.
 
-**Acceptance:** sync runs and updates counts/history; live step timeline; connection state changes; errors show actionable text; no network beyond localhost; empty/loading/error/offline states.
+**Acceptance:** any sync result, latency, and history values are labeled [INFERRED] unless read from the API; connection failures show actionable text; empty/loading/error/offline states are explicit.
 
-### 5.7 AI quality (new, UI-009-style)
+### 5.7 AI quality (supporting screen; no UI ID assigned; related requirement FR-059)
 
-**Goal:** show precision, recall, abstention per field, and a model + prompt registry. This is the evidence that the AI is governed, not magic.
+**Goal:** show fixture provenance and make the absence of evaluation evidence clear. This fixture is not a gold set and does not support precision, recall, F1, abstention-rate, regression, or reviewer-time claims.
 
-**Layout:** header, metric strip, per-field table + detail, registry.
+**Header:** title `AI quality`, subtitle "No gold-set evaluation is included in this demo fixture." Show fixture provenance only: model `demo-extractor v0.1`, prompt `prompt-2026-11-21`. Do not offer provider choices or a `Run evaluation` action; no evaluation operation is present in the demo.
 
-```
-┌ AI quality                 [Provider v] [Rules · prompt p-2026-11-07]    ┐
-│ Gold-set evaluation on the synthetic cohort. No patient data.            │
-├──────────────────────────────────────────────────────────────────────────┤
-│ Precision 0.94   Recall 0.89   F1 0.91   Abstention 7%   Reviewed 46/46 │
-├───────────────────────────────────────┬──────────────────────────────────┤
-│ Per-field precision / recall (8 col)  │ Field detail (4 col)             │
-│ table + paired bars, n, delta          │ TP/FP/FN, examples, error types  │
-├───────────────────────────────────────┴──────────────────────────────────┤
-│ Model & prompt registry                                                    │
-│ model, type, prompt, status, last run, precision, recall, abstain          │
-└──────────────────────────────────────────────────────────────────────────┘
-```
+**Main panel:** show an empty-state panel: "Evaluation metrics are not available. The bundled data contains extraction proposals, not labeled evaluation results." Link to the fixture record list for inspection.
 
-**Header:** title `AI quality`, subtitle "Gold-set evaluation on the synthetic cohort (n=46 fields, 46 documents)." Right: provider `ZetaDropdown` (`Rules (deterministic)`, `Ollama · local`, `Claude · disabled`), model/prompt chip `demo-extractor-v0.3 · p-2026-11-07`, `Run evaluation` outline, last run "12 min ago".
-- Claude option: disabled row with a lock icon and "Paid API, Gate 3 approval required". This makes the gate visible without enabling it.
-- Running: button spinner + "Running 46 fields..." + a 2 px progress bar; results update when done.
+**Provenance panel:** show model and prompt values read from extraction records. Label them "fixture metadata; not model validation". Do not describe them as a validated model, registry, current provider, or measured run.
 
-**Metric strip:** 5 compact segments: Precision, Recall, F1, Abstention, Reviewed. Put the median review time in the subtitle, not a sixth segment, so the strip does not crowd at 1280. Same component as the dashboard. Delta vs previous run: `+0.02` teal, `-0.03` red, with an arrow. Do not use green for a positive delta: green is verified; use teal for positive metric deltas to avoid semantic collision. Good: `chart2` for positive, `mainNegative` for negative.
+**Acceptance:** fixture model/prompt identifiers are displayed verbatim and qualified as fixture metadata; no unsupported metric, provider, or evaluation action is presented as real. Empty/loading/error states are explicit.
 
-**Per-field table:**
-- Columns: Field (flex), n (48), Precision (80 + bar), Recall (80 + bar), Abstain (64), Δ vs last (64), status (icon).
-- Paired bars: 64 px track, 6 px height, precision `chart1`, recall `chart2`, 2 px gap, numeric label right. No rainbow.
-- Sort by lowest recall first. A small `Regression` tag (amber outline) on fields that dropped >2 pp.
-- Rows: Histology, MGMT promoter methylation, IDH status, KPS, Resection extent, Diagnosis date, Age, Sex, Planned cycles, Radiotherapy dose.
-- Row click selects; the right detail panel updates.
-
-**Field detail panel:**
-- Header: field name + n + "Gold labels: 46".
-- A small confusion matrix: 2x2 grid of TP/FP/FN/TN, 64 px cells, `chartPositive` for TP/TN at 10% fill, `mainNegative` for FP/FN at 10%. Numbers tabular. This is compact and more useful than a chart.
-- Error breakdown: missed (FN), wrong value (FP), hallucinated (FP), abstained correctly, abstained incorrectly. Horizontal bars or a small table.
-- 2 example cards: source span + gold value + predicted value + outcome pill. This proves the evaluation is real.
-- Empty: "Select a field to see error examples." 
-
-**Model & prompt registry:**
-- Table/cards: Model (`demo-extractor-v0.3`), Type (`Rules`), Prompt (`p-2026-11-07`), Status (`Active`), Last run, Precision, Recall, Abstain, Actions (`View prompt`).
-- Rows: rules active; `ollama:qwen2.5-7b` active (local, free); `claude` disabled (paid, Gate 3); an older rules `v0.2` archived with its metrics for regression context.
-- `View prompt` opens a read-only `ZetaDialog` with the prompt name, version, hash, and a 12-line monospace excerpt. No editing in the demo.
-- A 12 px note: "Every extraction run logs model + prompt version. Evaluation is a regression gate, not a one-off report." 
-- Empty: "No evaluation yet. Run the first evaluation on the gold set." + Run evaluation.
-
-**Widgets:** `AiQualityScreen`, `MetricStrip`, `PerFieldTable`, `PRBar`, `ConfusionMatrix`, `ErrorBreakdown`, `ExampleCard`, `RegistryTable`, `PromptDialog`, `DeltaBadge`, `EmptyPanel`, `Skeleton`.
-
-**Acceptance:** provider switch updates the label and (if rules vs ollama data differs) the metrics; disabled Claude is visible with the Gate 3 reason; per-field bars and numbers align; field detail updates; registry shows model + prompt version for every run; empty/loading/error.
-
-### 5.8 Export (new, UI-004-adjacent)
+### 5.8 Export (supporting screen; no UI ID assigned; UI-004 is data capture)
 
 **Goal:** generate a valid CDISC ODM XML or FHIR QuestionnaireResponse + Provenance bundle, see the validation result, and push it back to the local FHIR server.
 
 **Layout:** header, 7/5 form + preview, history.
 
-```
-┌ Export                         [Export history] [New export]             ┐
-│ Regulator-ready package with provenance. Synthetic data only.            │
-├──────────────────────────────────────────┬───────────────────────────────┤
-│ Format                                   │ Summary                       │
-│ [CDISC ODM XML 1.3.2]  [FHIR R4 QR + Prov]│ 42 participants               │
-│ Scope: study, sites, participants, dates │ 46 documents                  │
-│ Options: audit trail, sign, push         │ 1,284 observations            │
-│ Validation: ✓ schema valid · 2 warnings  │ File tree preview             │
-│ [Generate export]                        │ manifest.json, data.xml, ...  │
-│ Steps: Collect → Transform → Validate →  │ SHA-256 after generation      │
-│ Package                                  │                               │
-├──────────────────────────────────────────┴───────────────────────────────┤
-│ Export history table: date, format, scope, status, size, checksum, action │
-└──────────────────────────────────────────────────────────────────────────┘
-```
+![Export layout](diagrams/ui-visual-export.svg)
+
+[Mermaid source](diagrams/ui-visual-export.mmd)
 
 **Header:** "Export", subtitle "Regulator-ready package with source provenance. Synthetic data only." Right: `Export history` text button + `New export` primary (or the form is the default and `New export` resets it).
 
@@ -869,20 +718,20 @@ Each spec names the exact widgets and token values. Wireframes are structure, no
 - Participants: `All 8` / `Filtered` (status, site) / `Selected` (chips). For the demo, `All 8`.
 - Date range: `From 01 Jun 2026` / `To 23 Nov 2026` (`ZetaDateInput`).
 - Include: 
-  - `Include audit trail` checked, disabled for ODM? Actually ODM can include audit; keep checked and explain.
+  - `Include audit trail` checked; available for both ODM and FHIR.
   - `Include provenance` checked, locked for FHIR.
   - `Sign with demo key` unchecked (a demo key; no real signature).
   - `Pseudonymised only` checked, locked, with a lock icon.
 - All labels visible; no placeholder-only fields.
 
 **Validation summary:**
-- Before generate: "Ready. 42 participants, 1,284 observations, 2 warnings." with a green check? Green is verified; use teal check for validation. Warnings use amber, errors red.
+- Before generate: "Ready. 8 participants, computed observation count, warning count [INFERRED]." with a teal check for validation. Warnings use amber, errors red.
 - Warnings: "2 values are missing a diagnosis date. They will be exported as null with a provenance flag." + `Open review` link. Do not block on warnings; block on errors.
 - If errors: "3 required fields are missing." red + list + `Fix in review` primary.
 
 **Generate:**
 - Primary `Generate export` 44 px. On press, the button becomes disabled + 16 px spinner, and a 4-step `StepTrail` appears below: Collect (0.2s), Transform (0.4s), Validate (0.3s), Package (0.2s). Each step: 20 px circle (pending grey, active accent spinner, done check), label, right-aligned count/elapsed. 180 ms step transitions.
-- Result card: file name `yammic_export_GBM-NL-2026-01_2026-11-21T1042Z.zip`, size `1.8 MB`, SHA-256 mono truncated with copy, `Download` primary, `Push to FHIR` outline, `Open history` text. A `Validated` teal pill. The download is a local file; no network.
+- Result card: file name `yamicc_export_GBM-NL-2026-01_2026-11-21T1042Z.zip`, size `1.8 MB`, SHA-256 mono truncated with copy, `Download` primary, `Push to FHIR` outline, `Open history` text. A `Validated` teal pill. The download is a local file; no network.
 - Push to FHIR: separate 600 ms step, then "Bundle accepted (201). Provenance written." toast; on 422, "FHIR server rejected the bundle" + `View response` dialog with the OperationOutcome. Push is idempotent; disable after success and show `Pushed 14:04`.
 
 **Preview (right 5 col):**
@@ -1012,15 +861,15 @@ The copy-ready extension is in `deliverables/design/tokens/zeta_theme_extension.
 - `AppColors` (`ThemeExtension<AppColors>`) with all roles above.
 - `AppType` with the type scale (IBM Plex Sans, weights 300/400/500).
 - `AppSpace`, `AppRadii`, `AppMotion`.
-- `buildYammicTheme(ThemeData zetaBase)`.
+- `buildYamiccTheme(ThemeData zetaBase)`.
 - `StatusColors.of(context)` and `StatusPill` helpers.
 
 Do not fork Zeta's `ZetaColors`. Use `Zeta.of(context).colors` for Zeta components, and `AppColors.of(context)` for product roles. They must agree on neutral surfaces; the accent is Zeta `mainPrimary`.
 
 ### 8.3 Data and state
 
-- Use `repository.dart` for API data. Keep `models.dart` unchanged.
-- Add view models for the new screens: `ConnectionStatus`, `SyncRun`, `SyncStep`, `EvaluationRun`, `FieldMetric`, `ModelEntry`, `ExportJob`, `ExportStep`, `ChainStatus`.
+- Use `api/api.dart` for API data and `data/session.dart` for session state. Current screen files are under `app/lib/features/`; keep their API map contracts unless implementation changes require a reviewed model.
+- Add view models only for data present in the API or fixture. The quality screen has no evaluation-result model until a labeled evaluation dataset and runner exist.
 - The demo must work with the backend down: load the last snapshot and show `OfflineBanner` + read-only. Every write action checks `isOffline` and shows a tooltip.
 - Use the fixed `demoToday` for all date logic.
 - Do not show unverified AI values in the summary, completeness, export counts, or KPI "completeness". Only in the review queue and its counts.
@@ -1108,19 +957,21 @@ Before marking W7 done, verify:
 
 ### 10.1 Data used in the mock
 
-- Study: `GBM-NL-2026-01`, ReDiReCT-GB demo, phase II.
+Counts below were checked against `app/assets/data/*.json` on 2026-11-24. The fixture has 8 participants, 10 source documents, and 46 extraction records: 43 proposed and 3 abstained. Three participants have extraction records. Of the 43 proposals, one has confidence below 0.70. Counts are fixture counts, not performance claims.
+
+- Study: `GBM-NL-2026-01`, ReDiReCCT-GB demo, phase II (synthetic fixture).
 - Participants: `GBM-NL-001..008`, 3 sites, synthetic.
-- Extraction queue: 46 values, 2 abstained, 5 low confidence.
-- Audit: 46 extract events + human decisions; chain demo 1,284 events.
-- AI quality: rules provider, `demo-extractor-v0.3`, prompt `p-2026-11-07`, precision 0.94, recall 0.89, abstention 7%.
-- Integrations: HAPI FHIR R4 at `http://localhost:8090/fhir`, 8 participants, 46 documents.
-- Export: 8 participants, 46 documents, 1,284 observations, ODM / FHIR.
+- Extraction queue: 46 records (43 proposed, 3 abstained); 1 proposed record has confidence below 0.70.
+- Audit event totals and chain verification results are not established by the fixture; any illustrative screen count must be marked [INFERRED].
+- AI quality: fixture provenance only (`demo-extractor v0.1`, `prompt-2026-11-21`). No precision, recall, F1, or abstention-rate result is supplied by the fixture.
+- Integrations: local HAPI FHIR R4 endpoint is a demo configuration; site label is fictional. 8 participants, 10 source documents.
+- Export: 8 participants, 10 source documents; exported observation count must be computed from the selected data, not hard-coded.
 
 ### 10.2 Open questions for the CEO / Engineer
 
 1. Do we show the role switcher as a visible login feature or a hidden demo menu? This spec recommends visible role cards plus a footer role menu, so the Board can see the monitor read-only story in 5 seconds.
 2. Does the audit chain have a real server-side hash in W1? The badge and detail panel assume `prevHash`, `hash`, `signature` fields. If not, show "chain metadata pending" rather than faking a hash.
-3. Is the rules provider's output different enough from Ollama to make the provider switch visible? If not, show the same metrics with a "provider not available on this run" note rather than fake differences.
+3. Should a future approved evaluation compare multiple providers? This demo has no provider switch or evaluation results.
 4. Should the export push write back to HAPI during the demo? It is a strong story; keep it behind a `Push to FHIR` action so a failure does not block the download.
 5. Does the demo need a command palette? It is a "slick" signal, but it is optional; ship the `Ctrl/Cmd+K` shortcut to review if time is short.
 
@@ -1148,7 +999,7 @@ Before marking W7 done, verify:
 | `deliverables/design/prototype/shots/04_ai_review.png` | Three panes, evidence highlight, fixed action bar, collapsed rail |
 | `deliverables/design/prototype/shots/05_audit.png` | Chain badge, dense table, prev/this/next hash detail |
 | `deliverables/design/prototype/shots/06_integrations.png` | FHIR connection, sync history, step trace, mapping coverage |
-| `deliverables/design/prototype/shots/07_ai_quality.png` | Per-field precision/recall, confusion matrix, model registry |
+| `deliverables/design/prototype/shots/07_ai_quality.png` | Legacy layout illustration only; its metrics are unsupported and must not be treated as results |
 | `deliverables/design/prototype/shots/08_export.png` | Format cards, scope, validation, stepper, file tree |
 | `deliverables/design/prototype/shots/09_states.png` | Status pills, empty, loading, error, offline, keyboard |
 
@@ -1162,3 +1013,17 @@ Before marking W7 done, verify:
 - `deliverables/design/critique/*.png` committed.
 - A comment on CEL-1775 with the commit hash, the commands used, the screenshots, and the open questions above.
 - W7 can implement without guessing: every screen has a layout, widget names, token values, states, and acceptance criteria.
+
+
+## 11. T21 correction record (revision 3)
+
+| Original finding | Exact correction in this revision | QA re-check evidence |
+|---|---|---|
+| D7 stale architecture and routes | D7 is marked superseded and non-authoritative; D7b is the current build spec. | D7 opening notice and this file's status line. |
+| Fixture counts | 8 participants, 10 source documents, 46 extraction records (43 proposed, 3 abstained); extractions cover 3 participants; 1 proposal is below 0.70 confidence. | `app/assets/data/participants.json`, `documents.json`, `extractions.json`; counts checked 2026-11-24. |
+| Unsupported metrics and model names | Removed unsupported precision/recall/F1/abstention-rate claims and unavailable provider options. Fixture model/prompt are shown verbatim and labeled provenance only. | §5.7 and §10.1; source values in `extractions.json`. |
+| Contrast | Corrected AI text contrast to 7.20:1; stated deferred border/surface pair is 2.82:1 and must not be the only boundary. | §3.1; values are pair-specific calculations and are not an accessibility certification. |
+| Incorrect UI IDs | Audit, AI quality and export are explicitly supporting screens without assigned UI IDs; UI-009 remains Cohort explorer, UI-012 Administration, UI-004 Data capture. | §§5.5, 5.7, 5.8 against `05_UX_UI_SPEC.md` screen table. |
+| Unfinished notes | Removed question marks and drafting alternatives from the selected design instructions. | Drafting alternatives in the cited design notes have been resolved into direct instructions. |
+| Spelling | ReDiReCT-GB corrected to ReDiReCCT-GB. | Appendix and dashboard fixture label. |
+| Fictional site | Replaced the real institution label with the fixture's fictional Zuidhaven institution. | Integration screen example; source document header explicitly labels it fictitious. |

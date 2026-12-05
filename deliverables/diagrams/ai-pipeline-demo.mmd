@@ -1,0 +1,9 @@
+flowchart LR
+ D[Source document] --> R[Extraction run]
+ R --> P[Rules or local model provider]
+ P --> V[Validate proposal and evidence span]
+ V --> Q[Proposed or abstained extraction]
+ Q --> H[Human review]
+ H -->|accept or correct| E[eCRF value]
+ H -->|reject or defer| Q
+ R & Q & H & E --> A[Append-only audit events]

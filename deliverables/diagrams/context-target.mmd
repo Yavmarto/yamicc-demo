@@ -1,0 +1,5 @@
+flowchart LR
+ U[Study staff and monitors] -->|TB1: authenticated use| P[Yamicc platform: hospital nodes and central coordination]
+ E[Hospital EHR and documents] -->|TB3: identifiable clinical data| P
+ P -->|TB6: approved pseudonymised export| D[External EDC and research systems]
+ P -->|Aggregate results only, optional| R[Federated researchers]

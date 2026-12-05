@@ -1,0 +1,12 @@
+sequenceDiagram
+ actor Nurse as Nurse / PI / service
+ participant API as FastAPI ingest
+ participant FHIR as Configured FHIR source
+ participant DB as PostgreSQL
+ Nurse->>API: Start full or incremental sync
+ API->>FHIR: Read synthetic FHIR resources
+ FHIR-->>API: Patient and clinical data (synthetic)
+ API->>API: Pseudonymise and scrub source
+ API->>DB: Store participant, facts and documents
+ API->>DB: Queue extraction runs and append audit events
+ API-->>Nurse: Sync status, counts and errors

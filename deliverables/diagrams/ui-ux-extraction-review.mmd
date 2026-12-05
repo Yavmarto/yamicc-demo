@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["SYN-0001 · Visit W4 · All fields · Batch · Shortcuts ?"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Source<br/>Pathology report 2026-10-02<br/>Microvascular proliferation and necrosis consistent with…<br/>Evidence highlight<br/>Page 2 of 3 ‹ ›"]
+ P1["Proposed<br/>Tumour grade: WHO 4 · AI 0.92 · A · C<br/>Extent resection: partial, uncertain · AI 0.61 · A · C<br/>3 of 7 pending"]
+ P2["Target eCRF<br/>Grade: Not entered<br/>Extent: Not entered<br/>Provenance ▸"]
+ P0 ~~~ P1 ~~~ P2
+ end
+ F0["Accept A · Correct C · Reject X + reason · Defer D · Next pending J ▸"]
+ H0 ~~~ BODY
+ BODY ~~~ F0
+ style BODY fill:transparent,stroke:transparent

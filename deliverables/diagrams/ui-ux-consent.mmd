@@ -1,0 +1,8 @@
+%%{init: {"flowchart": {"wrappingWidth": 500}}}%%
+flowchart TB
+ H["Consent · SYN-0001"]
+ R1["Treatment data use · Given · Since 2026-09-14 · Last change — · Actor R2"]
+ R2["Research data (trial) · Given · Since 2026-09-14 · Last change — · Actor R2"]
+ R3["Re-contact (future studies) · Withdrawn · Since 2026-11-01 · Revoked · Actor R2"]
+ F["Record change · Form version 1.2 · Dutch · Signed (paper scan) ▸"]
+ H ~~~ R1 ~~~ R2 ~~~ R3 ~~~ F

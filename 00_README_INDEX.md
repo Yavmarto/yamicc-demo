@@ -6,6 +6,9 @@ Prepared: 21 November 2026. Merged from three research sets:
 - (C) "Context & Objective" prompt (Mendix/digital-thread framing, open-source stack, 3-phase roadmap)
 Plus an extra verification pass (Yamicc partner ecosystem, March 2026 demo).
 
+
+Architecture deliverables and diagrams: [Architecture index](deliverables/architecture_index.md).
+
 ## How to load this into Paperclip
 
 | File | Use in Paperclip |

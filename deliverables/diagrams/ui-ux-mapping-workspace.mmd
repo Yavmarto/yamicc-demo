@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Mappings · Source: Hospital A (FHIR R4) · Version 3 (draft)"]
+ H1["Unmapped 23 · Proposed 41 · Approved 388 · Stale 2 · Propose · Submit"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Source field<br/>Observation: 2.16.840…/IDH<br/>Sample 2026-10-02: IDH1 R132H detected<br/>Condition: GBM (C71.9)"]
+ P1["Proposed concept<br/>SNOMED CT 1234567 IDH1 mutation status<br/>Terminology: SNOMED<br/>ICD-O-3 9440/3"]
+ P2["Decision<br/>AI suggestion · Confidence 0.88<br/>Approve · Edit · Reject<br/>Approver: R5 (pending)<br/>Stale? no · Approved 2026-11-10"]
+ P0 ~~~ P1 ~~~ P2
+ end
+ H0 ~~~ H1
+ H1 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

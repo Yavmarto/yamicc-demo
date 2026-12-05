@@ -14,6 +14,12 @@ Sources: 06 §3, 05 UI-005, `backend/app/ai/`, `backend/eval/`, `backend/eval/re
 
 ## 2. Architecture (as built)
 
+![Demo AI pipeline](diagrams/ai-pipeline-demo.svg)
+
+![Extraction to review sequence](diagrams/review-sequence.svg)
+
+Sources: [pipeline](diagrams/ai-pipeline-demo.mmd), [sequence](diagrams/review-sequence.mmd).
+
 | Component | What it does | Where |
 |---|---|---|
 | Run queue | Sync or the extract endpoint queues an `ai` run per participant or document | `backend/app/ai/routes.py` (`queue_provider_run`) |

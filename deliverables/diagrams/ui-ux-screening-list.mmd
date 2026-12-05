@@ -1,0 +1,14 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Screening · Cohort: Newly diagnosed GBM (protocol v2)"]
+ H1["New 6 · In progress 4 · Eligible 3 · Screen-failed 5 · Need data 2"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Candidate<br/>SYN-0010 · 61 y · Dx 2026-11-03 · Status: New<br/>SYN-0011 · 58 y"]
+ P1["Criteria checklist<br/>Age 18–75: met · DOB source ▸<br/>Histology GBM: met · Path. 11-05 ▸<br/>KPS ≥ 60: unknown · needs data<br/>No prior RT: unmet · RT 2024 ▸<br/>Consent possible: met · not yet signed"]
+ P2["Decision<br/>Prepared by: R2<br/>Eligibility: R3<br/>Eligible · Screen-fail<br/>Reason required"]
+ P0 ~~~ P1 ~~~ P2
+ end
+ H0 ~~~ H1
+ H1 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

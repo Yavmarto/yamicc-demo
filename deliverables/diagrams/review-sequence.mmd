@@ -1,0 +1,16 @@
+sequenceDiagram
+ actor Nurse as Nurse / PI
+ participant App as Flutter app
+ participant API as FastAPI
+ participant AI as AI service
+ participant DB as PostgreSQL
+ Note over App,DB: Demo boundary: pseudonymised IDs and synthetic clinical text only (no direct personal data)
+ Nurse->>App: Start extraction (pseudonymised participant)
+ App->>API: Create run (pseudonym + document ID)
+ AI->>API: Poll queued runs and retrieve document (pseudonymised text)
+ API->>DB: Read synthetic clinical document
+ AI->>API: Submit proposals and evidence spans (pseudonymised)
+ API->>DB: Validate and store extractions / audit
+ Nurse->>App: Review and accept or correct
+ App->>API: Submit decision (user JWT + pseudonymised field)
+ API->>DB: Store decision, eCRF value and hash-chained audit event

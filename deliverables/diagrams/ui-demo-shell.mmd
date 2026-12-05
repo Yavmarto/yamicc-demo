@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Synthetic banner · 36 px · every screen · not dismissible"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Rail<br/>80 px"]
+ P1["Main<br/>AppBar · 56 px · screen title + actions<br/>Screen content"]
+ P0 ~~~ P1
+ end
+ H0 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

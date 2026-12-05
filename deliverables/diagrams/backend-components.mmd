@@ -1,0 +1,12 @@
+flowchart LR
+ C[Flutter / service clients] --> R[Core routes]
+ C --> IR[Ingest routes]
+ C --> ER[Export routes]
+ C --> AR[AI routes]
+ R & IR & ER & AR --> S[Security dependencies]
+ R & IR & ER & AR --> DB[(PostgreSQL via db)]
+ R & IR & ER & AR --> A[Audit append]
+ IR --> I[FHIR sync and pseudonymisation]
+ ER --> E[ODM and FHIR serializers]
+ AR --> AI[AI service / providers]
+ AI -->|service API calls| R

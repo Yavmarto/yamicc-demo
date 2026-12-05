@@ -1,0 +1,12 @@
+sequenceDiagram
+ actor Monitor
+ participant App as Flutter app
+ participant API as FastAPI
+ participant DB as PostgreSQL
+ Note over App,DB: Demo boundary: pseudonymised participant ID and synthetic source/eCRF (no direct personal data)
+ Monitor->>App: Inspect source and verified eCRF
+ App->>API: Read pseudonymised participant, document and eCRF
+ API->>DB: Fetch synthetic source and verified value
+ Monitor->>App: Mark field SDV or open query
+ App->>API: SDV / query request (monitor JWT + pseudonymised ref)
+ API->>DB: Record SDV or query and hash-chained audit event

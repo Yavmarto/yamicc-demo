@@ -1,0 +1,16 @@
+flowchart LR
+ subgraph H1["Hospital 1 EHR"]
+ A["HAPI FHIR R4<br/>11 synthetic GBM patients, 17 docs"]
+ end
+ subgraph H2["Hospital 2 EHR"]
+ B["7 synthetic GBM patients"]
+ end
+ subgraph P["Yamicc platform — this laptop"]
+ C["FastAPI · PostgreSQL 16<br/>ingest · pseudonymise · screening<br/>review · queries · timeline · forms<br/>local AI (Ollama) · hash-chain audit<br/>exports: CDISC ODM · FHIR QR+Prov."]
+ end
+ subgraph E["Experience"]
+ D["Flutter web/macOS<br/>nurse · PI · monitor (read-only)"]
+ end
+ A -->|FHIR| C
+ B -->|FHIR| C
+ C <-->|REST| D

@@ -1,0 +1,7 @@
+flowchart LR
+ subgraph H[Hospital only]
+ E[EHR: Z1] -->|TB3 identifiable| N[Node and local AI: Z1]
+ N -->|Pseudonymised| C[Co-located app: Z2 / Z3]
+ U[Users] -->|TB1| C
+ end
+ C -->|Manual logged approved export| X[External recipient]

@@ -1,0 +1,9 @@
+flowchart LR
+ M[main.dart] --> SH[Shell and navigation]
+ M --> L[Login screen]
+ SH --> F[Dashboard, participant, review, audit, integrations, export, AI quality screens]
+ F --> RS[Review store]
+ F & RS & L --> API[API client]
+ API --> BE[FastAPI backend]
+ API --> SE[Session]
+ F --> UI[Shared UI, formatting and theme]

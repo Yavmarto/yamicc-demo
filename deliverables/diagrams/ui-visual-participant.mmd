@@ -1,0 +1,13 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Participants / GBM-NL-001 · Open eCRF · Review AI (3) · …"]
+ H1["GBM-NL-001 · Active · GBM-NL-2026-01 · Site 01 · 57 y · F"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Main<br/>Clinical summary: verified only · source FHIR, synced 2 min ago<br/>Visit timeline: Screening 22 May completed, eCRF 100%; Baseline 05 Jun completed, eCRF 100%; …<br/>eCRF status: form · progress · status · pending<br/>Quality issues (2)<br/>Treatment history: Gantt"]
+ P1["Side<br/>AI review queue (3): 3 rows · Review →<br/>Demographics: age · sex · site · study · pseudonym · consent<br/>Source &amp; sync: FHIR R4 · 2 min ago · provenance 4 records<br/>Recent audit (3) · …"]
+ P0 ~~~ P1
+ end
+ H0 ~~~ H1
+ H1 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

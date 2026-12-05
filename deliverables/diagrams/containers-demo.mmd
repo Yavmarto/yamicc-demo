@@ -1,0 +1,7 @@
+flowchart LR
+ U[Demo user] --> F[Flutter app]
+ F -->|HTTP REST and SSE; JWT| API[FastAPI backend]
+ AI[AI service process] -->|HTTP; service JWT| API
+ API -->|SQL| DB[(PostgreSQL)]
+ AI --> P[Rules or optional local Ollama provider]
+ API -->|FHIR sync and export, when configured| FH[FHIR endpoint]

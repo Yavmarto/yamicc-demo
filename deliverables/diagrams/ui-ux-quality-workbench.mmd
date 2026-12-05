@@ -1,0 +1,16 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Quality · Study GBM-NL-2026-01"]
+ H1["Open 14 · Answered 5 · Closed 30 d: 22 · Overdue 2 · New query · Export"]
+ H2["Filters: Site · Type · Assignee · Status · Search"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Queue, sorted by due date<br/>Q-031 Conflict · SYN-0004 · Extent: MRI vs op note<br/>Q-029 Missing · SYN-0007 · Radiotherapy dose<br/>Q-027 Answered · SYN-0002 · …"]
+ P1["Thread<br/>R5 · 2026-11-18: MRI says partial. Op note says complete. Which?<br/>R4 · 2026-11-19: Op note was typed late; correct value is partial<br/>Reply · Send"]
+ P2["Field context<br/>SYN-0004 · Extent<br/>eCRF: Complete<br/>MRI: partial · AI<br/>Op note: complete<br/>Answer · Close<br/>SDV checkbox (monitor)"]
+ P0 ~~~ P1 ~~~ P2
+ end
+ H0 ~~~ H1
+ H1 ~~~ H2
+ H2 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

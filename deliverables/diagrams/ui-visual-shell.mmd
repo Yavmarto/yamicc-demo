@@ -1,0 +1,11 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Synthetic data banner · 28 px"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Sidebar · 232 px<br/>Yamicc<br/>Study: Dashboard · Participants · AI review 5 · Audit trail<br/>Platform: Integrations · AI quality · Export<br/>FHIR · inferred latency<br/>SYN-JD nurse"]
+ P1["Content<br/>Top context bar · 56 px: breadcrumb · study · sync · role · user<br/>Screen content: padding 24 px, max 1440 px"]
+ P0 ~~~ P1
+ end
+ H0 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent

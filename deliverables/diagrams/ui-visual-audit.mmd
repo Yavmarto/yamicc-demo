@@ -1,0 +1,17 @@
+%%{init: {"flowchart": {"wrappingWidth": 350}}}%%
+flowchart TB
+ H0["Audit trail · Verify chain · Export log"]
+ H1["Append-only, hash-chained · event count inferred"]
+ H2["Chain verified · event count inferred · checked 12s ago · 0x8f3a...c21d"]
+ H3["All / AI / Human · Action · Participant · Search · 23 Nov"]
+ subgraph BODY[" "]
+ direction LR
+ P0["Table<br/>Time · Actor · Source · Action · Participant · Field · Change · Hash<br/>14:04 · JD · AI · correct · GBM-NL-001 · Histology · WT → IDH-wt · 8f3a<br/>…"]
+ P1["Event detail<br/>Chain · hashes"]
+ P0 ~~~ P1
+ end
+ H0 ~~~ H1
+ H1 ~~~ H2
+ H2 ~~~ H3
+ H3 ~~~ BODY
+ style BODY fill:transparent,stroke:transparent
