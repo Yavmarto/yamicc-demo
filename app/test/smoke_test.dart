@@ -4,9 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:yammic_demo/api/api.dart';
-import 'package:yammic_demo/data/session.dart';
-import 'package:yammic_demo/main.dart';
+import 'package:yamicc_demo/api/api.dart';
+import 'package:yamicc_demo/data/session.dart';
+import 'package:yamicc_demo/main.dart';
 
 const _text = 'KPS 90 at baseline. MGMT promoter is methylated.';
 Map<String, dynamic> _ext(String id, String state, {double conf = .9}) => {
@@ -21,6 +21,7 @@ class FakeBackend {
   final posts = <String>[];
   var up = true;
   var state = 'pending';
+  var deliveryAttempts = 0;
   Future<http.Response> handle(http.Request r) async {
     if (!up) throw Exception('connection refused');
     final p = r.url.path;
@@ -30,6 +31,12 @@ class FakeBackend {
       if (p == '/auth/login') {
         final u = jsonDecode(r.body)['username'];
         body = {'accessToken': 't', 'tokenType': 'bearer', 'user': {'username': u, 'role': u, 'name': 'Demo $u'}};
+      } else if (p.endsWith('/synthetic-writeback')) {
+        deliveryAttempts++;
+        if (deliveryAttempts == 1) return http.Response(jsonEncode({'detail': 'Acknowledgement lost'}), 503, headers: {'content-type': 'application/json'});
+        body = {'outcome': 'delivered', 'retryState': 'Safe to retry; the receiver keeps one record.'};
+      } else if (p.endsWith('/manual')) {
+        return http.Response(jsonEncode({'detail': 'Value does not match the field type or bounds'}), 422, headers: {'content-type': 'application/json'});
       } else if (p.endsWith('/decision')) {
         state = jsonDecode(r.body)['decision'] == 'accept' ? 'accepted' : 'deferred';
         body = {'extraction': {..._ext('EXT-1', state), 'lastDecision': {'decision': 'accept', 'username': 'nurse'}}, 'ecrfValue': null};
@@ -46,8 +53,14 @@ class FakeBackend {
         'alerts': [{'severity': 'warning', 'message': 'Check MGMT value'}],
         'tasks': [{'title': 'Review extractions', 'due': '2026-11-24', 'assignee': 'Nurse', 'participantId': 'GBM-NL-001'}],
       };
+    } else if (p.endsWith('/synthetic-writeback')) {
+      body = {'deliveryId': 'delivery-1', 'value': '80', 'source_id': 'DOC-001-PATH', 'extraction_id': 'EXT-1', 'review_state': 'corrected', 'destination_field': 'performance.karnofsky'};
     } else if (p == '/participants') {
       body = [{'id': 'GBM-NL-001', 'studyId': 'S', 'siteId': 'SITE-01', 'status': 'active', 'statusDetail': 'on_treatment', 'age': 57, 'sex': 'F', 'enrolledDate': '2026-06-05', 'documentCount': 1, 'extractionsPending': 2, 'ecrfVerified': 0, 'ecrfTotal': 15, 'ecrfCompletePct': 0, 'openQueries': 1}];
+    } else if (p.endsWith('/ecrf')) {
+      body = {'fields': [{'id': 'AGE', 'label': 'Age', 'value': null}]};
+    } else if (p.endsWith('/documents')) {
+      body = [{'id': 'DOC-001-PATH', 'title': 'Path'}];
     } else if (p.endsWith('/extractions')) {
       body = [_ext('EXT-1', state, conf: .5), _ext('EXT-2', 'pending')];
     } else if (p.startsWith('/documents/')) {
@@ -87,6 +100,26 @@ Future<void> settle(WidgetTester t) async {
 }
 
 void main() {
+  testWidgets('synthetic delivery shows reviewed value and retry outcome', (t) async {
+    final (be, _) = await boot(t);
+    await signIn(t, 'pi');
+    await t.tap(find.text('Export').first);
+    await settle(t);
+    await t.tap(find.text('Review synthetic delivery'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('performance.karnofsky'), findsOneWidget);
+    expect(find.textContaining('DOC-001-PATH'), findsOneWidget);
+    expect(find.textContaining('corrected value: 80'), findsOneWidget);
+    await t.tap(find.text('Send reviewed value'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Delivery not confirmed'), findsOneWidget);
+    await t.tap(find.text('Retry delivery'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Delivered.'), findsOneWidget);
+    expect(be.deliveryAttempts, 2);
+    expect(find.text('CDISC ODM 1.3.2'), findsOneWidget);
+  });
+
   testWidgets('login picks role, signs in via JWT and shows live dashboard KPIs', (t) async {
     final (be, s) = await boot(t);
     expect(find.text('Sign in'), findsWidgets);
@@ -111,10 +144,39 @@ void main() {
     expect(be.posts.any((p) => p.endsWith('/decision')), isTrue);
   });
 
+  testWidgets('manual entry preserves input after server validation fails', (t) async {
+    final (be, _) = await boot(t);
+    await signIn(t, 'nurse');
+    await t.tap(find.text('AI review').first);
+    await settle(t);
+    await t.tap(find.text('All participants'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('GBM-NL-001').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Enter from source'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Empty field'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Age (AGE)').last);
+    await t.pumpAndSettle();
+    await t.tap(find.text('Document'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Path (DOC-001-PATH)').last);
+    await t.pumpAndSettle();
+    await t.enterText(find.widgetWithText(TextField, 'Value'), 'bad');
+    await t.enterText(find.widgetWithText(TextField, 'Exact source quote'), 'KPS 90');
+    await t.tap(find.text('Save as person-entered'));
+    await t.pumpAndSettle();
+    expect(be.posts, contains('/participants/GBM-NL-001/ecrf/AGE/manual'));
+    expect(find.textContaining('Value does not match'), findsOneWidget);
+    expect(find.text('bad'), findsOneWidget);
+    expect(find.text('KPS 90'), findsOneWidget);
+  });
+
   testWidgets('monitor role is read-only on review', (t) async {
     final (be, _) = await boot(t);
     await signIn(t, 'monitor');
-    expect(find.text('Monitor role is read-only in this demo.'), findsWidgets);
+    expect(find.text('Monitor · queries and source verification only. The eCRF is read-only.'), findsWidgets);
     await t.tap(find.text('AI review').first);
     await settle(t);
     await t.sendKeyEvent(LogicalKeyboardKey.keyA);

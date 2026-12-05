@@ -23,7 +23,7 @@ _Look _lookOf(ReviewItem i, RState s) => switch (s) {
           ? const _Look(Tone.muted, Icons.help_outline, 'AI abstained', dashed: true)
           : const _Look(Tone.ai, Icons.auto_awesome, 'AI · Unverified', dashed: true),
       RState.accepted => const _Look(Tone.ok, Icons.check_circle_outline, 'Verified · Accepted'),
-      RState.corrected => const _Look(Tone.ok, Icons.edit_note, 'Verified · Corrected'),
+      RState.corrected => i.provider == 'human' ? const _Look(Tone.ok, Icons.person, 'Entered by a person') : const _Look(Tone.ok, Icons.edit_note, 'Verified · Corrected'),
       RState.rejected => const _Look(Tone.bad, Icons.block, 'Rejected'),
       RState.deferred => const _Look(Tone.muted, Icons.schedule, 'Deferred'),
     };
@@ -83,12 +83,20 @@ class _ReviewScreenState extends State<ReviewScreen> {
   late Session session;
   Map? run; // live extraction run being polled
   bool _polling = false;
+  bool _retrying = false;
+  final Set<int> _dismissedRuns = {};
+  String? _runMessage;
   String? pid;
   int sel = 0;
   bool correcting = false;
+  bool manual = false, savingManual = false;
+  List<dynamic> manualFields = [], manualDocs = [];
+  String? manualField, manualDoc, manualText, manualError;
+  final manualValue = TextEditingController(), manualEvidence = TextEditingController();
   final edit = TextEditingController();
   String? editError;
   bool _init = false;
+  bool mineOnly = false;
 
   @override
   void initState() {
@@ -103,10 +111,83 @@ class _ReviewScreenState extends State<ReviewScreen> {
     _init = true;
     session = SessionScope.read(context);
     store = ReviewStore(session)..load();
+    _loadFailedRun();
   }
 
-  List<ReviewItem> get visible => [for (final i in store.items) if (pid == null || i.participantId == pid) i];
+  List<ReviewItem> get visible => [for (final i in store.items) if ((pid == null || i.participantId == pid) && (!mineOnly || i.assignedTo == session.username)) i];
   ReviewItem? get cur => visible.isEmpty ? null : visible[sel.clamp(0, visible.length - 1)];
+
+  Future<void> _openManual() async {
+    if (pid == null) return;
+    try {
+      final form = await session.api.get('/participants/$pid/ecrf') as Map;
+      final docs = await session.api.get('/participants/$pid/documents') as List;
+      if (!mounted) return;
+      setState(() {
+        manualFields = (form['fields'] as List).where((f) => f['value'] == null && !store.items.any((i) => i.participantId == pid && i.field == f['id'] && i.state == RState.unverified && !i.abstained)).toList();
+        manualDocs = docs; manualField = null; manualDoc = null; manualText = null; manualError = null;
+        manualValue.clear(); manualEvidence.clear(); manual = true;
+      });
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not load entry form: $e')));
+    }
+  }
+
+  Future<void> _selectManualDoc(String? id) async {
+    setState(() { manualDoc = id; manualText = null; });
+    if (id == null) return;
+    try {
+      final doc = await session.api.get('/documents/$id') as Map;
+      if (mounted && manualDoc == id) setState(() => manualText = doc['text'] as String);
+    } catch (e) {
+      if (mounted) setState(() => manualError = 'Could not load document: $e');
+    }
+  }
+
+  Future<void> _saveManual() async {
+    if (savingManual) return;
+    if (manualField == null || manualDoc == null || manualValue.text.trim().isEmpty || manualEvidence.text.trim().isEmpty) {
+      setState(() => manualError = 'Choose a field and document, and enter a value and source quote.'); return;
+    }
+    if (manualText == null || !manualText!.contains(manualEvidence.text.trim())) {
+      setState(() => manualError = 'The quote must match the selected document exactly.'); return;
+    }
+    setState(() { savingManual = true; manualError = null; });
+    try {
+      final result = await session.api.post('/participants/$pid/ecrf/$manualField/manual', {
+        'value': manualValue.text.trim(), 'documentId': manualDoc, 'evidence': manualEvidence.text.trim(),
+      }) as Map;
+      await store.load();
+      if (!mounted) return;
+      final selected = visible.indexWhere((i) => i.id == result['extraction']['id']);
+      setState(() { manual = false; sel = selected < 0 ? 0 : selected; });
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Value saved as entered by a person.')));
+    } catch (e) {
+      if (mounted) setState(() => manualError = 'Could not save: $e');
+    } finally {
+      if (mounted) setState(() => savingManual = false);
+    }
+  }
+
+  Widget _manualPanel() => Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Expanded(child: _pane('Source document', Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      DropdownButtonFormField<String>(initialValue: manualDoc, decoration: const InputDecoration(labelText: 'Document'),
+        items: [for (final d in manualDocs) DropdownMenuItem(value: d['id'] as String, child: Text('${d['title']} (${d['id']})', overflow: TextOverflow.ellipsis))], onChanged: _selectManualDoc),
+      const SizedBox(height: 16), SelectableText(manualText ?? 'Choose a document to see its text.'),
+    ]))),
+    const SizedBox(width: K.s16),
+    Expanded(child: _pane('Enter from source', Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Text('Enter an empty field from the document. Copy the exact source quote as evidence.'),
+      const SizedBox(height: 16),
+      DropdownButtonFormField<String>(initialValue: manualField, decoration: const InputDecoration(labelText: 'Empty field'),
+        items: [for (final f in manualFields) DropdownMenuItem(value: f['id'] as String, child: Text('${f['label']} (${f['id']})'))], onChanged: (v) => setState(() => manualField = v)),
+      const SizedBox(height: 16), TextField(controller: manualValue, decoration: const InputDecoration(labelText: 'Value')),
+      const SizedBox(height: 16), TextField(controller: manualEvidence, maxLines: 3, decoration: const InputDecoration(labelText: 'Exact source quote')),
+      if (manualError != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(manualError!, style: const TextStyle(color: K.badInk))),
+      const SizedBox(height: 16), FilledButton(onPressed: savingManual ? null : _saveManual, child: Text(savingManual ? 'Saving…' : 'Save as person-entered')),
+      TextButton(onPressed: savingManual ? null : () => setState(() => manual = false), child: const Text('Cancel')),
+    ]))),
+  ]);
 
   bool get _typing => FocusManager.instance.primaryFocus?.context?.widget is EditableText;
 
@@ -117,7 +198,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   void _next() => _move(1);
 
-  bool get _canAct => session.canWrite;
+  bool get _canAct => session.canWrite && (session.isPi || cur?.assignedTo == null || cur?.assignedTo == session.username);
 
   Future<bool> _write(ReviewItem i, String action, {String? value, String? why}) async {
     final err = await store.act(i, action, value: value, why: why);
@@ -131,19 +212,19 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   Future<void> _accept() async {
     final i = cur;
-    if (_typing || !_canAct || i == null || !i.canAccept || i.state != RState.unverified) return;
+    if (_typing || !_canAct || i == null || !i.canAccept || (i.state != RState.unverified && i.state != RState.deferred)) return;
     if (await _write(i, 'accept') && mounted) _done('${i.label} accepted — verified by ${session.username}');
   }
 
   Future<void> _defer() async {
     final i = cur;
-    if (_typing || !_canAct || i == null || i.state != RState.unverified) return;
+    if (_typing || !_canAct || i == null || (i.state != RState.unverified && i.state != RState.deferred)) return;
     if (await _write(i, 'defer') && mounted) _done('${i.label} deferred');
   }
 
   void _startCorrect() {
     final i = cur;
-    if (_typing || !_canAct || i == null || i.state != RState.unverified) return;
+    if (_typing || !_canAct || i == null || (i.state != RState.unverified && i.state != RState.deferred)) return;
     setState(() { correcting = true; editError = null; edit.text = i.abstained ? '' : i.value; });
   }
 
@@ -156,7 +237,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
   Future<void> _reject() async {
     final i = cur;
-    if (_typing || !_canAct || i == null || i.state != RState.unverified) return;
+    if (_typing || !_canAct || i == null || (i.state != RState.unverified && i.state != RState.deferred)) return;
     final why = await showDialog<String>(context: context, builder: (_) => const _RejectDialog());
     if (why == null || !mounted) return;
     if (await _write(i, 'reject', why: why) && mounted) _done('${i.label} rejected');
@@ -189,7 +270,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
           if (!store.loaded) return const PageSkeleton();
           final i = cur;
           return CallbackShortcuts(
-            bindings: {
+            bindings: manual ? {} : {
               const SingleActivator(LogicalKeyboardKey.keyA): _accept,
               const SingleActivator(LogicalKeyboardKey.keyX): _reject,
               const SingleActivator(LogicalKeyboardKey.keyD): _defer,
@@ -208,7 +289,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   _toolbar(),
                   const SizedBox(height: K.s16),
                   Expanded(
-                    child: i == null
+                    child: manual ? _manualPanel() : i == null
                         ? const Panel(child: SizedBox(height: 240, child: EmptyState(icon: Icons.fact_check_outlined, title: 'Queue is empty', hint: 'No AI extractions for this selection. Pick another participant.')))
                         : Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             Expanded(flex: 448, child: _source(i)),
@@ -226,8 +307,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
       );
 
   Widget _toolbar() {
-    final pids = store.participantIds;
-    final total = visible.length, left = store.pending(pid);
+    final pids = {...store.participantIds, ?pid}.toList()..sort();
+    final total = visible.length, left = visible.where((i) => i.state == RState.unverified || i.state == RState.deferred).length;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       PageHeader(
         title: 'AI extraction review',
@@ -246,7 +327,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                   const DropdownMenuItem(value: null, child: Text('All participants')),
                   for (final p in pids) DropdownMenuItem(value: p, child: Text(p)),
                 ],
-                onChanged: (v) => setState(() { pid = v; sel = 0; correcting = false; }),
+                onChanged: (v) { setState(() { pid = v; sel = 0; correcting = false; manual = false; run = null; }); _loadFailedRun(); },
               ),
             ),
           ),
@@ -260,13 +341,20 @@ class _ReviewScreenState extends State<ReviewScreen> {
             ),
           ),
           const SizedBox(width: K.s12),
+          OutlinedButton.icon(onPressed: _canAct && pid != null ? _openManual : null, icon: const Icon(Icons.edit_note), label: const Text('Enter from source')),
+          const SizedBox(width: K.s12),
           const Tooltip(
             message: 'A accept · C correct · X reject · D defer · J/↓ next · K/↑ previous · Esc cancel',
             child: Padding(padding: EdgeInsets.all(8), child: Icon(Icons.keyboard_outlined, color: K.ink2)),
           ),
         ]),
       ),
+      Row(children: [
+        Checkbox(value: mineOnly, onChanged: (v) => setState(() { mineOnly = v ?? false; sel = 0; })),
+        const Text("My assigned work"),
+      ]),
       if (run != null) _runBar(),
+      if (_runMessage != null) Text(_runMessage!, style: K.small),
       const SizedBox(height: K.s16),
       Row(children: [
         SizedBox(width: 260, child: Bar(total == 0 ? 0 : (total - left) / total, color: K.okLine)),
@@ -280,12 +368,47 @@ class _ReviewScreenState extends State<ReviewScreen> {
     ]);
   }
 
+  Future<void> _loadFailedRun() async {
+    final selected = pid;
+    if (selected == null || session.offline) return;
+    try {
+      final runs = await session.api.get('/runs?participant_id=$selected') as List;
+      if (!mounted || pid != selected) return;
+      final failed = runs.where((r) => r['status'] == 'failed' && !_dismissedRuns.contains(r['id']) && !runs.any((child) => child['retryOfRunId'] == r['id'])).toList();
+      final activeRetries = runs.where((r) => r['retryOfRunId'] != null && (r['status'] == 'queued' || r['status'] == 'running')).toList();
+      if (activeRetries.isNotEmpty) {
+        setState(() => run = activeRetries.last as Map);
+        _poll();
+      } else if (failed.isNotEmpty) {
+        setState(() => run = failed.last as Map);
+      }
+    } catch (_) {
+      if (mounted && pid == selected) setState(() => _runMessage = 'Could not load extraction status.');
+    }
+  }
+
+  Future<void> _retryRun() async {
+    if (_retrying || run?['id'] == null) return;
+    setState(() { _retrying = true; _runMessage = null; });
+    try {
+      final selected = pid;
+      final next = await session.api.post('/runs/${run!['id']}/retry') as Map;
+      if (!mounted || pid != selected) return;
+      setState(() { run = next; _runMessage = next['status'] == 'queued' ? 'Retry queued.' : 'Existing retry found.'; });
+      _poll();
+    } catch (_) {
+      if (mounted) setState(() => _runMessage = 'Could not request retry. Please try again.');
+    } finally {
+      if (mounted) setState(() => _retrying = false);
+    }
+  }
+
   Future<void> _startRun() async {
     setState(() => run = {'status': 'queued', 'done': 0, 'total': 0});
     try {
       run = await session.api.post('/participants/$pid/extract?provider=auto') as Map;
-    } catch (e) {
-      setState(() => run = {'status': 'failed', 'error': '$e', 'done': 0, 'total': 0});
+    } catch (_) {
+      setState(() { run = null; _runMessage = 'Could not start extraction. Please try again.'; });
       return;
     }
     setState(() {});
@@ -297,13 +420,16 @@ class _ReviewScreenState extends State<ReviewScreen> {
     _polling = true;
     final started = DateTime.now();
     while (mounted && run != null && run!['status'] != 'completed' && run!['status'] != 'failed') {
+      final runId = run!['id'];
       await Future.delayed(const Duration(milliseconds: 700));
+      if (!mounted || run?['id'] != runId) break;
       try {
-        final r = await session.api.get('/runs/${run!['id']}') as Map;
-        if (mounted) setState(() => run = r);
+        final r = await session.api.get('/runs/$runId') as Map;
+        if (mounted && run?['id'] == runId) setState(() => run = r);
       } catch (_) {}
       if (DateTime.now().difference(started).inSeconds > 90 && mounted) {
-        setState(() => run = {...?run, 'status': 'failed', 'error': 'Timed out. Is the AI service running?'});
+        setState(() => _runMessage = 'Status update timed out. Refresh to check the run.');
+        break;
       }
     }
     _polling = false;
@@ -325,12 +451,13 @@ class _ReviewScreenState extends State<ReviewScreen> {
         Icon(st == 'failed' ? Icons.error_outline : st == 'completed' ? Icons.check_circle_outline : Icons.auto_awesome, size: 18, color: st == 'failed' ? K.badInk : K.aiInk),
         const SizedBox(width: 10),
         Text(
-          st == 'failed' ? 'Extraction failed: ${run!['error']}' : st == 'completed' ? 'Extraction complete · $done proposals added for review' : 'Extraction ${st == 'queued' ? 'queued' : 'running'}${run!['provider'] != null ? ' · ${run!['provider']}' : ''}…',
+          st == 'failed' ? 'Extraction failed. The provider could not complete this run.' : st == 'completed' ? 'Extraction complete · $done proposals added for review' : 'Extraction ${st == 'queued' ? 'queued' : 'running'}${run!['provider'] != null ? ' · ${run!['provider']}' : ''}…',
           style: K.small.copyWith(color: st == 'failed' ? K.badInk : K.aiInk, fontWeight: FontWeight.w500),
         ),
         const SizedBox(width: 16),
         if (!fin) Expanded(child: Bar(total == 0 ? 0 : done / total, color: K.aiLine, height: 4)) else const Spacer(),
-        if (fin) TextButton(onPressed: () => setState(() => run = null), child: const Text('Dismiss')),
+        if (st == 'failed' && run!['id'] != null && !session.offline && (session.role == 'nurse' || session.role == 'pi')) TextButton(onPressed: _retrying ? null : _retryRun, child: Text(_retrying ? 'Requesting…' : 'Retry extraction')),
+        if (fin) TextButton(onPressed: () { final id = run?['id']; setState(() { if (id is int) _dismissedRuns.add(id); run = null; _runMessage = null; }); _loadFailedRun(); }, child: const Text('Dismiss')),
       ]),
     );
   }
@@ -402,6 +529,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     final low = i.confidence < 0.70 && !i.abstained;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('${i.participantId} · ${i.label}', style: K.small),
+      Text(i.assignedTo == null ? 'Unassigned' : 'Assigned to ${i.assignedTo} · Due ${i.dueDate}', style: K.small),
       const SizedBox(height: 4),
       Text('$shown ${i.unit}'.trim(), style: K.heading.copyWith(fontSize: 16)),
       const SizedBox(height: 10),
@@ -434,10 +562,39 @@ class _ReviewScreenState extends State<ReviewScreen> {
     );
   }
 
+  Future<void> _assign(ReviewItem item) async {
+    try {
+      final reviewers = await session.api.get('/reviewers') as List;
+      if (!mounted) return;
+      String? reviewer = item.assignedTo ?? (reviewers.isEmpty ? null : reviewers.first['username'] as String);
+      DateTime? due = DateTime.tryParse(item.dueDate ?? '');
+      final choice = await showDialog<bool>(context: context, builder: (context) => StatefulBuilder(builder: (context, update) => AlertDialog(
+        title: const Text('Assign review'),
+        content: Column(mainAxisSize: MainAxisSize.min, children: [
+          DropdownButton<String>(value: reviewer, hint: const Text('Select reviewer'), isExpanded: true,
+            items: [for (final r in reviewers) DropdownMenuItem<String>(value: r['username'] as String, child: Text(r['name'] as String))],
+            onChanged: (v) => update(() => reviewer = v)),
+          TextButton(onPressed: () async {
+            final selected = await showDatePicker(context: context, initialDate: due ?? Session.demoToday,
+              firstDate: DateTime(2020), lastDate: DateTime(2100));
+            if (selected != null) update(() => due = selected);
+          }, child: Text(due == null ? 'Select due date' : 'Due ${due!.toIso8601String().substring(0, 10)}')),
+        ]),
+        actions: [TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          FilledButton(onPressed: reviewer == null || due == null ? null : () => Navigator.pop(context, true), child: const Text('Save'))],
+      )));
+      if (choice != true) return;
+      final result = await session.api.post('/extractions/${item.id}/assignment', {'assignedTo': reviewer, 'dueDate': due!.toIso8601String().substring(0, 10)}) as Map;
+      setState(() => item.j = Map<String, dynamic>.from(result));
+    } catch (e) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Assignment failed: $e')));
+    }
+  }
+
   Widget _target(ReviewItem i) {
     final s = i.state;
     final l = _lookOf(i, s);
-    final pending = s == RState.unverified;
+    final pending = s == RState.unverified || s == RState.deferred;
     final written = s == RState.accepted ? i.value : s == RState.corrected ? i.correctedValue : null;
     final code = i.code;
     final low = i.confidence < 0.70 && !i.abstained;
@@ -468,6 +625,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
               ]),
               false,
             ),
+            if (i.assignedTo != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text('Assigned to ${i.assignedTo} · Due ${i.dueDate}', style: K.small)),
+            if (session.isPi && !session.offline && pending) TextButton.icon(onPressed: () => _assign(i), icon: const Icon(Icons.person_add_alt), label: const Text('Assign or change due date')),
             const SizedBox(height: K.s16),
             Row(children: [
               const SizedBox(width: 92, child: Text('Confidence', style: K.small)),
@@ -511,7 +670,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 ]),
               ]),
             if (pending && !_canAct)
-              Padding(padding: const EdgeInsets.only(top: 10), child: Text(session.writeBlockedReason ?? '', style: K.small)),
+              Padding(padding: const EdgeInsets.only(top: 10), child: Text(session.writeBlockedReason ?? 'Assigned to another reviewer.', style: K.small)),
             if (pending && _canAct && !i.canAccept)
               const Padding(padding: EdgeInsets.only(top: 10), child: Text('Accept is disabled: no evidence in source. Correct, reject or defer.', style: K.small)),
             const SizedBox(height: K.s16),
