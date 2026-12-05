@@ -52,6 +52,7 @@ def rule_subjid(text: str):
 SITES = {
     "fictief universitair medisch centrum zuidhaven": "SITE-01",
     "fictional university medical center northhaven": "SITE-02",
+    "fictief universitair medisch centrum noordhaven": "SITE-02",
     "fictief streekziekenhuis westpark": "SITE-03",
 }
 
@@ -118,7 +119,8 @@ def rule_histology(text: str):
 
 
 def rule_idhstat(text: str):
-    m = re.search(r"IDH1\s+R132H[^\n.]{0,40}?\b(negatief|negative|positief|positive)\b", text, re.I)
+    # ';' ends the clause: a negative/positive word after it belongs to another marker.
+    m = re.search(r"IDH1\s+R132H[^\n.;]{0,40}?\b(negatief|negative|positief|positive)\b", text, re.I)
     if m:
         raw = m.group(1).casefold()
         normalized = "mutant" if raw in ("positief", "positive") else "wildtype"
@@ -128,23 +130,42 @@ def rule_idhstat(text: str):
     return None
 
 
+_MGMT_NEGATIVE = re.compile(r"(?:niet[\s-]+gemethyleerd|unmethylated|not methylated|non-methylated|"
+                            r"geen methylatie)", re.I)
+_MGMT_POSITIVE = re.compile(r"(?:methylatie aangetoond|gemethyleerd|methylated|hypermethylated)", re.I)
+_SUPERSEDING = re.compile(r"addendum|vervalt|herbeoordeling|supersed", re.I)
+
+
+def _clause(text: str, a: int, b: int) -> tuple[int, int]:
+    """Bounds of the sentence or clause around [a, b), with surrounding whitespace trimmed."""
+    start = max(text.rfind(c, 0, a) for c in ".;\n") + 1
+    ends = [i for i in (text.find(c, b) for c in ".;\n") if i >= 0]
+    end = min(ends) if ends else len(text)
+    segment = text[start:end]
+    return start + len(segment) - len(segment.lstrip()), end - (len(segment) - len(segment.rstrip()))
+
+
 def rule_mgmtprom(text: str):
-    negative = re.search(r"(?:niet[\s-]+gemethyleerd|unmethylated|not methylated|non-methylated|"
-                         r"geen methylatie)", text, re.I)
-    positive = re.search(r"(?:methylatie aangetoond|gemethyleerd|methylated|hypermethylated)", text, re.I)
-    if not negative and not positive:
+    matches = sorted(
+        [(m, "unmethylated") for m in _MGMT_NEGATIVE.finditer(text)]
+        + [(m, "methylated") for m in _MGMT_POSITIVE.finditer(text)],
+        key=lambda item: item[0].start(),
+    )
+    if not matches:
         return None
-    if negative and (not positive or negative.start() <= positive.start()):
-        normalized, m = "unmethylated", negative
-    else:
-        normalized, m = "methylated", positive
-    # Highlight "MGMT promoter ... <word>" when it is on the same line.
+    # A later addendum that supersedes the first-stated result takes precedence.
+    m, normalized = matches[-1] if _SUPERSEDING.search(text) else matches[0]
     a, b = m.start(), m.end()
-    line_start = text.rfind("\n", 0, a) + 1
-    ctx = text[line_start:a]
-    idx = ctx.casefold().rfind("mgmt")
-    if idx >= 0 and a - (line_start + idx) <= 60:
-        a = line_start + idx
+    clause_a, clause_b = _clause(text, a, b)
+    if text[clause_a:clause_b].casefold().startswith("addendum"):
+        a, b = clause_a, clause_b
+    else:
+        # Highlight "MGMT promoter ... <word>" when it is on the same line.
+        line_start = text.rfind("\n", 0, a) + 1
+        ctx = text[line_start:a]
+        idx = ctx.casefold().rfind("mgmt")
+        if idx >= 0 and a - (line_start + idx) <= 60:
+            a = line_start + idx
     return normalized, a, b, 0.93, text[a:b]
 
 
@@ -155,16 +176,37 @@ def rule_kps(text: str):
     return int(m.group(1)), m.start(0), m.end(0), 0.9, m.group(0)
 
 
+_MISSING_OP_NOTE = re.compile(r"operat\w*notitie\s+ontbreekt|operative\s+note\s+(?:is\s+)?missing", re.I)
+
+
+_PLANNED = re.compile(r"gepland|geplande|planned|planning|\bplan\b|nog niet|not yet", re.I)
+_NOT_DONE = re.compile(r"niet uitgevoerd|not (?:yet )?performed|cannot be assessed|niet te beoordelen|"
+                       r"kan niet worden beoordeeld|not assessable", re.I)
+
+
+def _subtotal_is_not_a_result(text: str, a: int, b: int) -> bool:
+    """A subtotal match is not a resulted value when its clause is planned, or the document says
+    the operation was not performed or the extent cannot be assessed. Ceiling: the document-level
+    check also fires when an unrelated sentence says a different procedure was not performed."""
+    ca, cb = _clause(text, a, b)
+    return bool(_PLANNED.search(text[ca:cb])) or bool(_NOT_DONE.search(text))
+
+
 def rule_extres(text: str):
-    gross = re.search(r"(?:gross[\s-]+total\s+(?:resectie|resection)|complete\s+resection|"
+    gross =re.search(r"(?:gross[\s-]+total\s+(?:resectie|resection)|complete\s+resection|"
                       r"bruto\s+totale\s+resectie|totale\s+resectie)", text, re.I)
     sub = re.search(r"(?:sub[\s-]?total(?:e)?\s+(?:resectie|resection)|partial\s+resection)", text, re.I)
     hedge = re.search(r"(?:probably|probable|waarschijnlijk|may\s+be|possibly)\s+(?:a\s+)?sub", text, re.I)
     if gross and not (sub and sub.start() < gross.start()):
         return "gross_total", gross.start(), gross.end(), 0.91, gross.group(0)
     if hedge:
+        # A hedge with the definitive operative note stated as missing is not a value: abstain.
+        if _MISSING_OP_NOTE.search(text) or _subtotal_is_not_a_result(text, hedge.start(), hedge.end()):
+            return None
         return "subtotal", hedge.start(), hedge.end(), 0.45, hedge.group(0)
     if sub:
+        if _subtotal_is_not_a_result(text, sub.start(), sub.end()):
+            return None
         return "subtotal", sub.start(), sub.end(), 0.89, sub.group(0)
     return None
 
@@ -217,7 +259,12 @@ def rule_progdat(text: str):
     m = re.search(r"(?:progressie|progression|recidief|recurrence)[^.\n]{0,80}?"
                   r"(\d{4}-\d{2}-\d{2})", text, re.I)
     if m:
-        return m.group(1), m.start(0), m.end(0), 0.85, m.group(0)
+        a = m.start(0)
+        # Include a confirming participle right after the date, nothing further ("volgens RANO" is not part of the quote).
+        tail = re.match(r"\s+(?:bevestigd|vastgesteld|aangetoond|confirmed|established|detected)\b",
+                        text[m.end(0):], re.I)
+        b = m.end(0) + (tail.end() if tail else 0)
+        return m.group(1), a, b, 0.85, text[a:b]
     return None
 
 
