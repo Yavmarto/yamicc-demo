@@ -1,0 +1,75 @@
+@startuml
+title "Data Flow · 2. Screening & Enrolment"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<ResearchNurse>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppDashboardScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppApiClient>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiStudyReviewRouter>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresDbYammicOperationalDb>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<ClinicalMonitor>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppParticipantScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiAuditLedger>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+person "==Research Nurse / Coordinator\n\nReviews AI proposals in UI-005 (Accept, Correct, Reject, Defer), manages participant screening/enrolment, triggers FHIR sync and AI runs, closes queries, and exports verified data." <<ResearchNurse>> as ResearchNurse
+rectangle "==Dashboard Screen\n<size:10>[app/lib/features/dashboard/dashboard_screen.dart]</size>\n\nDisplays SQL-computed study KPIs: enrolment vs target, eCRF completeness, AI acceptance rate, needs-attention count, open queries, SDV progress, and audit count." <<YamiccFlutterAppDashboardScreen>> as YamiccFlutterAppDashboardScreen
+rectangle "==API & SSE Client\n<size:10>[app/lib/api/api.dart]</size>\n\nTyped REST client (Bearer JWT, camelCase JSON) and EventSource SSE subscriber for extraction run progress." <<YamiccFlutterAppApiClient>> as YamiccFlutterAppApiClient
+rectangle "==Study, Review & Query Router\n<size:10>[backend/app/routes.py]</size>\n\nHandles /studies/{id}/dashboard, /participants, /ecrf, /extractions/{eid}/decision (Accept/Correct/Reject/Defer), monitor-only /sdv, /queries, and SSE /runs/{rid}/events." <<YamiccBackendApiStudyReviewRouter>> as YamiccBackendApiStudyReviewRouter
+database "==Operational & eCRF Tables\n<size:10>[001_init.sql · study, site, app_user, participant, visit, ecrf_field, source_document, extraction_run, extraction, review_decision, ecrf_value, data_query]</size>\n\nStores study metadata, participants, visits, source documents, AI extraction runs/proposals, human review history, verified eCRF values, and data queries." <<YamiccPostgresDbYammicOperationalDb>> as YamiccPostgresDbYammicOperationalDb
+person "==Clinical Monitor (CRA)\n\nPerforms source data verification (SDV), opens and closes data queries, and inspects the hash-chained audit trail. Read-only for AI proposal review." <<ClinicalMonitor>> as ClinicalMonitor
+rectangle "==Participants & eCRF Screen\n<size:10>[app/lib/features/participant/participant_screen.dart]</size>\n\nLists pseudonymised participants (GBM-NL-00x), visits, screening/enrolment status, source documents, verified eCRF values, and monitor SDV actions." <<YamiccFlutterAppParticipantScreen>> as YamiccFlutterAppParticipantScreen
+rectangle "==Hash-Chained Audit Ledger\n<size:10>[backend/app/audit.py]</size>\n\nAppends canonical JSON events under pg_advisory_xact_lock with SHA-256 chaining (prev_hash -> hash) and verifies full chain integrity via GET /audit/verify." <<YamiccBackendApiAuditLedger>> as YamiccBackendApiAuditLedger
+
+ResearchNurse .[#8D8D8D,thickness=2].> YamiccFlutterAppDashboardScreen : <color:#8D8D8D>1. Opens study dashboard (enrolment vs \n<color:#8D8D8D>target, completeness)
+YamiccFlutterAppDashboardScreen .[#3b82f6,thickness=2].> YamiccFlutterAppApiClient : <color:#3b82f6>2. GET /studies/{study_id}/dashboard
+YamiccFlutterAppApiClient .[#8D8D8D,thickness=2].> YamiccBackendApiStudyReviewRouter : <color:#8D8D8D>3. Fetches SQL-computed KPIs & alerts
+YamiccBackendApiStudyReviewRouter .[#8D8D8D,thickness=2].> YamiccPostgresDbYammicOperationalDb : <color:#8D8D8D>4. Queries study, site, participant, \n<color:#8D8D8D>ecrf_value & data_query
+ResearchNurse .[#8D8D8D,thickness=2].> YamiccFlutterAppParticipantScreen : <color:#8D8D8D>5. Opens participant record (GBM-NL-00x) \n<color:#8D8D8D>for screening & visit status
+YamiccFlutterAppParticipantScreen .[#3b82f6,thickness=2].> YamiccFlutterAppApiClient : <color:#3b82f6>6. GET /participants/{pid} & \n<color:#3b82f6>/participants/{pid}/ecrf
+YamiccFlutterAppApiClient .[#8D8D8D,thickness=2].> YamiccBackendApiStudyReviewRouter : <color:#8D8D8D>7. Loads pseudonymised participant, \n<color:#8D8D8D>visits & eCRF state
+ClinicalMonitor .[#8D8D8D,thickness=2].> YamiccFlutterAppParticipantScreen : <color:#8D8D8D>8. Performs Source Data Verification \n<color:#8D8D8D>(SDV) on verified eCRF field
+YamiccFlutterAppParticipantScreen .[#8D8D8D,thickness=2].> YamiccBackendApiStudyReviewRouter : <color:#8D8D8D>9. POST \n<color:#8D8D8D>/participants/{pid}/ecrf/{field}/sdv \n<color:#8D8D8D>(monitor-only RBAC)
+YamiccBackendApiStudyReviewRouter .[#AC4D39,thickness=2].> YamiccBackendApiAuditLedger : <color:#AC4D39>10. Logs SDV verification in \n<color:#AC4D39>hash-chained audit ledger
+@enduml

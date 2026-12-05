@@ -1,0 +1,79 @@
+@startuml
+title "Data Flow · 5. Export CDISC ODM & FHIR R4"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<PrincipalInvestigator>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppExportScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppApiClient>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiExportEngine>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresDbYammicOperationalDb>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<ExternalEdc>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccHapiFhir>>{
+  BackgroundColor #428a4f
+  FontColor #f8fafc
+  BorderColor #2d5d39
+}
+skinparam rectangle<<YamiccBackendApiAuditLedger>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresDbAuditChainStore>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+person "==Principal Investigator (PI)\n\nOversees study KPIs and enrolment, reviews AI proposals, opens and closes data queries, inspects audit trail verification, and exports verified datasets." <<PrincipalInvestigator>> as PrincipalInvestigator
+rectangle "==Export Screen\n<size:10>[app/lib/features/export/export_screen.dart]</size>\n\nDownloads verified-only CDISC ODM 1.3.2 XML per study and FHIR R4 Bundles per participant, or pushes verified bundles to HAPI FHIR." <<YamiccFlutterAppExportScreen>> as YamiccFlutterAppExportScreen
+rectangle "==API & SSE Client\n<size:10>[app/lib/api/api.dart]</size>\n\nTyped REST client (Bearer JWT, camelCase JSON) and EventSource SSE subscriber for extraction run progress." <<YamiccFlutterAppApiClient>> as YamiccFlutterAppApiClient
+rectangle "==ODM & FHIR Export Engine\n<size:10>[backend/app/export/routes.py, odm.py, fhir_export.py]</size>\n\nExports verified eCRF values only (never unverified AI proposals) as XSD-validated CDISC ODM 1.3.2 XML and FHIR R4 QuestionnaireResponse/Observation/Provenance Bundles." <<YamiccBackendApiExportEngine>> as YamiccBackendApiExportEngine
+database "==Operational & eCRF Tables\n<size:10>[001_init.sql · study, site, app_user, participant, visit, ecrf_field, source_document, extraction_run, extraction, review_decision, ecrf_value, data_query]</size>\n\nStores study metadata, participants, visits, source documents, AI extraction runs/proposals, human review history, verified eCRF values, and data queries." <<YamiccPostgresDbYammicOperationalDb>> as YamiccPostgresDbYammicOperationalDb
+rectangle "==Sponsor / External EDC\n\nExternal clinical trial EDC or sponsor repository (e.g. REDCap, OpenClinica, Castor, LogiqSuite) receiving verified CDISC ODM 1.3.2 XML and FHIR R4 Bundles." <<ExternalEdc>> as ExternalEdc
+database "==HAPI FHIR JPA R4\n<size:10>[hapiproject/hapi · 127.0.0.1:8090/fhir (docker-compose.yml)]</size>\n\nLocal FHIR R4 server seeded by fhir-seed/load.py to simulate a hospital FHIR endpoint and receive exported QuestionnaireResponse/Observation/Provenance bundles." <<YamiccHapiFhir>> as YamiccHapiFhir
+rectangle "==Hash-Chained Audit Ledger\n<size:10>[backend/app/audit.py]</size>\n\nAppends canonical JSON events under pg_advisory_xact_lock with SHA-256 chaining (prev_hash -> hash) and verifies full chain integrity via GET /audit/verify." <<YamiccBackendApiAuditLedger>> as YamiccBackendApiAuditLedger
+database "==Append-Only Audit Chain\n<size:10>[001_init.sql, 003_audit_grants.sql · audit_event + immutability trigger]</size>\n\nHash-chained audit_event table protected by PostgreSQL triggers blocking UPDATE, DELETE, and TRUNCATE, with optional off-DB head-hash anchor." <<YamiccPostgresDbAuditChainStore>> as YamiccPostgresDbAuditChainStore
+
+PrincipalInvestigator .[#8D8D8D,thickness=2].> YamiccFlutterAppExportScreen : <color:#8D8D8D>1. Requests study ODM XML or participant \n<color:#8D8D8D>FHIR R4 export
+YamiccFlutterAppExportScreen .[#3b82f6,thickness=2].> YamiccFlutterAppApiClient : <color:#3b82f6>2. GET /studies/{id}/export/odm or \n<color:#3b82f6>/participants/{pid}/export/fhir
+YamiccFlutterAppApiClient .[#8D8D8D,thickness=2].> YamiccBackendApiExportEngine : <color:#8D8D8D>3. Authenticated export request
+YamiccBackendApiExportEngine .[#8D8D8D,thickness=2].> YamiccPostgresDbYammicOperationalDb : <color:#8D8D8D>4. Reads verified ecrf_value, ecrf_field \n<color:#8D8D8D>(CDISC OIDs) & review provenance only
+YamiccBackendApiExportEngine .[#15803d,thickness=2].> ExternalEdc : <color:#15803d>5. Streams XSD-validated CDISC ODM 1.3.2 \n<color:#15803d>XML & FHIR R4 Bundle (TB6)
+YamiccBackendApiExportEngine .[#15803d,thickness=2].> YamiccHapiFhir : <color:#15803d>6. Optional POST /export/fhir/push -> \n<color:#15803d>QuestionnaireResponse, Observation & \n<color:#15803d>Provenance
+YamiccBackendApiExportEngine .[#AC4D39,thickness=2].> YamiccBackendApiAuditLedger : <color:#AC4D39>7. Logs export.odm / export.fhir event \n<color:#AC4D39>with actor & timestamp
+YamiccBackendApiAuditLedger .[#15803d,thickness=2].> YamiccPostgresDbAuditChainStore : <color:#15803d>8. Appends hash-chained audit_event
+@enduml

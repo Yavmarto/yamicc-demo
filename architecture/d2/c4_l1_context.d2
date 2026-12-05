@@ -1,0 +1,42 @@
+direction: down
+
+"ResearchNurse": {
+  label: "Research Nurse / Coordinator"
+  shape: c4-person
+}
+"PrincipalInvestigator": {
+  label: "Principal Investigator (PI)"
+  shape: c4-person
+}
+"ClinicalMonitor": {
+  label: "Clinical Monitor (CRA)"
+  shape: c4-person
+}
+"StudyAdmin": {
+  label: "Study / Platform Admin"
+  shape: c4-person
+}
+"HospitalEhr": {
+  label: "Hospital EHR & Clinical Systems"
+}
+"Yamicc": {
+  label: "Yamicc Clinical Research Platform"
+}
+"OllamaRuntime": {
+  label: "Local Ollama LLM Runtime"
+}
+"ExternalEdc": {
+  label: "Sponsor / External EDC"
+}
+"TerminologySources": {
+  label: "Standard Terminologies"
+}
+
+"ResearchNurse" -> "Yamicc": "Reviews AI proposals,\nmanages participants,\ntriggers sync & exports"
+"PrincipalInvestigator" -> "Yamicc": "Oversees study KPIs,\nreviews proposals, opens\nqueries, exports data"
+"ClinicalMonitor" -> "Yamicc": "Performs SDV, manages\nqueries, verifies audit\nchain (read-only review)"
+"StudyAdmin" -> "Yamicc": "Operates stack, seeds studies,\nmonitors FHIR integrations"
+"HospitalEhr" -> "Yamicc": "Provides clinical records\n& documents (FHIR R4 /\nHL7v2 / CSV, read-only)"
+"Yamicc" -> "OllamaRuntime": "Requests local structured\nextraction (no external egress)"
+"Yamicc" -> "ExternalEdc": "Exports verified CDISC ODM\nXML & FHIR R4 Bundles"
+"Yamicc" -> "TerminologySources": "Validates and maps coded\nclinical values (SNOMED,\nLOINC, ICD-O-3, NCIt)"

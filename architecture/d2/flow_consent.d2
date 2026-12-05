@@ -1,0 +1,45 @@
+direction: right
+
+"PrincipalInvestigator": {
+  label: "Principal Investigator (PI)"
+  shape: c4-person
+}
+"YamiccFlutterAppSessionAuth": {
+  label: "Session & Login"
+}
+"YamiccBackendApiAuthSecurity": {
+  label: "Auth & RBAC Security"
+}
+"YamiccFlutterAppApiClient": {
+  label: "API & SSE Client"
+}
+"YamiccBackendApiApiGateway": {
+  label: "FastAPI App & OpenAPI Contract"
+}
+"YamiccBackendApiFhirIngest": {
+  label: "FHIR Ingest & Pseudonymizer"
+}
+"YamiccHapiFhir": {
+  label: "HAPI FHIR JPA R4"
+  shape: cylinder
+}
+"YamiccPostgresDbIngestPseudoDb": {
+  label: "Ingest & Pseudonym Tables"
+  shape: stored_data
+}
+"YamiccBackendApiAuditLedger": {
+  label: "Hash-Chained Audit Ledger"
+}
+"YamiccPostgresDbAuditChainStore": {
+  label: "Append-Only Audit Chain"
+  shape: stored_data
+}
+
+"PrincipalInvestigator" -> "YamiccFlutterAppSessionAuth": "1. Signs in with role credentials (nurse \n/ pi / monitor)"
+"YamiccFlutterAppSessionAuth" -> "YamiccBackendApiAuthSecurity": "2. POST /auth/login (PBKDF2 verification \n-> HS256 JWT, 8h)"
+"YamiccFlutterAppApiClient" -> "YamiccBackendApiApiGateway": "3. Sends Bearer JWT on every API & SSE \nrequest (TB1)"
+"YamiccBackendApiApiGateway" -> "YamiccBackendApiAuthSecurity": "4. Enforces role permissions server-side \n(monitor blocked from review; service \nrestricted to runs)"
+"YamiccBackendApiFhirIngest" -> "YamiccHapiFhir": "5. Checks FHIR Consent scope during \nhospital data pull"
+"YamiccBackendApiFhirIngest" -> "YamiccPostgresDbIngestPseudoDb": "6. Enforces pseudonymization boundary \n(hospital identifiers isolated in \npseudonym_map)"
+"YamiccBackendApiAuthSecurity" -> "YamiccBackendApiAuditLedger": "7. Records actor, role, and action \nprovenance on every governed mutation"
+"YamiccBackendApiAuditLedger" -> "YamiccPostgresDbAuditChainStore": "8. Persists immutable governance trail"

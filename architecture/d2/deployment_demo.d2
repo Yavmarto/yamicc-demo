@@ -1,0 +1,82 @@
+direction: down
+
+"LocalWorkstationTb4AiZone": {
+  label: "TB4 · Untrusted AI Execution Boundary (Role: service, No DB Creds)"
+
+  "AiWorkerHost": {
+    label: "AI Extraction Worker (python -m app.ai)"
+
+    "AiWorker": {
+      label: "AI Extraction Worker"
+      shape: queue
+    }
+  }
+  "OllamaHost": {
+    label: "Ollama Runtime (localhost:11434)"
+
+    "OllamaRuntime": {
+      label: "Local Ollama LLM Runtime"
+    }
+  }
+}
+"LocalWorkstationTb1BrowserZone": {
+  label: "TB1 · User & Browser Boundary (JWT HS256 / Ref: OIDC + MFA)"
+
+  "FlutterHostFlutterApp": {
+    label: "Flutter Web App"
+  }
+}
+"LocalWorkstationTb3Tb6External": {
+  label: "TB3 / TB6 · External Clinical & Sponsor Boundaries"
+
+  "HospitalSite": {
+    label: "Hospital Clinical Site (TB3 Read-Only Source)"
+
+    "HospitalEhr": {
+      label: "Hospital EHR & Clinical Systems"
+    }
+  }
+  "SponsorEdc": {
+    label: "Sponsor / External EDC (TB6 Export Target)"
+
+    "ExternalEdc": {
+      label: "Sponsor / External EDC"
+    }
+  }
+}
+"LocalWorkstationTb5AppZone": {
+  label: "Zone Z3 · Operational Application Boundary (Host Processes)"
+
+  "UvicornHostBackendApi": {
+    label: "FastAPI Backend API"
+  }
+}
+"LocalWorkstationComposeNet": {
+  label: "Docker Compose Network: yammic-demo (TB5 · Least-Privilege DB + Pinned CORS)"
+
+  "HapiContainer": {
+    label: "yammic-hapi (hapiproject/hapi R4 · 127.0.0.1:8090)"
+
+    "HapiFhir": {
+      label: "HAPI FHIR JPA R4"
+      shape: cylinder
+    }
+  }
+  "PostgresContainer": {
+    label: "yammic-postgres (postgres:16 · 127.0.0.1:5433)"
+
+    "PostgresDb": {
+      label: "PostgreSQL 16"
+      shape: stored_data
+    }
+  }
+}
+
+"LocalWorkstationTb4AiZone"."AiWorkerHost"."AiWorker" -> "LocalWorkstationTb4AiZone"."OllamaHost"."OllamaRuntime": "[...]"
+"LocalWorkstationComposeNet"."HapiContainer"."HapiFhir" -> "LocalWorkstationComposeNet"."PostgresContainer"."PostgresDb": "[...]"
+"LocalWorkstationTb1BrowserZone"."FlutterHostFlutterApp" -> "LocalWorkstationTb5AppZone"."UvicornHostBackendApi": "[...]"
+"LocalWorkstationTb5AppZone"."UvicornHostBackendApi" -> "LocalWorkstationComposeNet"."PostgresContainer"."PostgresDb": "[...]"
+"LocalWorkstationTb5AppZone"."UvicornHostBackendApi" -> "LocalWorkstationComposeNet"."HapiContainer"."HapiFhir": "[...]"
+"LocalWorkstationTb5AppZone"."UvicornHostBackendApi" -> "LocalWorkstationTb3Tb6External"."SponsorEdc"."ExternalEdc": "[...]"
+"LocalWorkstationTb4AiZone"."AiWorkerHost"."AiWorker" -> "LocalWorkstationTb5AppZone"."UvicornHostBackendApi": "[...]"
+"LocalWorkstationTb3Tb6External"."HospitalSite"."HospitalEhr" -> "LocalWorkstationComposeNet"."HapiContainer"."HapiFhir": "Simulates hospital FHIR R4 source\nfeed (fhir-seed/load.py, TB3)"

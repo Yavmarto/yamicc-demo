@@ -1,0 +1,102 @@
+@startuml
+title "Data Flow · 4. AI Proposal -> Human Verification (UI-005)"
+top to bottom direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<ResearchNurse>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppParticipantScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiAiOrchestrator>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccAiWorkerWorkerLoop>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiApiGateway>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccAiWorkerOllamaProvider>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<OllamaRuntime>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccAiWorkerRulesProvider>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresDbYammicOperationalDb>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccBackendApiStudyReviewRouter>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppReviewWorkspace>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiAuditLedger>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+person "==Research Nurse / Coordinator\n\nReviews AI proposals in UI-005 (Accept, Correct, Reject, Defer), manages participant screening/enrolment, triggers FHIR sync and AI runs, closes queries, and exports verified data." <<ResearchNurse>> as ResearchNurse
+rectangle "==Participants & eCRF Screen\n<size:10>[app/lib/features/participant/participant_screen.dart]</size>\n\nLists pseudonymised participants (GBM-NL-00x), visits, screening/enrolment status, source documents, verified eCRF values, and monitor SDV actions." <<YamiccFlutterAppParticipantScreen>> as YamiccFlutterAppParticipantScreen
+rectangle "==AI Run Queue & Span Validator\n<size:10>[backend/app/ai/routes.py, span.py, registry.py, terminology.py]</size>\n\nQueues extraction runs, serves prompt registry (extract_v1..v4) and eval metrics, and enforces HTTP 422 evidence-span matching against stored source_document text." <<YamiccBackendApiAiOrchestrator>> as YamiccBackendApiAiOrchestrator
+rectangle "==Worker Polling Loop & API Client\n<size:10>[backend/app/ai/service.py, client.py, __main__.py]</size>\n\nPolls GET /runs?status=queued, fetches source documents and eCRF fields, runs extraction with automatic fallback, and posts proposal batches." <<YamiccAiWorkerWorkerLoop>> as YamiccAiWorkerWorkerLoop
+rectangle "==FastAPI App & OpenAPI Contract\n<size:10>[backend/app/main.py, schemas.py, export_openapi.py]</size>\n\nEntry point wiring routers, CORS middleware, camelCase Pydantic schemas, and committed backend/openapi.json contract." <<YamiccBackendApiApiGateway>> as YamiccBackendApiApiGateway
+rectangle "==Ollama LLM Provider\n<size:10>[backend/app/ai/providers/ollama.py]</size>\n\nCalls local Ollama qwen2.5:7b-instruct with structured JSON schema, versioned prompt extract_v4, and confidence caps (0.45 hedged, 0.35 unsupported)." <<YamiccAiWorkerOllamaProvider>> as YamiccAiWorkerOllamaProvider
+rectangle "==Local Ollama LLM Runtime\n<size:10>[Ollama · localhost:11434 · qwen2.5:7b-instruct]</size>\n\nLocal open-weight LLM server running on-machine with JSON-schema constrained output (temperature 0, seed 42). Zero external network egress." <<OllamaRuntime>> as OllamaRuntime
+rectangle "==Deterministic Rules Provider\n<size:10>[backend/app/ai/providers/rules.py]</size>\n\nOffline regex and terminology extractor (<10 ms/doc) used as deterministic baseline and automatic fallback if Ollama is unreachable or times out." <<YamiccAiWorkerRulesProvider>> as YamiccAiWorkerRulesProvider
+database "==Operational & eCRF Tables\n<size:10>[001_init.sql · study, site, app_user, participant, visit, ecrf_field, source_document, extraction_run, extraction, review_decision, ecrf_value, data_query]</size>\n\nStores study metadata, participants, visits, source documents, AI extraction runs/proposals, human review history, verified eCRF values, and data queries." <<YamiccPostgresDbYammicOperationalDb>> as YamiccPostgresDbYammicOperationalDb
+rectangle "==Study, Review & Query Router\n<size:10>[backend/app/routes.py]</size>\n\nHandles /studies/{id}/dashboard, /participants, /ecrf, /extractions/{eid}/decision (Accept/Correct/Reject/Defer), monitor-only /sdv, /queries, and SSE /runs/{rid}/events." <<YamiccBackendApiStudyReviewRouter>> as YamiccBackendApiStudyReviewRouter
+rectangle "==AI Review Workspace (UI-005)\n<size:10>[app/lib/features/review/review_screen.dart, review_store.dart]</size>\n\nThree-column HITL review screen: source document with highlighted evidence spans, AI proposals with confidence/abstention badges, and target eCRF field actions (Accept, Correct, Reject, Defer)." <<YamiccFlutterAppReviewWorkspace>> as YamiccFlutterAppReviewWorkspace
+rectangle "==Hash-Chained Audit Ledger\n<size:10>[backend/app/audit.py]</size>\n\nAppends canonical JSON events under pg_advisory_xact_lock with SHA-256 chaining (prev_hash -> hash) and verifies full chain integrity via GET /audit/verify." <<YamiccBackendApiAuditLedger>> as YamiccBackendApiAuditLedger
+
+ResearchNurse .[#8D8D8D,thickness=2].> YamiccFlutterAppParticipantScreen : <color:#8D8D8D>1. Queues extraction (POST \n<color:#8D8D8D>/participants/{pid}/extract)
+YamiccFlutterAppParticipantScreen .[#8D8D8D,thickness=2].> YamiccBackendApiAiOrchestrator : <color:#8D8D8D>2. Creates queued extraction_run
+YamiccAiWorkerWorkerLoop .[#b45309,thickness=2].> YamiccBackendApiApiGateway : <color:#b45309>3. Polls GET /runs?status=queued & reads \n<color:#b45309>source document (service JWT, TB4)
+YamiccAiWorkerWorkerLoop .[#3b82f6,thickness=2].> YamiccAiWorkerOllamaProvider : <color:#3b82f6>4. Runs structured extraction (prompt \n<color:#3b82f6>extract_v4, temp 0, confidence caps)
+YamiccAiWorkerOllamaProvider .[#b45309,thickness=2].> OllamaRuntime : <color:#b45309>5. Local inference qwen2.5:7b-instruct \n<color:#b45309>(localhost:11434)
+YamiccAiWorkerWorkerLoop .[#3b82f6,thickness=2].> YamiccAiWorkerRulesProvider : <color:#3b82f6>6. Automatic fallback if Ollama is \n<color:#3b82f6>unavailable or times out (240s)
+YamiccAiWorkerWorkerLoop .[#8D8D8D,thickness=2].> YamiccBackendApiAiOrchestrator : <color:#8D8D8D>7. POST /runs/{id}/extractions \n<color:#8D8D8D>(proposals + evidence spans)
+YamiccBackendApiAiOrchestrator .[#8D8D8D,thickness=2].> YamiccPostgresDbYammicOperationalDb : <color:#8D8D8D>8. Verifies exact quote span in \n<color:#8D8D8D>source_document (HTTP 422 on mismatch) & \n<color:#8D8D8D>stores proposals
+YamiccBackendApiStudyReviewRouter .[#8D8D8D,thickness=2].> YamiccFlutterAppReviewWorkspace : <color:#8D8D8D>9. Streams run progress over SSE \n<color:#8D8D8D>(/runs/{rid}/events)
+ResearchNurse .[#8D8D8D,thickness=2].> YamiccFlutterAppReviewWorkspace : <color:#8D8D8D>10. Inspects highlighted span & submits \n<color:#8D8D8D>Accept / Correct / Reject / Defer
+YamiccFlutterAppReviewWorkspace .[#8D8D8D,thickness=2].> YamiccBackendApiStudyReviewRouter : <color:#8D8D8D>11. POST /extractions/{eid}/decision
+YamiccBackendApiStudyReviewRouter .[#8D8D8D,thickness=2].> YamiccPostgresDbYammicOperationalDb : <color:#8D8D8D>12. Writes review_decision & updates \n<color:#8D8D8D>verified ecrf_value in one DB \n<color:#8D8D8D>transaction
+YamiccBackendApiStudyReviewRouter .[#AC4D39,thickness=2].> YamiccBackendApiAuditLedger : <color:#AC4D39>13. Logs extraction.decision + \n<color:#AC4D39>ecrf.value_set/cleared (source=human + \n<color:#AC4D39>AI model/prompt)
+@enduml

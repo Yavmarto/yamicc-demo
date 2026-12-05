@@ -1,0 +1,140 @@
+direction: down
+
+"Ontology": {
+  label: "Yamicc Clinical Research Domain Ontology"
+
+  "Site": {
+    label: "Site"
+  }
+  "Study": {
+    label: "Study"
+  }
+  "AuditEvent": {
+    label: "AuditEvent"
+  }
+  "EvidenceSpan": {
+    label: "EvidenceSpan"
+  }
+  "Sdv": {
+    label: "SourceDataVerification (SDV)"
+  }
+  "DataQuery": {
+    label: "DataQuery"
+  }
+  "Provenance": {
+    label: "Provenance"
+  }
+  "MappingSpec": {
+    label: "MappingSpec"
+  }
+  "Patient": {
+    label: "Patient"
+  }
+  "VerificationDecision": {
+    label: "VerificationDecision"
+  }
+  "Consent": {
+    label: "Consent"
+  }
+  "Condition": {
+    label: "Condition"
+  }
+  "MedicationAdmin": {
+    label: "MedicationAdministration"
+  }
+  "Procedure": {
+    label: "Procedure"
+  }
+  "Observation": {
+    label: "Observation (Verified eCRF Value)"
+  }
+  "Enrolment": {
+    label: "Enrolment (ResearchSubject)"
+  }
+  "Specimen": {
+    label: "Specimen"
+  }
+  "TerminologyStandard": {
+    label: "Terminology Systems"
+    shape: cylinder
+  }
+  "Visit": {
+    label: "Visit"
+  }
+  "SourceDocument": {
+    label: "SourceDocument"
+  }
+  "ExtractionRun": {
+    label: "ExtractionRun"
+  }
+  "FhirR4Standard": {
+    label: "HL7 FHIR R4 (+ mCODE / Nictiz zib)"
+    shape: cylinder
+  }
+  "AiProposal": {
+    label: "AiProposal (Extraction)"
+  }
+  "OmopCdmStandard": {
+    label: "OMOP CDM (+ Oncology Ext)"
+    shape: cylinder
+  }
+  "EcrfField": {
+    label: "EcrfField"
+  }
+  "CdiscStandard": {
+    label: "CDISC (ODM / CDASH / SDTM / ADaM)"
+    shape: cylinder
+  }
+}
+
+"Ontology"."Patient" -> "Ontology"."Consent": "grants / revokes"
+"Ontology"."Patient" -> "Ontology"."Enrolment": "enrolled via"
+"Ontology"."Patient" -> "Ontology"."SourceDocument": "described by"
+"Ontology"."Patient" -> "Ontology"."Condition": "diagnosed with"
+"Ontology"."Patient" -> "Ontology"."MedicationAdmin": "receives"
+"Ontology"."Patient" -> "Ontology"."Procedure": "undergoes"
+"Ontology"."Patient" -> "Ontology"."FhirR4Standard": "Patient (pseudonymised)"
+"Ontology"."Site" -> "Ontology"."Patient": "hosts pseudonymised\nidentity (Zone Z1 key)"
+"Ontology"."Site" -> "Ontology"."Enrolment": "participates in"
+"Ontology"."Study" -> "Ontology"."Enrolment": "includes"
+"Ontology"."Study" -> "Ontology"."EcrfField": "defines versioned form items"
+"Ontology"."Consent" -> "Ontology"."Enrolment": "scopes permitted data use"
+"Ontology"."Consent" -> "Ontology"."FhirR4Standard": "Consent"
+"Ontology"."AuditEvent" -> "Ontology"."Consent": "hash-chains consent\n& access events"
+"Ontology"."Enrolment" -> "Ontology"."Visit": "schedules"
+"Ontology"."Enrolment" -> "Ontology"."FhirR4Standard": "ResearchSubject + ResearchStudy"
+"Ontology"."Visit" -> "Ontology"."SourceDocument": "captures"
+"Ontology"."SourceDocument" -> "Ontology"."ExtractionRun": "processed by"
+"Ontology"."SourceDocument" -> "Ontology"."FhirR4Standard": "DocumentReference"
+"Ontology"."Observation" -> "Ontology"."SourceDocument": "derivedFrom"
+"Ontology"."Specimen" -> "Ontology"."SourceDocument": "reported in pathology"
+"Ontology"."EvidenceSpan" -> "Ontology"."SourceDocument": "quotes exact offsets from"
+"Ontology"."EcrfField" -> "Ontology"."CdiscStandard": "ODM ItemDef / CDASH\n/ Questionnaire.item"
+"Ontology"."Observation" -> "Ontology"."EcrfField": "instantiates"
+"Ontology"."AiProposal" -> "Ontology"."EcrfField": "targets"
+"Ontology"."Observation" -> "Ontology"."FhirR4Standard": "Observation +\nQuestionnaireResponse"
+"Ontology"."Observation" -> "Ontology"."TerminologyStandard": "coded with SNOMED CT\n/ LOINC / ICD-O-3 / NCIt"
+"Ontology"."VerificationDecision" -> "Ontology"."Observation": "promotes verified value to"
+"Ontology"."Sdv" -> "Ontology"."Observation": "verifies against primary source"
+"Ontology"."DataQuery" -> "Ontology"."Observation": "flags discrepancy on"
+"Ontology"."Provenance" -> "Ontology"."Observation": "records lineage of"
+"Ontology"."Condition" -> "Ontology"."FhirR4Standard": "Condition (mCODE\nPrimaryCancerCondition)"
+"Ontology"."Condition" -> "Ontology"."TerminologyStandard": "coded with ICD-O-3 /\nSNOMED CT / ICD-10"
+"Ontology"."MedicationAdmin" -> "Ontology"."FhirR4Standard": "MedicationAdministration"
+"Ontology"."Procedure" -> "Ontology"."Specimen": "collects"
+"Ontology"."Procedure" -> "Ontology"."FhirR4Standard": "Procedure"
+"Ontology"."Specimen" -> "Ontology"."FhirR4Standard": "Specimen"
+"Ontology"."ExtractionRun" -> "Ontology"."AiProposal": "produces"
+"Ontology"."AiProposal" -> "Ontology"."EvidenceSpan": "grounded in"
+"Ontology"."VerificationDecision" -> "Ontology"."AiProposal": "Accept / Correct / Reject / Defer"
+"Ontology"."Provenance" -> "Ontology"."AiProposal": "captures model & prompt version"
+"Ontology"."AuditEvent" -> "Ontology"."AiProposal": "hash-chains every AI proposal"
+"Ontology"."Provenance" -> "Ontology"."VerificationDecision": "captures human verifier"
+"Ontology"."AuditEvent" -> "Ontology"."VerificationDecision": "hash-chains every decision"
+"Ontology"."Provenance" -> "Ontology"."FhirR4Standard": "Provenance (mandatory)"
+"Ontology"."AuditEvent" -> "Ontology"."FhirR4Standard": "AuditEvent (export view)"
+"Ontology"."MappingSpec" -> "Ontology"."FhirR4Standard": "versions T1 profile & IG mappings"
+"Ontology"."MappingSpec" -> "Ontology"."OmopCdmStandard": "versions T3/T6 ETL &\ndetects concept-0 loss"
+"Ontology"."MappingSpec" -> "Ontology"."CdiscStandard": "versions T5/T7\nODM/SDTM derivations"
+"Ontology"."FhirR4Standard" -> "Ontology"."OmopCdmStandard": "T3/T6 derived ETL (loss tracked;\nnever operational input)"
+"Ontology"."FhirR4Standard" -> "Ontology"."CdiscStandard": "T5/T7 derived SDTM / ODM export"

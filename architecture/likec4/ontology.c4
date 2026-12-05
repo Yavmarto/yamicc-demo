@@ -1,0 +1,240 @@
+model {
+  // ---------------------------------------------------------------------------
+  // Domain Ontology (D9 Canonical Model & Standards Alignment)
+  // Exported in parallel as architecture/likec4/ontology.ttl (RDF/OWL Turtle)
+  // ---------------------------------------------------------------------------
+  ontology = system 'Yamicc Clinical Research Domain Ontology' {
+    #ontology
+
+    // Core Clinical & Trial Entities
+    patient = ontologyClass 'Patient' {
+      #ontology #fhir #omop
+      description 'Pseudonymised individual receiving care (e.g. GBM-NL-00x). Direct identifiers stay inside the hospital node (Zone Z1).'
+    }
+
+    site = ontologyClass 'Site' {
+      #ontology
+      description 'Participating clinical institution or hospital node (e.g. Erasmus MC, UMC Utrecht, Amsterdam UMC).'
+    }
+
+    study = ontologyClass 'Study' {
+      #ontology #fhir #cdisc
+      description 'Clinical research protocol or registry study with versioned ODM-shaped form definitions, milestones, and target enrolment.'
+    }
+
+    consent = ontologyGovernance 'Consent' {
+      #ontology #fhir #security
+      description 'Granular, revocable participant permission governing data sharing, purpose, and institutional access (enforced by policy engine).'
+    }
+
+    enrolment = ontologyClass 'Enrolment (ResearchSubject)' {
+      #ontology #fhir
+      description 'Association linking a Patient to a Study at a Site, tracking screening, enrolment, active treatment, and follow-up lifecycle.'
+    }
+
+    visit = ontologyClass 'Visit' {
+      #ontology #omop #cdisc
+      description 'Scheduled or unscheduled clinical study encounter (e.g. Screening, Baseline, Follow-up) anchoring form capture.'
+    }
+
+    sourceDocument = ontologyClass 'SourceDocument' {
+      #ontology #fhir
+      description 'Clinical free-text or structured report (pathology, radiology/MRI, surgery note) stored with SHA-256 content hash.'
+    }
+
+    ecrfField = ontologyClass 'EcrfField' {
+      #ontology #cdisc #fhir
+      description 'Versioned study data element definition carrying value type, terminology binding, and CDISC ODM/CDASH/SDTM metadata.'
+    }
+
+    observation = ontologyClass 'Observation (Verified eCRF Value)' {
+      #ontology #fhir #omop #cdisc
+      description 'Human-verified clinical data point (labs, MGMT methylation, KPS, dates) linked to source document, coding, and provenance.'
+    }
+
+    condition = ontologyClass 'Condition' {
+      #ontology #fhir #omop
+      description 'Oncology diagnosis, histology, grade, and stage (mCODE PrimaryCancerCondition / ICD-O-3 / SNOMED CT).'
+    }
+
+    medicationAdmin = ontologyClass 'MedicationAdministration' {
+      #ontology #fhir #omop
+      description 'Recorded clinical treatment exposure (chemotherapy, targeted therapy, dose/cycle) rather than self-reported medication.'
+    }
+
+    procedure = ontologyClass 'Procedure' {
+      #ontology #fhir #omop
+      description 'Clinical intervention such as surgical resection or biopsy linked to study visits and specimens.'
+    }
+
+    specimen = ontologyClass 'Specimen' {
+      #ontology #fhir #omop
+      description 'Biological sample (tumour tissue, biobank material) linked to pathology documents and biomarker observations.'
+    }
+
+    // AI Extraction & Human Verification Concepts
+    extractionRun = ontologyAi 'ExtractionRun' {
+      #ontology #ai
+      description 'Tracked execution of an AI provider (ollama or rules) over a participant or document with pinned model and prompt SHA-256 version.'
+    }
+
+    aiProposal = ontologyAi 'AiProposal (Extraction)' {
+      #ontology #ai
+      description 'Untrusted candidate value or abstention produced by AI with confidence score, proposed terminology code, and review state. Never exported unverified.'
+    }
+
+    evidenceSpan = ontologyAi 'EvidenceSpan' {
+      #ontology #ai
+      description 'Exact character offset [start, end] and verbatim quote verified against SourceDocument text (HTTP 422 if mismatched).'
+    }
+
+    verificationDecision = ontologyAi 'VerificationDecision' {
+      #ontology #ai #audit
+      description 'Human review action (Accept, Correct, Reject, Defer) by Nurse or PI that gates promotion of an AiProposal into a verified Observation.'
+    }
+
+    sdv = ontologyGovernance 'SourceDataVerification (SDV)' {
+      #ontology #audit
+      description 'Monitor-only verification attesting that a verified Observation matches primary hospital source documentation.'
+    }
+
+    dataQuery = ontologyGovernance 'DataQuery' {
+      #ontology #audit
+      description 'Open or closed discrepancy query raised by PI or Monitor on a participant eCRF field.'
+    }
+
+    // Governance, Lineage & Standards Mapping
+    provenance = ontologyGovernance 'Provenance' {
+      #ontology #fhir #audit
+      description 'Mandatory lineage record capturing source document, AI model/prompt version, evidence span, and human verifier for every derived value.'
+    }
+
+    auditEvent = ontologyGovernance 'AuditEvent' {
+      #ontology #audit #security
+      description 'Append-only, SHA-256 hash-chained operational record of every creation, AI proposal, human decision, SDV, sync, and export.'
+    }
+
+    mappingSpec = ontologyGovernance 'MappingSpec' {
+      #ontology #fhir #omop #cdisc
+      description 'Semver-versioned transformation specification (T1–T7) with pinned code-system versions and explicit information-loss class (LOSSLESS, LOSSY-DOCUMENTED, UNMAPPED, UNMAPPABLE-TERM).'
+    }
+
+    // External Data Standards (D9 Canonical + Derived)
+    fhirR4Standard = ontologyStandard 'HL7 FHIR R4 (+ mCODE / Nictiz zib)' {
+      #ontology #fhir
+      description 'D9 Canonical Operational Model (DR-01): ResearchStudy, ResearchSubject, Patient, Questionnaire/Response, Observation, Condition, MedicationAdministration, Procedure, Specimen, DocumentReference, Consent, Provenance, AuditEvent.'
+    }
+
+    omopCdmStandard = ontologyStandard 'OMOP CDM (+ Oncology Ext)' {
+      #ontology #omop
+      description 'D9 Derived Observational/Federated View (T3/T6): PERSON, VISIT_OCCURRENCE, CONDITION_OCCURRENCE, MEASUREMENT, OBSERVATION, DRUG_EXPOSURE, PROCEDURE_OCCURRENCE, SPECIMEN. Never an operational input.'
+    }
+
+    cdiscStandard = ontologyStandard 'CDISC (ODM / CDASH / SDTM / ADaM)' {
+      #ontology #cdisc
+      description 'D9 Study Definition (ODM/CDASH) & Derived Regulatory Tabulation View (T5/T7: SDTM domains DM, AE, MH, LB, VS, DS, EX, TU/TR/RS; ADaM deferred to post-Phase 1).'
+    }
+
+    terminologyStandard = ontologyStandard 'Terminology Systems' {
+      #ontology #fhir #omop #cdisc
+      description 'Pinned clinical vocabularies served via FHIR terminology operations: SNOMED CT, LOINC, ICD-10, ICD-O-3, NCIt, RxNorm/ATC, HGNC/HGVS.'
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Domain Ontology Relationships
+  // ---------------------------------------------------------------------------
+  ontology.site -[sync]-> ontology.patient 'hosts pseudonymised identity (Zone Z1 key)'
+  ontology.patient -[sync]-> ontology.enrolment 'enrolled via'
+  ontology.study -[sync]-> ontology.enrolment 'includes'
+  ontology.site -[sync]-> ontology.enrolment 'participates in'
+  ontology.patient -[governs]-> ontology.consent 'grants / revokes'
+  ontology.consent -[governs]-> ontology.enrolment 'scopes permitted data use'
+
+  ontology.enrolment -[sync]-> ontology.visit 'schedules'
+  ontology.patient -[sync]-> ontology.sourceDocument 'described by'
+  ontology.visit -[sync]-> ontology.sourceDocument 'captures'
+  ontology.study -[sync]-> ontology.ecrfField 'defines versioned form items'
+
+  ontology.patient -[sync]-> ontology.condition 'diagnosed with'
+  ontology.patient -[sync]-> ontology.medicationAdmin 'receives'
+  ontology.patient -[sync]-> ontology.procedure 'undergoes'
+  ontology.procedure -[sync]-> ontology.specimen 'collects'
+  ontology.specimen -[derivedFrom]-> ontology.sourceDocument 'reported in pathology'
+
+  ontology.sourceDocument -[async]-> ontology.extractionRun 'processed by'
+  ontology.extractionRun -[aiProposal]-> ontology.aiProposal 'produces'
+  ontology.aiProposal -[sync]-> ontology.ecrfField 'targets'
+  ontology.aiProposal -[derivedFrom]-> ontology.evidenceSpan 'grounded in'
+  ontology.evidenceSpan -[derivedFrom]-> ontology.sourceDocument 'quotes exact offsets from'
+
+  ontology.verificationDecision -[governs]-> ontology.aiProposal 'Accept / Correct / Reject / Defer'
+  ontology.verificationDecision -[writes]-> ontology.observation 'promotes verified value to'
+  ontology.observation -[sync]-> ontology.ecrfField 'instantiates'
+  ontology.observation -[derivedFrom]-> ontology.sourceDocument 'derivedFrom'
+  ontology.sdv -[governs]-> ontology.observation 'verifies against primary source'
+  ontology.dataQuery -[governs]-> ontology.observation 'flags discrepancy on'
+
+  ontology.provenance -[derivedFrom]-> ontology.observation 'records lineage of'
+  ontology.provenance -[derivedFrom]-> ontology.aiProposal 'captures model & prompt version'
+  ontology.provenance -[derivedFrom]-> ontology.verificationDecision 'captures human verifier'
+  ontology.auditEvent -[audit]-> ontology.verificationDecision 'hash-chains every decision'
+  ontology.auditEvent -[audit]-> ontology.aiProposal 'hash-chains every AI proposal'
+  ontology.auditEvent -[audit]-> ontology.consent 'hash-chains consent & access events'
+
+  // D9 Standards Mappings
+  ontology.patient -[mapsTo]-> ontology.fhirR4Standard 'Patient (pseudonymised)'
+  ontology.enrolment -[mapsTo]-> ontology.fhirR4Standard 'ResearchSubject + ResearchStudy'
+  ontology.consent -[mapsTo]-> ontology.fhirR4Standard 'Consent'
+  ontology.sourceDocument -[mapsTo]-> ontology.fhirR4Standard 'DocumentReference'
+  ontology.observation -[mapsTo]-> ontology.fhirR4Standard 'Observation + QuestionnaireResponse'
+  ontology.condition -[mapsTo]-> ontology.fhirR4Standard 'Condition (mCODE PrimaryCancerCondition)'
+  ontology.medicationAdmin -[mapsTo]-> ontology.fhirR4Standard 'MedicationAdministration'
+  ontology.procedure -[mapsTo]-> ontology.fhirR4Standard 'Procedure'
+  ontology.specimen -[mapsTo]-> ontology.fhirR4Standard 'Specimen'
+  ontology.provenance -[mapsTo]-> ontology.fhirR4Standard 'Provenance (mandatory)'
+  ontology.auditEvent -[mapsTo]-> ontology.fhirR4Standard 'AuditEvent (export view)'
+
+  ontology.ecrfField -[mapsTo]-> ontology.cdiscStandard 'ODM ItemDef / CDASH / Questionnaire.item'
+  ontology.observation -[mapsTo]-> ontology.terminologyStandard 'coded with SNOMED CT / LOINC / ICD-O-3 / NCIt'
+  ontology.condition -[mapsTo]-> ontology.terminologyStandard 'coded with ICD-O-3 / SNOMED CT / ICD-10'
+
+  ontology.fhirR4Standard -[mapsTo]-> ontology.omopCdmStandard 'T3/T6 derived ETL (loss tracked; never operational input)'
+  ontology.fhirR4Standard -[mapsTo]-> ontology.cdiscStandard 'T5/T7 derived SDTM / ODM export'
+  ontology.mappingSpec -[governs]-> ontology.fhirR4Standard 'versions T1 profile & IG mappings'
+  ontology.mappingSpec -[governs]-> ontology.omopCdmStandard 'versions T3/T6 ETL & detects concept-0 loss'
+  ontology.mappingSpec -[governs]-> ontology.cdiscStandard 'versions T5/T7 ODM/SDTM derivations'
+}
+
+views {
+  view ontology_overview of ontology {
+    title 'Domain Ontology · Full Clinical Research & AI Verification Model'
+    description 'Yamicc domain concepts covering clinical trial entities, source-grounded AI verification, governance/audit lineage, and D9 standards mappings (aligned with ontology.ttl).'
+    include *
+    autoLayout TopBottom
+  }
+
+  view ontology_standards {
+    title 'Domain Ontology · D9 Canonical Model & Standards Mappings'
+    description 'Focused view of D9 DR-01: FHIR R4 as canonical operational store, CDISC ODM for study definitions, derived OMOP CDM and SDTM views, terminology bindings, and versioned MappingSpec loss controls.'
+    include
+      ontology.patient,
+      ontology.enrolment,
+      ontology.consent,
+      ontology.sourceDocument,
+      ontology.ecrfField,
+      ontology.observation,
+      ontology.condition,
+      ontology.medicationAdmin,
+      ontology.procedure,
+      ontology.specimen,
+      ontology.provenance,
+      ontology.auditEvent,
+      ontology.mappingSpec,
+      ontology.fhirR4Standard,
+      ontology.omopCdmStandard,
+      ontology.cdiscStandard,
+      ontology.terminologyStandard
+    autoLayout LeftRight
+  }
+}

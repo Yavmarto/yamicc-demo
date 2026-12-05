@@ -1,0 +1,40 @@
+---
+title: "Data Flow · 3. Consent & Access Governance"
+---
+graph LR
+  PrincipalInvestigator@{ icon: "fa:user", shape: rounded, label: "Principal Investigator (PI)" }
+  YamiccFlutterAppSessionAuth@{ shape: rectangle, label: "Session & Login" }
+  YamiccBackendApiAuthSecurity@{ shape: rectangle, label: "Auth & RBAC Security" }
+  YamiccFlutterAppApiClient@{ shape: rectangle, label: "API & SSE Client" }
+  YamiccBackendApiApiGateway@{ shape: rectangle, label: "FastAPI App & OpenAPI Contract" }
+  YamiccBackendApiFhirIngest@{ shape: rectangle, label: "FHIR Ingest & Pseudonymizer" }
+  YamiccHapiFhir@{ shape: cylinder, label: "HAPI FHIR JPA R4" }
+  YamiccPostgresDbIngestPseudoDb@{ shape: disk, label: "Ingest & Pseudonym Tables" }
+  YamiccBackendApiAuditLedger@{ shape: rectangle, label: "Hash-Chained Audit Ledger" }
+  YamiccPostgresDbAuditChainStore@{ shape: disk, label: "Append-Only Audit Chain" }
+  PrincipalInvestigator -. "`1. Signs in with role credentials (nurse 
+/ pi / monitor)`" .-> YamiccFlutterAppSessionAuth
+  YamiccFlutterAppSessionAuth -. "`2. POST /auth/login (PBKDF2 verification 
+-> HS256 JWT, 8h)`" .-> YamiccBackendApiAuthSecurity
+  YamiccFlutterAppApiClient -- "`3. Sends Bearer JWT on every API & SSE 
+request (TB1)`" --> YamiccBackendApiApiGateway
+  YamiccBackendApiApiGateway -- "`4. Enforces role permissions server-side 
+(monitor blocked from review; service 
+restricted to runs)`" --> YamiccBackendApiAuthSecurity
+  YamiccBackendApiFhirIngest -- "`5. Checks FHIR Consent scope during 
+hospital data pull`" --> YamiccHapiFhir
+  YamiccBackendApiFhirIngest -. "`6. Enforces pseudonymization boundary 
+(hospital identifiers isolated in 
+pseudonym_map)`" .-> YamiccPostgresDbIngestPseudoDb
+  YamiccBackendApiAuthSecurity -. "`7. Records actor, role, and action 
+provenance on every governed mutation`" .-> YamiccBackendApiAuditLedger
+  YamiccBackendApiAuditLedger -- "`8. Persists immutable governance trail`" --> YamiccPostgresDbAuditChainStore
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterAppSessionAuth,YamiccBackendApiAuthSecurity,YamiccFlutterAppApiClient,YamiccBackendApiApiGateway,YamiccBackendApiFhirIngest,YamiccBackendApiAuditLedger sky
+  classDef green fill:#428a4f,stroke:#2d5d39,color:#f8fafc
+  class YamiccHapiFhir green
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class YamiccPostgresDbIngestPseudoDb,YamiccPostgresDbAuditChainStore muted
+  linkStyle 0,1,5,6 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 2,3,4 stroke:#3b82f6
+  linkStyle 7 stroke:#15803d

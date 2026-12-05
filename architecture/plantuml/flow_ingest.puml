@@ -1,0 +1,93 @@
+@startuml
+title "Data Flow · 1. FHIR Ingest & Pseudonymisation"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<StudyAdmin>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppIntegrationsScreen>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppApiClient>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiFhirIngest>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<HospitalEhr>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccHapiFhir>>{
+  BackgroundColor #428a4f
+  FontColor #f8fafc
+  BorderColor #2d5d39
+}
+skinparam database<<YamiccPostgresDbIngestPseudoDb>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam database<<YamiccPostgresDbYammicOperationalDb>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccBackendApiAuditLedger>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresDbAuditChainStore>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccBackendApiAiOrchestrator>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+person "==Study / Platform Admin\n\nOperates the local/hybrid stack, seeds synthetic study definitions, monitors FHIR integration runs, and verifies platform health." <<StudyAdmin>> as StudyAdmin
+rectangle "==Integrations Screen\n<size:10>[app/lib/features/integrations/integrations_screen.dart]</size>\n\nDisplays HAPI FHIR connection status, sync run history, and triggers live FHIR R4 synchronization." <<YamiccFlutterAppIntegrationsScreen>> as YamiccFlutterAppIntegrationsScreen
+rectangle "==API & SSE Client\n<size:10>[app/lib/api/api.dart]</size>\n\nTyped REST client (Bearer JWT, camelCase JSON) and EventSource SSE subscriber for extraction run progress." <<YamiccFlutterAppApiClient>> as YamiccFlutterAppApiClient
+rectangle "==FHIR Ingest & Pseudonymizer\n<size:10>[backend/app/ingest/routes.py, sync.py, fhir.py, pseudo.py]</size>\n\nPulls Patient, DocumentReference, Observation, Condition, and Consent resources from HAPI FHIR, pseudonymizes identifiers via pseudonym_map, stores fhir_fact/source_document, and queues AI runs." <<YamiccBackendApiFhirIngest>> as YamiccBackendApiFhirIngest
+rectangle "==Hospital EHR & Clinical Systems\n\nHospital clinical source systems (e.g. ChipSoft HiX, Epic, lab, pathology, PACS). Read-only source of FHIR R4, HL7v2, CSV, and clinical documents; Yamicc never writes back to the EHR." <<HospitalEhr>> as HospitalEhr
+database "==HAPI FHIR JPA R4\n<size:10>[hapiproject/hapi · 127.0.0.1:8090/fhir (docker-compose.yml)]</size>\n\nLocal FHIR R4 server seeded by fhir-seed/load.py to simulate a hospital FHIR endpoint and receive exported QuestionnaireResponse/Observation/Provenance bundles." <<YamiccHapiFhir>> as YamiccHapiFhir
+database "==Ingest & Pseudonym Tables\n<size:10>[002_ingest.sql · fhir_sync_run, pseudonym_map, fhir_fact]</size>\n\nTracks FHIR synchronization runs, local-to-pseudonym ID mappings, and ingested FHIR clinical facts." <<YamiccPostgresDbIngestPseudoDb>> as YamiccPostgresDbIngestPseudoDb
+database "==Operational & eCRF Tables\n<size:10>[001_init.sql · study, site, app_user, participant, visit, ecrf_field, source_document, extraction_run, extraction, review_decision, ecrf_value, data_query]</size>\n\nStores study metadata, participants, visits, source documents, AI extraction runs/proposals, human review history, verified eCRF values, and data queries." <<YamiccPostgresDbYammicOperationalDb>> as YamiccPostgresDbYammicOperationalDb
+rectangle "==Hash-Chained Audit Ledger\n<size:10>[backend/app/audit.py]</size>\n\nAppends canonical JSON events under pg_advisory_xact_lock with SHA-256 chaining (prev_hash -> hash) and verifies full chain integrity via GET /audit/verify." <<YamiccBackendApiAuditLedger>> as YamiccBackendApiAuditLedger
+database "==Append-Only Audit Chain\n<size:10>[001_init.sql, 003_audit_grants.sql · audit_event + immutability trigger]</size>\n\nHash-chained audit_event table protected by PostgreSQL triggers blocking UPDATE, DELETE, and TRUNCATE, with optional off-DB head-hash anchor." <<YamiccPostgresDbAuditChainStore>> as YamiccPostgresDbAuditChainStore
+rectangle "==AI Run Queue & Span Validator\n<size:10>[backend/app/ai/routes.py, span.py, registry.py, terminology.py]</size>\n\nQueues extraction runs, serves prompt registry (extract_v1..v4) and eval metrics, and enforces HTTP 422 evidence-span matching against stored source_document text." <<YamiccBackendApiAiOrchestrator>> as YamiccBackendApiAiOrchestrator
+
+StudyAdmin .[#8D8D8D,thickness=2].> YamiccFlutterAppIntegrationsScreen : <color:#8D8D8D>1. Clicks Sync FHIR arrivals
+YamiccFlutterAppIntegrationsScreen .[#3b82f6,thickness=2].> YamiccFlutterAppApiClient : <color:#3b82f6>2. Triggers POST /integrations/fhir/sync
+YamiccFlutterAppApiClient .[#8D8D8D,thickness=2].> YamiccBackendApiFhirIngest : <color:#8D8D8D>3. Authenticated sync request (Bearer \n<color:#8D8D8D>JWT)
+HospitalEhr .[#64748b,thickness=2].> YamiccHapiFhir : <color:#64748b>4. Clinical Patient, DocumentReference, \n<color:#64748b>Observation & Condition seeded/exposed \n<color:#64748b>(read-only)
+YamiccBackendApiFhirIngest .[#3b82f6,thickness=2].> YamiccHapiFhir : <color:#3b82f6>5. Queries FHIR R4 resources (Patient, \n<color:#3b82f6>DocumentReference, Condition, \n<color:#3b82f6>Observation, Consent)
+YamiccBackendApiFhirIngest .[#8D8D8D,thickness=2].> YamiccPostgresDbIngestPseudoDb : <color:#8D8D8D>6. Maps hospital IDs -> GBM-NL-00x in \n<color:#8D8D8D>pseudonym_map & stores fhir_fact / \n<color:#8D8D8D>fhir_sync_run
+YamiccBackendApiFhirIngest .[#8D8D8D,thickness=2].> YamiccPostgresDbYammicOperationalDb : <color:#8D8D8D>7. Upserts participant & source_document \n<color:#8D8D8D>(with SHA-256 hash)
+YamiccBackendApiFhirIngest .[#AC4D39,thickness=2].> YamiccBackendApiAuditLedger : <color:#AC4D39>8. Records fhir.sync audit event
+YamiccBackendApiAuditLedger .[#15803d,thickness=2].> YamiccPostgresDbAuditChainStore : <color:#15803d>9. Appends hash-chained audit_event
+YamiccBackendApiFhirIngest .[#b45309,thickness=2].> YamiccBackendApiAiOrchestrator : <color:#b45309>10. Auto-queues extraction_run for new \n<color:#b45309>documents
+@enduml

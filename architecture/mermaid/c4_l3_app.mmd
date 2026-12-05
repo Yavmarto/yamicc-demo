@@ -1,0 +1,55 @@
+---
+title: "lib)"
+---
+graph LR
+  ResearchNurse@{ icon: "fa:user", shape: rounded, label: "Research Nurse / Coordinator" }
+  PrincipalInvestigator@{ icon: "fa:user", shape: rounded, label: "Principal Investigator (PI)" }
+  ClinicalMonitor@{ icon: "fa:user", shape: rounded, label: "Clinical Monitor (CRA)" }
+  StudyAdmin@{ icon: "fa:user", shape: rounded, label: "Study / Platform Admin" }
+  subgraph YamiccFlutterApp["`Flutter Web App`"]
+    YamiccFlutterApp.AppShell@{ shape: rectangle, label: "App Shell & Design System" }
+    YamiccFlutterApp.SessionAuth@{ shape: rectangle, label: "Session & Login" }
+    YamiccFlutterApp.DashboardScreen@{ shape: rounded, label: "Dashboard Screen" }
+    YamiccFlutterApp.ParticipantScreen@{ shape: rounded, label: "Participants & eCRF Screen" }
+    YamiccFlutterApp.ReviewWorkspace@{ shape: rounded, label: "AI Review Workspace (UI-005)" }
+    YamiccFlutterApp.AuditScreen@{ shape: rounded, label: "Audit Trail Screen" }
+    YamiccFlutterApp.IntegrationsScreen@{ shape: rounded, label: "Integrations Screen" }
+    YamiccFlutterApp.AiQualityScreen@{ shape: rounded, label: "AI Quality Screen" }
+    YamiccFlutterApp.ExportScreen@{ shape: rounded, label: "Export Screen" }
+    YamiccFlutterApp.ApiClient@{ shape: rectangle, label: "API & SSE Client" }
+  end
+  subgraph YamiccBackendApi["`FastAPI Backend API`"]
+    YamiccBackendApi.ApiGateway@{ shape: rectangle, label: "FastAPI App & OpenAPI Contract" }
+  end
+  YamiccFlutterApp.AppShell -- "`Reads role, auth
+state, and offline flag`" --> YamiccFlutterApp.SessionAuth
+  YamiccFlutterApp.AppShell -- "`Routes /`" --> YamiccFlutterApp.DashboardScreen
+  YamiccFlutterApp.AppShell -- "`Routes /participants`" --> YamiccFlutterApp.ParticipantScreen
+  YamiccFlutterApp.AppShell -- "`Routes /review`" --> YamiccFlutterApp.ReviewWorkspace
+  YamiccFlutterApp.AppShell -- "`Routes /audit`" --> YamiccFlutterApp.AuditScreen
+  YamiccFlutterApp.AppShell -- "`Routes /integrations`" --> YamiccFlutterApp.IntegrationsScreen
+  YamiccFlutterApp.AppShell -- "`Routes /ai-quality`" --> YamiccFlutterApp.AiQualityScreen
+  YamiccFlutterApp.AppShell -- "`Routes /export`" --> YamiccFlutterApp.ExportScreen
+  YamiccFlutterApp.SessionAuth -- "`POST /auth/login, GET /me`" --> YamiccFlutterApp.ApiClient
+  YamiccFlutterApp.DashboardScreen -- "`GET /studies/{id}/dashboard`" --> YamiccFlutterApp.ApiClient
+  YamiccFlutterApp.ParticipantScreen -- "`GET /participants, /ecrf,
+POST /sdv, /extract`" --> YamiccFlutterApp.ApiClient
+  YamiccFlutterApp.ReviewWorkspace -- "`GET /extractions,
+/documents, POST /decision,
+SSE /runs/{id}/events`" --> YamiccFlutterApp.ApiClient
+  YamiccFlutterApp.AuditScreen -- "`GET /audit, GET /audit/verify`" --> YamiccFlutterApp.ApiClient
+  YamiccFlutterApp.IntegrationsScreen -- "`GET /integrations, POST
+/integrations/fhir/sync`" --> YamiccFlutterApp.ApiClient
+  YamiccFlutterApp.AiQualityScreen -- "`GET /ai/providers,
+/prompts, /eval, /runs`" --> YamiccFlutterApp.ApiClient
+  YamiccFlutterApp.ExportScreen -- "`GET /export/odm, /export/fhir,
+POST /export/fhir/push`" --> YamiccFlutterApp.ApiClient
+  YamiccFlutterApp.ApiClient -- "`HTTP REST + SSE (Bearer JWT)`" --> YamiccBackendApi.ApiGateway
+  ResearchNurse -- "`Uses web workspace (:8080)`" --> YamiccFlutterApp
+  PrincipalInvestigator -- "`Uses web workspace (:8080)`" --> YamiccFlutterApp
+  ClinicalMonitor -- "`Uses web workspace
+(:8080, read-only review)`" --> YamiccFlutterApp
+  StudyAdmin -- "`Monitors integrations & AI quality`" --> YamiccFlutterApp
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterApp.AppShell,YamiccFlutterApp.SessionAuth,YamiccFlutterApp.DashboardScreen,YamiccFlutterApp.ParticipantScreen,YamiccFlutterApp.ReviewWorkspace,YamiccFlutterApp.AuditScreen,YamiccFlutterApp.IntegrationsScreen,YamiccFlutterApp.AiQualityScreen,YamiccFlutterApp.ExportScreen,YamiccFlutterApp.ApiClient,YamiccBackendApi.ApiGateway sky
+  linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20 stroke:#3b82f6

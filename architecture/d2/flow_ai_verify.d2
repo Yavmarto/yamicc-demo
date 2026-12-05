@@ -1,0 +1,54 @@
+direction: down
+
+"ResearchNurse": {
+  label: "Research Nurse / Coordinator"
+  shape: c4-person
+}
+"YamiccFlutterAppParticipantScreen": {
+  label: "Participants & eCRF Screen"
+}
+"YamiccBackendApiAiOrchestrator": {
+  label: "AI Run Queue & Span Validator"
+}
+"YamiccAiWorkerWorkerLoop": {
+  label: "Worker Polling Loop & API Client"
+}
+"YamiccBackendApiApiGateway": {
+  label: "FastAPI App & OpenAPI Contract"
+}
+"YamiccAiWorkerOllamaProvider": {
+  label: "Ollama LLM Provider"
+}
+"OllamaRuntime": {
+  label: "Local Ollama LLM Runtime"
+}
+"YamiccAiWorkerRulesProvider": {
+  label: "Deterministic Rules Provider"
+}
+"YamiccPostgresDbYammicOperationalDb": {
+  label: "Operational & eCRF Tables"
+  shape: stored_data
+}
+"YamiccBackendApiStudyReviewRouter": {
+  label: "Study, Review & Query Router"
+}
+"YamiccFlutterAppReviewWorkspace": {
+  label: "AI Review Workspace (UI-005)"
+}
+"YamiccBackendApiAuditLedger": {
+  label: "Hash-Chained Audit Ledger"
+}
+
+"ResearchNurse" -> "YamiccFlutterAppParticipantScreen": "1. Queues extraction (POST \n/participants/{pid}/extract)"
+"YamiccFlutterAppParticipantScreen" -> "YamiccBackendApiAiOrchestrator": "2. Creates queued extraction_run"
+"YamiccAiWorkerWorkerLoop" -> "YamiccBackendApiApiGateway": "3. Polls GET /runs?status=queued & reads \nsource document (service JWT, TB4)"
+"YamiccAiWorkerWorkerLoop" -> "YamiccAiWorkerOllamaProvider": "4. Runs structured extraction (prompt \nextract_v4, temp 0, confidence caps)"
+"YamiccAiWorkerOllamaProvider" -> "OllamaRuntime": "5. Local inference qwen2.5:7b-instruct \n(localhost:11434)"
+"YamiccAiWorkerWorkerLoop" -> "YamiccAiWorkerRulesProvider": "6. Automatic fallback if Ollama is \nunavailable or times out (240s)"
+"YamiccAiWorkerWorkerLoop" -> "YamiccBackendApiAiOrchestrator": "7. POST /runs/{id}/extractions \n(proposals + evidence spans)"
+"YamiccBackendApiAiOrchestrator" -> "YamiccPostgresDbYammicOperationalDb": "8. Verifies exact quote span in \nsource_document (HTTP 422 on mismatch) & \nstores proposals"
+"YamiccBackendApiStudyReviewRouter" -> "YamiccFlutterAppReviewWorkspace": "9. Streams run progress over SSE \n(/runs/{rid}/events)"
+"ResearchNurse" -> "YamiccFlutterAppReviewWorkspace": "10. Inspects highlighted span & submits \nAccept / Correct / Reject / Defer"
+"YamiccFlutterAppReviewWorkspace" -> "YamiccBackendApiStudyReviewRouter": "11. POST /extractions/{eid}/decision"
+"YamiccBackendApiStudyReviewRouter" -> "YamiccPostgresDbYammicOperationalDb": "12. Writes review_decision & updates \nverified ecrf_value in one DB \ntransaction"
+"YamiccBackendApiStudyReviewRouter" -> "YamiccBackendApiAuditLedger": "13. Logs extraction.decision + \necrf.value_set/cleared (source=human + \nAI model/prompt)"

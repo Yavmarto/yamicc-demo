@@ -1,0 +1,251 @@
+specification {
+  // ---------------------------------------------------------------------------
+  // Element kinds — C4 architecture
+  // ---------------------------------------------------------------------------
+  element actor {
+    notation 'Person / Clinical Role'
+    style {
+      shape person
+      color slate
+    }
+  }
+
+  element externalSystem {
+    notation 'External System'
+    style {
+      shape rectangle
+      color secondary
+    }
+  }
+
+  element system {
+    notation 'Software System'
+    style {
+      shape rectangle
+      color primary
+    }
+  }
+
+  element container {
+    notation 'Container'
+    style {
+      shape rectangle
+      color indigo
+    }
+  }
+
+  element webApp {
+    notation 'Web / Desktop Application'
+    style {
+      shape browser
+      color sky
+    }
+  }
+
+  element service {
+    notation 'API Service'
+    style {
+      shape rectangle
+      color blue
+    }
+  }
+
+  element worker {
+    notation 'Background / AI Worker'
+    style {
+      shape queue
+      color amber
+    }
+  }
+
+  element database {
+    notation 'Relational Database'
+    style {
+      shape storage
+      color slate
+    }
+  }
+
+  element fhirStore {
+    notation 'FHIR R4 Store'
+    style {
+      shape cylinder
+      color green
+    }
+  }
+
+  element component {
+    notation 'Code Component'
+    style {
+      shape rectangle
+      color sky
+    }
+  }
+
+  element screen {
+    notation 'UI Feature Screen'
+    style {
+      shape browser
+      color sky
+    }
+  }
+
+  element store {
+    notation 'Logical Data Store / Schema'
+    style {
+      shape storage
+      color muted
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Element kinds — Domain ontology (D9 aligned)
+  // ---------------------------------------------------------------------------
+  element ontologyClass {
+    notation 'Domain Concept (OWL Class)'
+    style {
+      shape rectangle
+      color indigo
+    }
+  }
+
+  element ontologyAi {
+    notation 'AI / Verification Concept'
+    style {
+      shape rectangle
+      color amber
+    }
+  }
+
+  element ontologyGovernance {
+    notation 'Governance / Provenance Concept'
+    style {
+      shape rectangle
+      color red
+    }
+  }
+
+  element ontologyStandard {
+    notation 'Clinical Data Standard (FHIR / OMOP / CDISC)'
+    style {
+      shape cylinder
+      color green
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Deployment node kinds
+  // ---------------------------------------------------------------------------
+  deploymentNode environment {
+    notation 'Deployment Environment'
+    style {
+      color muted
+    }
+  }
+
+  deploymentNode trustZone {
+    notation 'Trust Boundary / Data Zone'
+    style {
+      color red
+      border dashed
+    }
+  }
+
+  deploymentNode host {
+    notation 'Host Runtime'
+    style {
+      color slate
+    }
+  }
+
+  deploymentNode dockerNetwork {
+    notation 'Docker Compose Network'
+    style {
+      color indigo
+      border dashed
+    }
+  }
+
+  deploymentNode dockerContainer {
+    notation 'Docker Container'
+    style {
+      color blue
+    }
+  }
+
+  deploymentNode localProcess {
+    notation 'Local OS Process'
+    style {
+      color sky
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Tags
+  // ---------------------------------------------------------------------------
+  tag demo
+  tag reference
+  tag ai
+  tag audit
+  tag fhir
+  tag omop
+  tag cdisc
+  tag security
+  tag trust-boundary
+  tag ontology
+  tag planned
+
+  // ---------------------------------------------------------------------------
+  // Relationship kinds
+  // ---------------------------------------------------------------------------
+  relationship sync {
+    color blue
+    line solid
+  }
+
+  relationship async {
+    color amber
+    line dashed
+  }
+
+  relationship reads {
+    color slate
+    line dotted
+  }
+
+  relationship writes {
+    color green
+    line solid
+  }
+
+  relationship audit {
+    color red
+    line dashed
+  }
+
+  relationship aiProposal {
+    color amber
+    line dashed
+    head open
+  }
+
+  relationship trustBoundary {
+    color red
+    line solid
+  }
+
+  relationship mapsTo {
+    color green
+    line dashed
+  }
+
+  relationship derivedFrom {
+    color indigo
+    line dotted
+  }
+
+  relationship governs {
+    color red
+    line dashed
+  }
+}

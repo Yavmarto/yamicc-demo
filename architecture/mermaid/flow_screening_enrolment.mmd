@@ -1,0 +1,38 @@
+---
+title: "Data Flow · 2. Screening & Enrolment"
+---
+graph LR
+  ResearchNurse@{ icon: "fa:user", shape: rounded, label: "Research Nurse / Coordinator" }
+  YamiccFlutterAppDashboardScreen@{ shape: rounded, label: "Dashboard Screen" }
+  YamiccFlutterAppApiClient@{ shape: rectangle, label: "API & SSE Client" }
+  YamiccBackendApiStudyReviewRouter@{ shape: rectangle, label: "Study, Review & Query Router" }
+  YamiccPostgresDbYammicOperationalDb@{ shape: disk, label: "Operational & eCRF Tables" }
+  ClinicalMonitor@{ icon: "fa:user", shape: rounded, label: "Clinical Monitor (CRA)" }
+  YamiccFlutterAppParticipantScreen@{ shape: rounded, label: "Participants & eCRF Screen" }
+  YamiccBackendApiAuditLedger@{ shape: rectangle, label: "Hash-Chained Audit Ledger" }
+  ResearchNurse -. "`1. Opens study dashboard (enrolment vs 
+target, completeness)`" .-> YamiccFlutterAppDashboardScreen
+  YamiccFlutterAppDashboardScreen -- "`2. GET /studies/{study_id}/dashboard`" --> YamiccFlutterAppApiClient
+  YamiccFlutterAppApiClient -. "`3. Fetches SQL-computed KPIs & alerts`" .-> YamiccBackendApiStudyReviewRouter
+  YamiccBackendApiStudyReviewRouter -. "`4. Queries study, site, participant, 
+ecrf_value & data_query`" .-> YamiccPostgresDbYammicOperationalDb
+  ResearchNurse -. "`5. Opens participant record (GBM-NL-00x) 
+for screening & visit status`" .-> YamiccFlutterAppParticipantScreen
+  YamiccFlutterAppParticipantScreen -- "`6. GET /participants/{pid} & 
+/participants/{pid}/ecrf`" --> YamiccFlutterAppApiClient
+  YamiccFlutterAppApiClient -. "`7. Loads pseudonymised participant, 
+visits & eCRF state`" .-> YamiccBackendApiStudyReviewRouter
+  ClinicalMonitor -. "`8. Performs Source Data Verification 
+(SDV) on verified eCRF field`" .-> YamiccFlutterAppParticipantScreen
+  YamiccFlutterAppParticipantScreen -. "`9. POST 
+/participants/{pid}/ecrf/{field}/sdv 
+(monitor-only RBAC)`" .-> YamiccBackendApiStudyReviewRouter
+  YamiccBackendApiStudyReviewRouter -. "`10. Logs SDV verification in 
+hash-chained audit ledger`" .-> YamiccBackendApiAuditLedger
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterAppDashboardScreen,YamiccFlutterAppApiClient,YamiccBackendApiStudyReviewRouter,YamiccFlutterAppParticipantScreen,YamiccBackendApiAuditLedger sky
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class YamiccPostgresDbYammicOperationalDb muted
+  linkStyle 0,2,3,4,6,7,8 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 1,5 stroke:#3b82f6
+  linkStyle 9 stroke:#AC4D39,stroke-dasharray:8 4

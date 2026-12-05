@@ -1,0 +1,123 @@
+views {
+  // ---------------------------------------------------------------------------
+  // Dynamic View 1: FHIR Ingest & Pseudonymisation
+  // ---------------------------------------------------------------------------
+  dynamic view flow_ingest {
+    title 'Data Flow · 1. FHIR Ingest & Pseudonymisation'
+    description 'End-to-end ingestion from Hospital EHR / HAPI FHIR R4 into pseudonymised Yamicc storage, audit logging, and automatic AI extraction queueing.'
+
+    studyAdmin -> yamicc.flutterApp.integrationsScreen '1. Clicks Sync FHIR arrivals'
+    yamicc.flutterApp.integrationsScreen -> yamicc.flutterApp.apiClient '2. Triggers POST /integrations/fhir/sync'
+    yamicc.flutterApp.apiClient -> yamicc.backendApi.fhirIngest '3. Authenticated sync request (Bearer JWT)'
+    hospitalEhr -> yamicc.hapiFhir '4. Clinical Patient, DocumentReference, Observation & Condition seeded/exposed (read-only)'
+    yamicc.backendApi.fhirIngest -> yamicc.hapiFhir '5. Queries FHIR R4 resources (Patient, DocumentReference, Condition, Observation, Consent)'
+    yamicc.backendApi.fhirIngest -> yamicc.postgresDb.ingestPseudoDb '6. Maps hospital IDs -> GBM-NL-00x in pseudonym_map & stores fhir_fact / fhir_sync_run'
+    yamicc.backendApi.fhirIngest -> yamicc.postgresDb.yammicOperationalDb '7. Upserts participant & source_document (with SHA-256 hash)'
+    yamicc.backendApi.fhirIngest -> yamicc.backendApi.auditLedger '8. Records fhir.sync audit event'
+    yamicc.backendApi.auditLedger -> yamicc.postgresDb.auditChainStore '9. Appends hash-chained audit_event'
+    yamicc.backendApi.fhirIngest -> yamicc.backendApi.aiOrchestrator '10. Auto-queues extraction_run for new documents'
+
+    autoLayout LeftRight
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dynamic View 2: Screening & Enrolment
+  // ---------------------------------------------------------------------------
+  dynamic view flow_screening_enrolment {
+    title 'Data Flow · 2. Screening & Enrolment'
+    description 'How research nurses and PIs track participant screening, enrolment status, visits, eCRF completeness, and study KPIs.'
+
+    researchNurse -> yamicc.flutterApp.dashboardScreen '1. Opens study dashboard (enrolment vs target, completeness)'
+    yamicc.flutterApp.dashboardScreen -> yamicc.flutterApp.apiClient '2. GET /studies/{study_id}/dashboard'
+    yamicc.flutterApp.apiClient -> yamicc.backendApi.studyReviewRouter '3. Fetches SQL-computed KPIs & alerts'
+    yamicc.backendApi.studyReviewRouter -> yamicc.postgresDb.yammicOperationalDb '4. Queries study, site, participant, ecrf_value & data_query'
+    researchNurse -> yamicc.flutterApp.participantScreen '5. Opens participant record (GBM-NL-00x) for screening & visit status'
+    yamicc.flutterApp.participantScreen -> yamicc.flutterApp.apiClient '6. GET /participants/{pid} & /participants/{pid}/ecrf'
+    yamicc.flutterApp.apiClient -> yamicc.backendApi.studyReviewRouter '7. Loads pseudonymised participant, visits & eCRF state'
+    clinicalMonitor -> yamicc.flutterApp.participantScreen '8. Performs Source Data Verification (SDV) on verified eCRF field'
+    yamicc.flutterApp.participantScreen -> yamicc.backendApi.studyReviewRouter '9. POST /participants/{pid}/ecrf/{field}/sdv (monitor-only RBAC)'
+    yamicc.backendApi.studyReviewRouter -> yamicc.backendApi.auditLedger '10. Logs SDV verification in hash-chained audit ledger'
+
+    autoLayout LeftRight
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dynamic View 3: Consent & Access Governance
+  // ---------------------------------------------------------------------------
+  dynamic view flow_consent {
+    title 'Data Flow · 3. Consent & Access Governance'
+    description 'Authentication, server-side RBAC enforcement, and FHIR Consent / pseudonymization checks governing clinical data access and sharing.'
+
+    principalInvestigator -> yamicc.flutterApp.sessionAuth '1. Signs in with role credentials (nurse / pi / monitor)'
+    yamicc.flutterApp.sessionAuth -> yamicc.backendApi.authSecurity '2. POST /auth/login (PBKDF2 verification -> HS256 JWT, 8h)'
+    yamicc.flutterApp.apiClient -> yamicc.backendApi.apiGateway '3. Sends Bearer JWT on every API & SSE request (TB1)'
+    yamicc.backendApi.apiGateway -> yamicc.backendApi.authSecurity '4. Enforces role permissions server-side (monitor blocked from review; service restricted to runs)'
+    yamicc.backendApi.fhirIngest -> yamicc.hapiFhir '5. Checks FHIR Consent scope during hospital data pull'
+    yamicc.backendApi.fhirIngest -> yamicc.postgresDb.ingestPseudoDb '6. Enforces pseudonymization boundary (hospital identifiers isolated in pseudonym_map)'
+    yamicc.backendApi.authSecurity -> yamicc.backendApi.auditLedger '7. Records actor, role, and action provenance on every governed mutation'
+    yamicc.backendApi.auditLedger -> yamicc.postgresDb.auditChainStore '8. Persists immutable governance trail'
+
+    autoLayout LeftRight
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dynamic View 4: AI Proposal -> Human Verification (HITL UI-005)
+  // ---------------------------------------------------------------------------
+  dynamic view flow_ai_verify {
+    title 'Data Flow · 4. AI Proposal -> Human Verification (UI-005)'
+    description 'Complete HITL safety loop: queued extraction, local Ollama (or rules fallback), strict HTTP 422 span verification, SSE progress, and human Accept/Correct/Reject/Defer.'
+
+    researchNurse -> yamicc.flutterApp.participantScreen '1. Queues extraction (POST /participants/{pid}/extract)'
+    yamicc.flutterApp.participantScreen -> yamicc.backendApi.aiOrchestrator '2. Creates queued extraction_run'
+    yamicc.aiWorker.workerLoop -> yamicc.backendApi.apiGateway '3. Polls GET /runs?status=queued & reads source document (service JWT, TB4)'
+    yamicc.aiWorker.workerLoop -> yamicc.aiWorker.ollamaProvider '4. Runs structured extraction (prompt extract_v4, temp 0, confidence caps)'
+    yamicc.aiWorker.ollamaProvider -> ollamaRuntime '5. Local inference qwen2.5:7b-instruct (localhost:11434)'
+    yamicc.aiWorker.workerLoop -> yamicc.aiWorker.rulesProvider '6. Automatic fallback if Ollama is unavailable or times out (240s)'
+    yamicc.aiWorker.workerLoop -> yamicc.backendApi.aiOrchestrator '7. POST /runs/{id}/extractions (proposals + evidence spans)'
+    yamicc.backendApi.aiOrchestrator -> yamicc.postgresDb.yammicOperationalDb '8. Verifies exact quote span in source_document (HTTP 422 on mismatch) & stores proposals'
+    yamicc.backendApi.studyReviewRouter -> yamicc.flutterApp.reviewWorkspace '9. Streams run progress over SSE (/runs/{rid}/events)'
+    researchNurse -> yamicc.flutterApp.reviewWorkspace '10. Inspects highlighted span & submits Accept / Correct / Reject / Defer'
+    yamicc.flutterApp.reviewWorkspace -> yamicc.backendApi.studyReviewRouter '11. POST /extractions/{eid}/decision'
+    yamicc.backendApi.studyReviewRouter -> yamicc.postgresDb.yammicOperationalDb '12. Writes review_decision & updates verified ecrf_value in one DB transaction'
+    yamicc.backendApi.studyReviewRouter -> yamicc.backendApi.auditLedger '13. Logs extraction.decision + ecrf.value_set/cleared (source=human + AI model/prompt)'
+
+    autoLayout TopBottom
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dynamic View 5: Export CDISC ODM & FHIR R4
+  // ---------------------------------------------------------------------------
+  dynamic view flow_export {
+    title 'Data Flow · 5. Export CDISC ODM & FHIR R4'
+    description 'Verified-only export pipeline: unverified AI proposals are strictly excluded; only human-verified eCRF values are emitted as XSD-validated CDISC ODM 1.3.2 XML or FHIR R4 Bundles.'
+
+    principalInvestigator -> yamicc.flutterApp.exportScreen '1. Requests study ODM XML or participant FHIR R4 export'
+    yamicc.flutterApp.exportScreen -> yamicc.flutterApp.apiClient '2. GET /studies/{id}/export/odm or /participants/{pid}/export/fhir'
+    yamicc.flutterApp.apiClient -> yamicc.backendApi.exportEngine '3. Authenticated export request'
+    yamicc.backendApi.exportEngine -> yamicc.postgresDb.yammicOperationalDb '4. Reads verified ecrf_value, ecrf_field (CDISC OIDs) & review provenance only'
+    yamicc.backendApi.exportEngine -> externalEdc '5. Streams XSD-validated CDISC ODM 1.3.2 XML & FHIR R4 Bundle (TB6)'
+    yamicc.backendApi.exportEngine -> yamicc.hapiFhir '6. Optional POST /export/fhir/push -> QuestionnaireResponse, Observation & Provenance'
+    yamicc.backendApi.exportEngine -> yamicc.backendApi.auditLedger '7. Logs export.odm / export.fhir event with actor & timestamp'
+    yamicc.backendApi.auditLedger -> yamicc.postgresDb.auditChainStore '8. Appends hash-chained audit_event'
+
+    autoLayout LeftRight
+  }
+
+  // ---------------------------------------------------------------------------
+  // Dynamic View 6: Tamper-Evident Audit & Chain Verification
+  // ---------------------------------------------------------------------------
+  dynamic view flow_audit {
+    title 'Data Flow · 6. Tamper-Evident Audit & Chain Verification'
+    description 'Append-only SHA-256 hash-chaining under PostgreSQL advisory lock, immutability triggers, and live integrity verification by monitors or PIs.'
+
+    yamicc.backendApi.studyReviewRouter -> yamicc.backendApi.auditLedger '1. Emits mutation payload (actor, role, action, before/after, source, model, promptVersion)'
+    yamicc.backendApi.auditLedger -> yamicc.postgresDb.auditChainStore '2. Acquires pg_advisory_xact_lock, hashes prev_hash + canonical JSON -> INSERT audit_event'
+    clinicalMonitor -> yamicc.flutterApp.auditScreen '3. Opens Audit Trail & clicks Verify Chain'
+    yamicc.flutterApp.auditScreen -> yamicc.flutterApp.apiClient '4. GET /audit & GET /audit/verify'
+    yamicc.flutterApp.apiClient -> yamicc.backendApi.auditLedger '5. Requests full chain walk'
+    yamicc.backendApi.auditLedger -> yamicc.postgresDb.auditChainStore '6. Recomputes SHA-256 links from genesis (64 zeros) to headHash'
+    yamicc.backendApi.auditLedger -> yamicc.flutterApp.auditScreen '7. Returns {ok, count, brokenSeq, headHash}'
+
+    autoLayout LeftRight
+  }
+}

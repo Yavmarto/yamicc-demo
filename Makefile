@@ -18,6 +18,7 @@ export
 COMPOSE ?= docker compose
 UV ?= uv
 PY ?= python3
+LIKEC4 ?= likec4
 
 FLUTTER ?= $(shell command -v flutter 2>/dev/null)
 ifeq ($(strip $(FLUTTER)),)
@@ -43,7 +44,7 @@ LOG_DIR := ops/logs
 RUN_DIR := ops/run
 BUILD_DIR := app/build/web
 
-.PHONY: help up down seed reset backend web ai demo stop health psql fhir stage-arrivals
+.PHONY: help up down seed reset backend web ai demo stop health psql fhir stage-arrivals arch
 
 help:
 	@echo "Yammic demo platform (local only)"
@@ -60,6 +61,7 @@ help:
 	@echo "  make health    check Postgres, FHIR /fhir/metadata, backend /health, AI worker, web (STRICT=1 to require all)"
 	@echo "  make stop      stop backend + AI worker + web processes and containers"
 	@echo "  make psql      open psql on the yammic database"
+	@echo "  make arch      validate LikeC4 model and regenerate site, PNGs, Mermaid, PlantUML, D2, and JSON"
 	@echo ""
 	@echo "Logs: $(LOG_DIR)/  PIDs: $(RUN_DIR)/"
 
@@ -259,3 +261,20 @@ psql:
 
 fhir:
 	@curl -fsS $(FHIR_LOCAL)/fhir/metadata | $(PY) -m json.tool | head -40
+
+# ---------------------------------------------------------------- architecture
+arch:
+	@command -v $(LIKEC4) >/dev/null || { echo "ERROR: likec4 not found in PATH (install or add /opt/homebrew/bin)"; exit 1; }
+	@echo "== arch: validating LikeC4 sources"
+	@$(LIKEC4) validate architecture/likec4
+	@echo "== arch: building static site -> architecture/site"
+	@$(LIKEC4) build -o architecture/site architecture/likec4
+	@echo "== arch: exporting PNGs -> architecture/png"
+	@$(LIKEC4) export png -o architecture/png architecture/likec4
+	@echo "== arch: generating Mermaid, PlantUML, and D2"
+	@$(LIKEC4) gen mermaid -o architecture/mermaid architecture/likec4
+	@$(LIKEC4) gen plantuml -o architecture/plantuml architecture/likec4
+	@$(LIKEC4) gen d2 -o architecture/d2 architecture/likec4
+	@echo "== arch: exporting model JSON -> architecture/model.json"
+	@$(LIKEC4) export json -o architecture/model.json architecture/likec4
+	@echo "== arch: done (14 views exported: 13 named + auto index)"

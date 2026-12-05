@@ -1,0 +1,451 @@
+@prefix yamicc: <https://yamicc.example.org/ontology#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:<http://purl.org/dc/terms/> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix fhir:   <http://hl7.org/fhir/> .
+@prefix omop:   <https://ohdsi.github.io/CommonDataModel/> .
+@prefix cdisc:  <https://www.cdisc.org/standards#> .
+
+# =============================================================================
+# Ontology Metadata
+# =============================================================================
+
+<https://yamicc.example.org/ontology>
+    a owl:Ontology ;
+    dcterms:title "Yamicc Clinical Research Domain Ontology"@en ;
+    dcterms:description "Domain concepts, AI-assisted verification semantics, tamper-evident governance lineage, and D9 canonical-to-derived standards alignments (FHIR R4 canonical, OMOP CDM derived, CDISC ODM/SDTM) for the Yamicc clinical research platform."@en ;
+    dcterms:source "architecture/likec4/ontology.c4, deliverables/D9_canonical_model_standards.md, deliverables/backend_architecture.md" ;
+    owl:versionInfo "0.1.0" .
+
+# =============================================================================
+# Classes — Core Clinical & Trial Concepts
+# =============================================================================
+
+yamicc:Patient
+    a owl:Class ;
+    rdfs:label "Patient"@en ;
+    rdfs:comment "Pseudonymised individual receiving care (e.g. GBM-NL-00x). Direct identifiers remain inside the hospital node (Zone Z1)."@en ;
+    skos:exactMatch fhir:Patient ;
+    skos:closeMatch omop:PERSON .
+
+yamicc:Site
+    a owl:Class ;
+    rdfs:label "Site"@en ;
+    rdfs:comment "Participating clinical institution or hospital node (e.g. Erasmus MC, UMC Utrecht, Amsterdam UMC)."@en ;
+    skos:closeMatch fhir:Organization , omop:CARE_SITE .
+
+yamicc:Study
+    a owl:Class ;
+    rdfs:label "Study"@en ;
+    rdfs:comment "Clinical research protocol or registry study with versioned ODM-shaped form definitions, milestones, and target enrolment."@en ;
+    skos:exactMatch fhir:ResearchStudy ;
+    skos:closeMatch cdisc:ODM_Study .
+
+yamicc:Consent
+    a owl:Class ;
+    rdfs:label "Consent"@en ;
+    rdfs:comment "Granular, revocable participant permission governing data sharing, purpose, and institutional access (enforced by policy engine)."@en ;
+    skos:exactMatch fhir:Consent .
+
+yamicc:Enrolment
+    a owl:Class ;
+    rdfs:label "Enrolment (ResearchSubject)"@en ;
+    rdfs:comment "Association linking a Patient to a Study at a Site, tracking screening, enrolment, active treatment, and follow-up lifecycle."@en ;
+    skos:exactMatch fhir:ResearchSubject .
+
+yamicc:Visit
+    a owl:Class ;
+    rdfs:label "Visit"@en ;
+    rdfs:comment "Scheduled or unscheduled clinical study encounter (e.g. Screening, Baseline, Follow-up) anchoring form capture."@en ;
+    skos:closeMatch fhir:Encounter , omop:VISIT_OCCURRENCE , cdisc:ODM_StudyEvent .
+
+yamicc:SourceDocument
+    a owl:Class ;
+    rdfs:label "SourceDocument"@en ;
+    rdfs:comment "Clinical free-text or structured report (pathology, radiology/MRI, surgery note) stored with SHA-256 content hash."@en ;
+    skos:exactMatch fhir:DocumentReference ;
+    skos:closeMatch omop:NOTE .
+
+yamicc:EcrfField
+    a owl:Class ;
+    rdfs:label "EcrfField"@en ;
+    rdfs:comment "Versioned study data element definition carrying value type, terminology binding, and CDISC ODM/CDASH/SDTM metadata."@en ;
+    skos:closeMatch cdisc:ODM_ItemDef , fhir:QuestionnaireItem .
+
+yamicc:Observation
+    a owl:Class ;
+    rdfs:label "Observation (Verified eCRF Value)"@en ;
+    rdfs:comment "Human-verified clinical data point (labs, MGMT methylation, KPS, dates) linked to source document, coding, and provenance."@en ;
+    skos:exactMatch fhir:Observation ;
+    skos:closeMatch fhir:QuestionnaireResponse , omop:MEASUREMENT , omop:OBSERVATION , cdisc:SDTM_Domain .
+
+yamicc:Condition
+    a owl:Class ;
+    rdfs:label "Condition"@en ;
+    rdfs:comment "Oncology diagnosis, histology, grade, and stage (mCODE PrimaryCancerCondition / ICD-O-3 / SNOMED CT)."@en ;
+    skos:exactMatch fhir:Condition ;
+    skos:closeMatch omop:CONDITION_OCCURRENCE .
+
+yamicc:MedicationAdministration
+    a owl:Class ;
+    rdfs:label "MedicationAdministration"@en ;
+    rdfs:comment "Recorded clinical treatment exposure (chemotherapy, targeted therapy, dose/cycle) rather than self-reported medication."@en ;
+    skos:exactMatch fhir:MedicationAdministration ;
+    skos:closeMatch omop:DRUG_EXPOSURE .
+
+yamicc:Procedure
+    a owl:Class ;
+    rdfs:label "Procedure"@en ;
+    rdfs:comment "Clinical intervention such as surgical resection or biopsy linked to study visits and specimens."@en ;
+    skos:exactMatch fhir:Procedure ;
+    skos:closeMatch omop:PROCEDURE_OCCURRENCE .
+
+yamicc:Specimen
+    a owl:Class ;
+    rdfs:label "Specimen"@en ;
+    rdfs:comment "Biological sample (tumour tissue, biobank material) linked to pathology documents and biomarker observations."@en ;
+    skos:exactMatch fhir:Specimen ;
+    skos:closeMatch omop:SPECIMEN .
+
+# =============================================================================
+# Classes — AI Extraction & Human Verification
+# =============================================================================
+
+yamicc:ExtractionRun
+    a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "ExtractionRun"@en ;
+    rdfs:comment "Tracked execution of an AI provider (ollama or rules) over a participant or document with pinned model and prompt SHA-256 version."@en .
+
+yamicc:AiProposal
+    a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "AiProposal (Extraction)"@en ;
+    rdfs:comment "Untrusted candidate value or abstention produced by AI with confidence score, proposed terminology code, and review state. Never exported unverified."@en .
+
+yamicc:EvidenceSpan
+    a owl:Class ;
+    rdfs:label "EvidenceSpan"@en ;
+    rdfs:comment "Exact character offset [start, end] and verbatim quote verified against SourceDocument text (HTTP 422 if mismatched)."@en .
+
+yamicc:VerificationDecision
+    a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "VerificationDecision"@en ;
+    rdfs:comment "Human review action (Accept, Correct, Reject, Defer) by Nurse or PI that gates promotion of an AiProposal into a verified Observation."@en .
+
+yamicc:SourceDataVerification
+    a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "SourceDataVerification (SDV)"@en ;
+    rdfs:comment "Monitor-only verification attesting that a verified Observation matches primary hospital source documentation."@en .
+
+yamicc:DataQuery
+    a owl:Class ;
+    rdfs:label "DataQuery"@en ;
+    rdfs:comment "Open or closed discrepancy query raised by PI or Monitor on a participant eCRF field."@en .
+
+# =============================================================================
+# Classes — Governance, Lineage & Standards Mapping
+# =============================================================================
+
+yamicc:Provenance
+    a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Provenance"@en ;
+    rdfs:comment "Mandatory lineage record capturing source document, AI model/prompt version, evidence span, and human verifier for every derived value."@en ;
+    skos:exactMatch fhir:Provenance .
+
+yamicc:AuditEvent
+    a owl:Class ;
+    rdfs:label "AuditEvent"@en ;
+    rdfs:comment "Append-only, SHA-256 hash-chained operational record of every creation, AI proposal, human decision, SDV, sync, and export."@en ;
+    skos:exactMatch fhir:AuditEvent .
+
+yamicc:MappingSpec
+    a owl:Class ;
+    rdfs:label "MappingSpec"@en ;
+    rdfs:comment "Semver-versioned transformation specification (T1-T7) with pinned code-system versions and explicit information-loss class (LOSSLESS, LOSSY-DOCUMENTED, UNMAPPED, UNMAPPABLE-TERM)."@en .
+
+yamicc:DataStandard
+    a owl:Class ;
+    rdfs:label "DataStandard"@en ;
+    rdfs:comment "External clinical data or terminology standard aligned with D9."@en .
+
+yamicc:FhirR4Standard
+    a yamicc:DataStandard ;
+    rdfs:label "HL7 FHIR R4 (+ mCODE / Nictiz zib)"@en ;
+    rdfs:comment "D9 Canonical Operational Model (DR-01)."@en .
+
+yamicc:OmopCdmStandard
+    a yamicc:DataStandard ;
+    rdfs:label "OMOP CDM (+ Oncology Extension)"@en ;
+    rdfs:comment "D9 Derived Observational/Federated View (T3/T6). Never an operational input."@en .
+
+yamicc:CdiscStandard
+    a yamicc:DataStandard ;
+    rdfs:label "CDISC (ODM / CDASH / SDTM / ADaM)"@en ;
+    rdfs:comment "D9 Study Definition (ODM/CDASH) and Derived Regulatory Tabulation View (T5/T7)."@en .
+
+yamicc:TerminologyStandard
+    a yamicc:DataStandard ;
+    rdfs:label "Terminology Systems"@en ;
+    rdfs:comment "SNOMED CT, LOINC, ICD-10, ICD-O-3, NCIt, RxNorm/ATC, HGNC/HGVS."@en .
+
+# =============================================================================
+# Object Properties — Domain Relations
+# =============================================================================
+
+yamicc:hostsPatient
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Site ;
+    rdfs:range yamicc:Patient ;
+    rdfs:label "hosts pseudonymised identity"@en .
+
+yamicc:enrolledVia
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Patient ;
+    rdfs:range yamicc:Enrolment ;
+    rdfs:label "enrolled via"@en .
+
+yamicc:includesEnrolment
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Study ;
+    rdfs:range yamicc:Enrolment ;
+    rdfs:label "includes enrolment"@en .
+
+yamicc:siteParticipatesIn
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Site ;
+    rdfs:range yamicc:Enrolment ;
+    rdfs:label "participates in"@en .
+
+yamicc:grantsConsent
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Patient ;
+    rdfs:range yamicc:Consent ;
+    rdfs:label "grants or revokes consent"@en .
+
+yamicc:scopesEnrolment
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Consent ;
+    rdfs:range yamicc:Enrolment ;
+    rdfs:label "scopes permitted data use"@en .
+
+yamicc:schedulesVisit
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Enrolment ;
+    rdfs:range yamicc:Visit ;
+    rdfs:label "schedules visit"@en .
+
+yamicc:describedByDocument
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Patient ;
+    rdfs:range yamicc:SourceDocument ;
+    rdfs:label "described by source document"@en .
+
+yamicc:capturesDocument
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Visit ;
+    rdfs:range yamicc:SourceDocument ;
+    rdfs:label "captures document"@en .
+
+yamicc:definesEcrfField
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Study ;
+    rdfs:range yamicc:EcrfField ;
+    rdfs:label "defines versioned form items"@en .
+
+yamicc:diagnosedWith
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Patient ;
+    rdfs:range yamicc:Condition ;
+    rdfs:label "diagnosed with"@en .
+
+yamicc:receivesMedication
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Patient ;
+    rdfs:range yamicc:MedicationAdministration ;
+    rdfs:label "receives medication"@en .
+
+yamicc:undergoesProcedure
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Patient ;
+    rdfs:range yamicc:Procedure ;
+    rdfs:label "undergoes procedure"@en .
+
+yamicc:collectsSpecimen
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Procedure ;
+    rdfs:range yamicc:Specimen ;
+    rdfs:label "collects specimen"@en .
+
+yamicc:reportedInDocument
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Specimen ;
+    rdfs:range yamicc:SourceDocument ;
+    rdfs:label "reported in pathology document"@en .
+
+yamicc:processedByRun
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:SourceDocument ;
+    rdfs:range yamicc:ExtractionRun ;
+    rdfs:label "processed by extraction run"@en .
+
+yamicc:producesProposal
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:ExtractionRun ;
+    rdfs:range yamicc:AiProposal ;
+    rdfs:label "produces AI proposal"@en .
+
+yamicc:targetsField
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:AiProposal ;
+    rdfs:range yamicc:EcrfField ;
+    rdfs:label "targets eCRF field"@en .
+
+yamicc:groundedInSpan
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:AiProposal ;
+    rdfs:range yamicc:EvidenceSpan ;
+    rdfs:label "grounded in evidence span"@en .
+
+yamicc:quotesDocument
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:EvidenceSpan ;
+    rdfs:range yamicc:SourceDocument ;
+    rdfs:label "quotes exact character offsets from"@en .
+
+yamicc:evaluatesProposal
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:VerificationDecision ;
+    rdfs:range yamicc:AiProposal ;
+    rdfs:label "evaluates AI proposal (Accept/Correct/Reject/Defer)"@en .
+
+yamicc:promotesToObservation
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:VerificationDecision ;
+    rdfs:range yamicc:Observation ;
+    rdfs:label "promotes verified value to observation"@en .
+
+yamicc:instantiatesField
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Observation ;
+    rdfs:range yamicc:EcrfField ;
+    rdfs:label "instantiates eCRF field"@en .
+
+yamicc:derivedFromDocument
+    a owl:ObjectProperty ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:domain yamicc:Observation ;
+    rdfs:range yamicc:SourceDocument ;
+    rdfs:label "derived from source document"@en .
+
+yamicc:verifiesObservation
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:SourceDataVerification ;
+    rdfs:range yamicc:Observation ;
+    rdfs:label "verifies against primary source"@en .
+
+yamicc:flagsObservation
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:DataQuery ;
+    rdfs:range yamicc:Observation ;
+    rdfs:label "flags discrepancy on observation"@en .
+
+yamicc:recordsLineageOf
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Provenance ;
+    rdfs:range yamicc:Observation ;
+    rdfs:label "records lineage of observation"@en .
+
+yamicc:capturesProposal
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Provenance ;
+    rdfs:range yamicc:AiProposal ;
+    rdfs:label "captures AI proposal model and prompt version"@en .
+
+yamicc:capturesDecision
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:Provenance ;
+    rdfs:range yamicc:VerificationDecision ;
+    rdfs:label "captures human verification decision"@en .
+
+yamicc:auditsEntity
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:AuditEvent ;
+    rdfs:range owl:Thing ;
+    rdfs:label "hash-chains operational event for entity"@en .
+
+yamicc:mapsToStandard
+    a owl:ObjectProperty ;
+    rdfs:domain owl:Thing ;
+    rdfs:range yamicc:DataStandard ;
+    rdfs:label "maps to clinical data standard"@en .
+
+yamicc:governsMapping
+    a owl:ObjectProperty ;
+    rdfs:domain yamicc:MappingSpec ;
+    rdfs:range yamicc:DataStandard ;
+    rdfs:label "versions and governs standard transformation"@en .
+
+# =============================================================================
+# Datatype Properties — Key Attributes
+# =============================================================================
+
+yamicc:pseudonymId
+    a owl:DatatypeProperty ;
+    rdfs:domain yamicc:Patient ;
+    rdfs:range xsd:string ;
+    rdfs:label "pseudonym ID (e.g. GBM-NL-001)"@en .
+
+yamicc:documentSha256
+    a owl:DatatypeProperty ;
+    rdfs:domain yamicc:SourceDocument ;
+    rdfs:range xsd:string ;
+    rdfs:label "SHA-256 content hash"@en .
+
+yamicc:spanStart
+    a owl:DatatypeProperty ;
+    rdfs:domain yamicc:EvidenceSpan ;
+    rdfs:range xsd:nonNegativeInteger .
+
+yamicc:spanEnd
+    a owl:DatatypeProperty ;
+    rdfs:domain yamicc:EvidenceSpan ;
+    rdfs:range xsd:nonNegativeInteger .
+
+yamicc:confidenceScore
+    a owl:DatatypeProperty ;
+    rdfs:domain yamicc:AiProposal ;
+    rdfs:range xsd:decimal .
+
+yamicc:modelId
+    a owl:DatatypeProperty ;
+    rdfs:domain yamicc:ExtractionRun ;
+    rdfs:range xsd:string .
+
+yamicc:promptVersion
+    a owl:DatatypeProperty ;
+    rdfs:domain yamicc:ExtractionRun ;
+    rdfs:range xsd:string .
+
+yamicc:prevHash
+    a owl:DatatypeProperty ;
+    rdfs:domain yamicc:AuditEvent ;
+    rdfs:range xsd:string .
+
+yamicc:eventHash
+    a owl:DatatypeProperty ;
+    rdfs:domain yamicc:AuditEvent ;
+    rdfs:range xsd:string .
+
+yamicc:lossClass
+    a owl:DatatypeProperty ;
+    rdfs:domain yamicc:MappingSpec ;
+    rdfs:range xsd:string ;
+    rdfs:comment "One of LOSSLESS, LOSSY-DOCUMENTED, UNMAPPED, UNMAPPABLE-TERM (D9 §6)."@en .

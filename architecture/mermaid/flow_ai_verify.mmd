@@ -1,0 +1,53 @@
+---
+title: "Data Flow · 4. AI Proposal -> Human Verification (UI-005)"
+---
+graph TB
+  ResearchNurse@{ icon: "fa:user", shape: rounded, label: "Research Nurse / Coordinator" }
+  YamiccFlutterAppParticipantScreen@{ shape: rounded, label: "Participants & eCRF Screen" }
+  YamiccBackendApiAiOrchestrator@{ shape: rectangle, label: "AI Run Queue & Span Validator" }
+  YamiccAiWorkerWorkerLoop@{ shape: rectangle, label: "Worker Polling Loop & API Client" }
+  YamiccBackendApiApiGateway@{ shape: rectangle, label: "FastAPI App & OpenAPI Contract" }
+  YamiccAiWorkerOllamaProvider@{ shape: rectangle, label: "Ollama LLM Provider" }
+  OllamaRuntime@{ shape: rectangle, label: "Local Ollama LLM Runtime" }
+  YamiccAiWorkerRulesProvider@{ shape: rectangle, label: "Deterministic Rules Provider" }
+  YamiccPostgresDbYammicOperationalDb@{ shape: disk, label: "Operational & eCRF Tables" }
+  YamiccBackendApiStudyReviewRouter@{ shape: rectangle, label: "Study, Review & Query Router" }
+  YamiccFlutterAppReviewWorkspace@{ shape: rounded, label: "AI Review Workspace (UI-005)" }
+  YamiccBackendApiAuditLedger@{ shape: rectangle, label: "Hash-Chained Audit Ledger" }
+  ResearchNurse -. "`1. Queues extraction (POST 
+/participants/{pid}/extract)`" .-> YamiccFlutterAppParticipantScreen
+  YamiccFlutterAppParticipantScreen -. "`2. Creates queued extraction_run`" .-> YamiccBackendApiAiOrchestrator
+  YamiccAiWorkerWorkerLoop -. "`3. Polls GET /runs?status=queued & reads 
+source document (service JWT, TB4)`" .-> YamiccBackendApiApiGateway
+  YamiccAiWorkerWorkerLoop -- "`4. Runs structured extraction (prompt 
+extract_v4, temp 0, confidence caps)`" --> YamiccAiWorkerOllamaProvider
+  YamiccAiWorkerOllamaProvider -. "`5. Local inference qwen2.5:7b-instruct 
+(localhost:11434)`" .-> OllamaRuntime
+  YamiccAiWorkerWorkerLoop -- "`6. Automatic fallback if Ollama is 
+unavailable or times out (240s)`" --> YamiccAiWorkerRulesProvider
+  YamiccAiWorkerWorkerLoop -. "`7. POST /runs/{id}/extractions 
+(proposals + evidence spans)`" .-> YamiccBackendApiAiOrchestrator
+  YamiccBackendApiAiOrchestrator -. "`8. Verifies exact quote span in 
+source_document (HTTP 422 on mismatch) & 
+stores proposals`" .-> YamiccPostgresDbYammicOperationalDb
+  YamiccBackendApiStudyReviewRouter -. "`9. Streams run progress over SSE 
+(/runs/{rid}/events)`" .-> YamiccFlutterAppReviewWorkspace
+  ResearchNurse -. "`10. Inspects highlighted span & submits 
+Accept / Correct / Reject / Defer`" .-> YamiccFlutterAppReviewWorkspace
+  YamiccFlutterAppReviewWorkspace -. "`11. POST /extractions/{eid}/decision`" .-> YamiccBackendApiStudyReviewRouter
+  YamiccBackendApiStudyReviewRouter -. "`12. Writes review_decision & updates 
+verified ecrf_value in one DB 
+transaction`" .-> YamiccPostgresDbYammicOperationalDb
+  YamiccBackendApiStudyReviewRouter -. "`13. Logs extraction.decision + 
+ecrf.value_set/cleared (source=human + 
+AI model/prompt)`" .-> YamiccBackendApiAuditLedger
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterAppParticipantScreen,YamiccBackendApiAiOrchestrator,YamiccAiWorkerWorkerLoop,YamiccBackendApiApiGateway,YamiccAiWorkerOllamaProvider,YamiccAiWorkerRulesProvider,YamiccBackendApiStudyReviewRouter,YamiccFlutterAppReviewWorkspace,YamiccBackendApiAuditLedger sky
+  classDef secondary fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class OllamaRuntime secondary
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class YamiccPostgresDbYammicOperationalDb muted
+  linkStyle 0,1,6,7,8,9,10,11 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 2,4 stroke:#b45309,stroke-dasharray:8 4
+  linkStyle 3,5 stroke:#3b82f6
+  linkStyle 12 stroke:#AC4D39,stroke-dasharray:8 4

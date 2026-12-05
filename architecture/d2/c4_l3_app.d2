@@ -1,0 +1,81 @@
+direction: right
+
+"ResearchNurse": {
+  label: "Research Nurse / Coordinator"
+  shape: c4-person
+}
+"PrincipalInvestigator": {
+  label: "Principal Investigator (PI)"
+  shape: c4-person
+}
+"ClinicalMonitor": {
+  label: "Clinical Monitor (CRA)"
+  shape: c4-person
+}
+"StudyAdmin": {
+  label: "Study / Platform Admin"
+  shape: c4-person
+}
+"YamiccFlutterApp": {
+  label: "Flutter Web App"
+
+  "AppShell": {
+    label: "App Shell & Design System"
+  }
+  "SessionAuth": {
+    label: "Session & Login"
+  }
+  "DashboardScreen": {
+    label: "Dashboard Screen"
+  }
+  "ParticipantScreen": {
+    label: "Participants & eCRF Screen"
+  }
+  "ReviewWorkspace": {
+    label: "AI Review Workspace (UI-005)"
+  }
+  "AuditScreen": {
+    label: "Audit Trail Screen"
+  }
+  "IntegrationsScreen": {
+    label: "Integrations Screen"
+  }
+  "AiQualityScreen": {
+    label: "AI Quality Screen"
+  }
+  "ExportScreen": {
+    label: "Export Screen"
+  }
+  "ApiClient": {
+    label: "API & SSE Client"
+  }
+}
+"YamiccBackendApi": {
+  label: "FastAPI Backend API"
+
+  "ApiGateway": {
+    label: "FastAPI App & OpenAPI Contract"
+  }
+}
+
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."SessionAuth": "Reads role, auth\nstate, and offline flag"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."DashboardScreen": "Routes /"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."ParticipantScreen": "Routes /participants"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."ReviewWorkspace": "Routes /review"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."AuditScreen": "Routes /audit"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."IntegrationsScreen": "Routes /integrations"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."AiQualityScreen": "Routes /ai-quality"
+"YamiccFlutterApp"."AppShell" -> "YamiccFlutterApp"."ExportScreen": "Routes /export"
+"YamiccFlutterApp"."SessionAuth" -> "YamiccFlutterApp"."ApiClient": "POST /auth/login, GET /me"
+"YamiccFlutterApp"."DashboardScreen" -> "YamiccFlutterApp"."ApiClient": "GET /studies/{id}/dashboard"
+"YamiccFlutterApp"."ParticipantScreen" -> "YamiccFlutterApp"."ApiClient": "GET /participants, /ecrf,\nPOST /sdv, /extract"
+"YamiccFlutterApp"."ReviewWorkspace" -> "YamiccFlutterApp"."ApiClient": "GET /extractions,\n/documents, POST /decision,\nSSE /runs/{id}/events"
+"YamiccFlutterApp"."AuditScreen" -> "YamiccFlutterApp"."ApiClient": "GET /audit, GET /audit/verify"
+"YamiccFlutterApp"."IntegrationsScreen" -> "YamiccFlutterApp"."ApiClient": "GET /integrations, POST\n/integrations/fhir/sync"
+"YamiccFlutterApp"."AiQualityScreen" -> "YamiccFlutterApp"."ApiClient": "GET /ai/providers,\n/prompts, /eval, /runs"
+"YamiccFlutterApp"."ExportScreen" -> "YamiccFlutterApp"."ApiClient": "GET /export/odm, /export/fhir,\nPOST /export/fhir/push"
+"YamiccFlutterApp"."ApiClient" -> "YamiccBackendApi"."ApiGateway": "HTTP REST + SSE (Bearer JWT)"
+"ResearchNurse" -> "YamiccFlutterApp": "Uses web workspace (:8080)"
+"PrincipalInvestigator" -> "YamiccFlutterApp": "Uses web workspace (:8080)"
+"ClinicalMonitor" -> "YamiccFlutterApp": "Uses web workspace\n(:8080, read-only review)"
+"StudyAdmin" -> "YamiccFlutterApp": "Monitors integrations & AI quality"

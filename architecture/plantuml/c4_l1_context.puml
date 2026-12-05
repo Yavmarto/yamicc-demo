@@ -1,0 +1,79 @@
+@startuml
+title "C4 Level 1 · System Context"
+top to bottom direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<ResearchNurse>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<PrincipalInvestigator>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<ClinicalMonitor>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam person<<StudyAdmin>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<HospitalEhr>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<Yamicc>>{
+  BackgroundColor #3b82f6
+  FontColor #eff6ff
+  BorderColor #2563eb
+}
+skinparam rectangle<<OllamaRuntime>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<ExternalEdc>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<TerminologySources>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+person "==Research Nurse / Coordinator\n\nReviews AI proposals in UI-005 (Accept, Correct, Reject, Defer), manages participant screening/enrolment, triggers FHIR sync and AI runs, closes queries, and exports verified data." <<ResearchNurse>> as ResearchNurse
+person "==Principal Investigator (PI)\n\nOversees study KPIs and enrolment, reviews AI proposals, opens and closes data queries, inspects audit trail verification, and exports verified datasets." <<PrincipalInvestigator>> as PrincipalInvestigator
+person "==Clinical Monitor (CRA)\n\nPerforms source data verification (SDV), opens and closes data queries, and inspects the hash-chained audit trail. Read-only for AI proposal review." <<ClinicalMonitor>> as ClinicalMonitor
+person "==Study / Platform Admin\n\nOperates the local/hybrid stack, seeds synthetic study definitions, monitors FHIR integration runs, and verifies platform health." <<StudyAdmin>> as StudyAdmin
+rectangle "==Hospital EHR & Clinical Systems\n\nHospital clinical source systems (e.g. ChipSoft HiX, Epic, lab, pathology, PACS). Read-only source of FHIR R4, HL7v2, CSV, and clinical documents; Yamicc never writes back to the EHR." <<HospitalEhr>> as HospitalEhr
+rectangle "==Yamicc Clinical Research Platform\n\nAI-native clinical oncology research data platform (Demo v3). Combines FHIR R4 ingestion, pseudonymization, source-grounded AI extraction with human verification (UI-005), tamper-evident hash-chained audit, and verified-only CDISC ODM / FHIR R4 export." <<Yamicc>> as Yamicc
+rectangle "==Local Ollama LLM Runtime\n<size:10>[Ollama · localhost:11434 · qwen2.5:7b-instruct]</size>\n\nLocal open-weight LLM server running on-machine with JSON-schema constrained output (temperature 0, seed 42). Zero external network egress." <<OllamaRuntime>> as OllamaRuntime
+rectangle "==Sponsor / External EDC\n\nExternal clinical trial EDC or sponsor repository (e.g. REDCap, OpenClinica, Castor, LogiqSuite) receiving verified CDISC ODM 1.3.2 XML and FHIR R4 Bundles." <<ExternalEdc>> as ExternalEdc
+rectangle "==Standard Terminologies\n\nClinical coding systems referenced in eCRF fields and mappings: SNOMED CT, LOINC, ICD-10, ICD-O-3, NCIt, RxNorm/ATC, HGNC/HGVS." <<TerminologySources>> as TerminologySources
+
+ResearchNurse .[#3b82f6,thickness=2].> Yamicc : <color:#3b82f6>Reviews AI proposals,\n<color:#3b82f6>manages participants,\n<color:#3b82f6>triggers sync & exports
+PrincipalInvestigator .[#3b82f6,thickness=2].> Yamicc : <color:#3b82f6>Oversees study KPIs,\n<color:#3b82f6>reviews proposals, opens\n<color:#3b82f6>queries, exports data
+ClinicalMonitor .[#3b82f6,thickness=2].> Yamicc : <color:#3b82f6>Performs SDV, manages\n<color:#3b82f6>queries, verifies audit\n<color:#3b82f6>chain (read-only review)
+StudyAdmin .[#3b82f6,thickness=2].> Yamicc : <color:#3b82f6>Operates stack, seeds studies,\n<color:#3b82f6>monitors FHIR integrations
+HospitalEhr .[#64748b,thickness=2].> Yamicc : <color:#64748b>Provides clinical records\n<color:#64748b>& documents (FHIR R4 /\n<color:#64748b>HL7v2 / CSV, read-only)
+Yamicc .[#b45309,thickness=2].> OllamaRuntime : <color:#b45309>Requests local structured\n<color:#b45309>extraction (no external egress)
+Yamicc .[#15803d,thickness=2].> ExternalEdc : <color:#15803d>Exports verified CDISC ODM\n<color:#15803d>XML & FHIR R4 Bundles
+Yamicc .[#64748b,thickness=2].> TerminologySources : <color:#64748b>Validates and maps coded\n<color:#64748b>clinical values (SNOMED,\n<color:#64748b>LOINC, ICD-O-3, NCIt)
+@enduml

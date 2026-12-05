@@ -1,0 +1,82 @@
+views {
+  // ---------------------------------------------------------------------------
+  // C4 Level 1 — System Context
+  // ---------------------------------------------------------------------------
+  view c4_l1_context {
+    title 'C4 Level 1 · System Context'
+    description 'Yamicc Clinical Research Platform (Demo v3) in its clinical research ecosystem: clinical actors, read-only Hospital EHR sources, local Ollama LLM runtime, Sponsor/External EDC, and standard terminologies.'
+    include
+      researchNurse,
+      principalInvestigator,
+      clinicalMonitor,
+      studyAdmin,
+      yamicc,
+      hospitalEhr,
+      ollamaRuntime,
+      externalEdc,
+      terminologySources
+    autoLayout TopBottom
+  }
+
+  // ---------------------------------------------------------------------------
+  // C4 Level 2 — Containers
+  // ---------------------------------------------------------------------------
+  view c4_l2_containers of yamicc {
+    title 'C4 Level 2 · Containers'
+    description 'Runtime containers of the Yamicc platform (Flutter Web App, FastAPI Backend API, isolated AI Extraction Worker, PostgreSQL 16, and HAPI FHIR JPA R4) plus actors and external systems.'
+    include *
+    include
+      researchNurse,
+      principalInvestigator,
+      clinicalMonitor,
+      studyAdmin,
+      hospitalEhr,
+      ollamaRuntime,
+      externalEdc,
+      terminologySources
+    autoLayout TopBottom
+  }
+
+  // ---------------------------------------------------------------------------
+  // C4 Level 3 — FastAPI Backend Components
+  // ---------------------------------------------------------------------------
+  view c4_l3_backend of yamicc.backendApi {
+    title 'C4 Level 3 · Backend API Components (backend/app)'
+    description 'Internal FastAPI routers and services derived from backend/app: OpenAPI gateway, PBKDF2/JWT RBAC, study/review/SDV/query router, AI run queue & HTTP 422 span validator, FHIR ingest & pseudonymizer, ODM/FHIR export engine, and SHA-256 hash-chained audit ledger.'
+    include *
+    include
+      yamicc.flutterApp,
+      yamicc.aiWorker,
+      yamicc.hapiFhir,
+      yamicc.postgresDb.*,
+      externalEdc,
+      terminologySources
+    autoLayout LeftRight
+  }
+
+  // ---------------------------------------------------------------------------
+  // C4 Level 3 — Flutter App Components
+  // ---------------------------------------------------------------------------
+  view c4_l3_app of yamicc.flutterApp {
+    title 'C4 Level 3 · Flutter App Components (app/lib)'
+    description 'Internal Flutter Web workspace modules derived from app/lib: persistent synthetic-banner shell, JWT session & offline fallback, typed REST/SSE client, and the 7 clinical/platform screens.'
+    include *
+    include
+      researchNurse,
+      principalInvestigator,
+      clinicalMonitor,
+      studyAdmin,
+      yamicc.backendApi.apiGateway
+    autoLayout LeftRight
+  }
+
+  // ---------------------------------------------------------------------------
+  // Deployment View with Trust Boundaries (TB1–TB6, Z1–Z3)
+  // ---------------------------------------------------------------------------
+  deployment view deployment_demo {
+    title 'Deployment · Local Demo Stack & Trust Boundaries (TB1–TB6)'
+    description 'Container and host-process topology from docker-compose.yml and Makefile annotated with D8 trust boundaries (TB1–TB6) and data separation zones (Z1–Z3).'
+    include localWorkstation.**
+    autoLayout TopBottom
+  }
+}

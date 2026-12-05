@@ -1,0 +1,42 @@
+direction: right
+
+"PrincipalInvestigator": {
+  label: "Principal Investigator (PI)"
+  shape: c4-person
+}
+"YamiccFlutterAppExportScreen": {
+  label: "Export Screen"
+}
+"YamiccFlutterAppApiClient": {
+  label: "API & SSE Client"
+}
+"YamiccBackendApiExportEngine": {
+  label: "ODM & FHIR Export Engine"
+}
+"YamiccPostgresDbYammicOperationalDb": {
+  label: "Operational & eCRF Tables"
+  shape: stored_data
+}
+"ExternalEdc": {
+  label: "Sponsor / External EDC"
+}
+"YamiccHapiFhir": {
+  label: "HAPI FHIR JPA R4"
+  shape: cylinder
+}
+"YamiccBackendApiAuditLedger": {
+  label: "Hash-Chained Audit Ledger"
+}
+"YamiccPostgresDbAuditChainStore": {
+  label: "Append-Only Audit Chain"
+  shape: stored_data
+}
+
+"PrincipalInvestigator" -> "YamiccFlutterAppExportScreen": "1. Requests study ODM XML or participant \nFHIR R4 export"
+"YamiccFlutterAppExportScreen" -> "YamiccFlutterAppApiClient": "2. GET /studies/{id}/export/odm or \n/participants/{pid}/export/fhir"
+"YamiccFlutterAppApiClient" -> "YamiccBackendApiExportEngine": "3. Authenticated export request"
+"YamiccBackendApiExportEngine" -> "YamiccPostgresDbYammicOperationalDb": "4. Reads verified ecrf_value, ecrf_field \n(CDISC OIDs) & review provenance only"
+"YamiccBackendApiExportEngine" -> "ExternalEdc": "5. Streams XSD-validated CDISC ODM 1.3.2 \nXML & FHIR R4 Bundle (TB6)"
+"YamiccBackendApiExportEngine" -> "YamiccHapiFhir": "6. Optional POST /export/fhir/push -> \nQuestionnaireResponse, Observation & \nProvenance"
+"YamiccBackendApiExportEngine" -> "YamiccBackendApiAuditLedger": "7. Logs export.odm / export.fhir event \nwith actor & timestamp"
+"YamiccBackendApiAuditLedger" -> "YamiccPostgresDbAuditChainStore": "8. Appends hash-chained audit_event"

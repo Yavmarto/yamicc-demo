@@ -1,0 +1,85 @@
+@startuml
+title "Data Flow · 3. Consent & Access Governance"
+left to right direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam person<<PrincipalInvestigator>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccFlutterAppSessionAuth>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiAuthSecurity>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccFlutterAppApiClient>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiApiGateway>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam rectangle<<YamiccBackendApiFhirIngest>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccHapiFhir>>{
+  BackgroundColor #428a4f
+  FontColor #f8fafc
+  BorderColor #2d5d39
+}
+skinparam database<<YamiccPostgresDbIngestPseudoDb>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+skinparam rectangle<<YamiccBackendApiAuditLedger>>{
+  BackgroundColor #0284c7
+  FontColor #f0f9ff
+  BorderColor #0369a1
+}
+skinparam database<<YamiccPostgresDbAuditChainStore>>{
+  BackgroundColor #64748b
+  FontColor #f8fafc
+  BorderColor #475569
+}
+person "==Principal Investigator (PI)\n\nOversees study KPIs and enrolment, reviews AI proposals, opens and closes data queries, inspects audit trail verification, and exports verified datasets." <<PrincipalInvestigator>> as PrincipalInvestigator
+rectangle "==Session & Login\n<size:10>[app/lib/data/session.dart, features/login/login_screen.dart]</size>\n\nManages JWT session state, user role (nurse/pi/monitor), and read-only offline snapshot fallback." <<YamiccFlutterAppSessionAuth>> as YamiccFlutterAppSessionAuth
+rectangle "==Auth & RBAC Security\n<size:10>[backend/app/security.py]</size>\n\nPBKDF2 password hashing, HS256 JWT (8h), and server-side role enforcement for nurse, pi, monitor, and service accounts." <<YamiccBackendApiAuthSecurity>> as YamiccBackendApiAuthSecurity
+rectangle "==API & SSE Client\n<size:10>[app/lib/api/api.dart]</size>\n\nTyped REST client (Bearer JWT, camelCase JSON) and EventSource SSE subscriber for extraction run progress." <<YamiccFlutterAppApiClient>> as YamiccFlutterAppApiClient
+rectangle "==FastAPI App & OpenAPI Contract\n<size:10>[backend/app/main.py, schemas.py, export_openapi.py]</size>\n\nEntry point wiring routers, CORS middleware, camelCase Pydantic schemas, and committed backend/openapi.json contract." <<YamiccBackendApiApiGateway>> as YamiccBackendApiApiGateway
+rectangle "==FHIR Ingest & Pseudonymizer\n<size:10>[backend/app/ingest/routes.py, sync.py, fhir.py, pseudo.py]</size>\n\nPulls Patient, DocumentReference, Observation, Condition, and Consent resources from HAPI FHIR, pseudonymizes identifiers via pseudonym_map, stores fhir_fact/source_document, and queues AI runs." <<YamiccBackendApiFhirIngest>> as YamiccBackendApiFhirIngest
+database "==HAPI FHIR JPA R4\n<size:10>[hapiproject/hapi · 127.0.0.1:8090/fhir (docker-compose.yml)]</size>\n\nLocal FHIR R4 server seeded by fhir-seed/load.py to simulate a hospital FHIR endpoint and receive exported QuestionnaireResponse/Observation/Provenance bundles." <<YamiccHapiFhir>> as YamiccHapiFhir
+database "==Ingest & Pseudonym Tables\n<size:10>[002_ingest.sql · fhir_sync_run, pseudonym_map, fhir_fact]</size>\n\nTracks FHIR synchronization runs, local-to-pseudonym ID mappings, and ingested FHIR clinical facts." <<YamiccPostgresDbIngestPseudoDb>> as YamiccPostgresDbIngestPseudoDb
+rectangle "==Hash-Chained Audit Ledger\n<size:10>[backend/app/audit.py]</size>\n\nAppends canonical JSON events under pg_advisory_xact_lock with SHA-256 chaining (prev_hash -> hash) and verifies full chain integrity via GET /audit/verify." <<YamiccBackendApiAuditLedger>> as YamiccBackendApiAuditLedger
+database "==Append-Only Audit Chain\n<size:10>[001_init.sql, 003_audit_grants.sql · audit_event + immutability trigger]</size>\n\nHash-chained audit_event table protected by PostgreSQL triggers blocking UPDATE, DELETE, and TRUNCATE, with optional off-DB head-hash anchor." <<YamiccPostgresDbAuditChainStore>> as YamiccPostgresDbAuditChainStore
+
+PrincipalInvestigator .[#8D8D8D,thickness=2].> YamiccFlutterAppSessionAuth : <color:#8D8D8D>1. Signs in with role credentials (nurse \n<color:#8D8D8D>/ pi / monitor)
+YamiccFlutterAppSessionAuth .[#8D8D8D,thickness=2].> YamiccBackendApiAuthSecurity : <color:#8D8D8D>2. POST /auth/login (PBKDF2 verification \n<color:#8D8D8D>-> HS256 JWT, 8h)
+YamiccFlutterAppApiClient .[#3b82f6,thickness=2].> YamiccBackendApiApiGateway : <color:#3b82f6>3. Sends Bearer JWT on every API & SSE \n<color:#3b82f6>request (TB1)
+YamiccBackendApiApiGateway .[#3b82f6,thickness=2].> YamiccBackendApiAuthSecurity : <color:#3b82f6>4. Enforces role permissions server-side \n<color:#3b82f6>(monitor blocked from review; service \n<color:#3b82f6>restricted to runs)
+YamiccBackendApiFhirIngest .[#3b82f6,thickness=2].> YamiccHapiFhir : <color:#3b82f6>5. Checks FHIR Consent scope during \n<color:#3b82f6>hospital data pull
+YamiccBackendApiFhirIngest .[#8D8D8D,thickness=2].> YamiccPostgresDbIngestPseudoDb : <color:#8D8D8D>6. Enforces pseudonymization boundary \n<color:#8D8D8D>(hospital identifiers isolated in \n<color:#8D8D8D>pseudonym_map)
+YamiccBackendApiAuthSecurity .[#8D8D8D,thickness=2].> YamiccBackendApiAuditLedger : <color:#8D8D8D>7. Records actor, role, and action \n<color:#8D8D8D>provenance on every governed mutation
+YamiccBackendApiAuditLedger .[#15803d,thickness=2].> YamiccPostgresDbAuditChainStore : <color:#15803d>8. Persists immutable governance trail
+@enduml

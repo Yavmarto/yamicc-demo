@@ -1,0 +1,60 @@
+---
+title: "Deployment · Local Demo Stack & Trust Boundaries (TB1–TB6)"
+---
+graph TB
+  subgraph LocalWorkstationTb4AiZone["`TB4 · Untrusted AI Execution Boundary (Role: service, No DB Creds)`"]
+    subgraph LocalWorkstationTb4AiZone.AiWorkerHost["`AI Extraction Worker (python -m app.ai)`"]
+      LocalWorkstationTb4AiZone.AiWorkerHost.AiWorker@{ shape: horizontal-cylinder, label: "AI Extraction Worker" }
+    end
+    subgraph LocalWorkstationTb4AiZone.OllamaHost["`Ollama Runtime (localhost:11434)`"]
+      LocalWorkstationTb4AiZone.OllamaHost.OllamaRuntime@{ shape: rectangle, label: "Local Ollama LLM Runtime" }
+    end
+  end
+  subgraph LocalWorkstationTb1BrowserZone["`TB1 · User & Browser Boundary (JWT HS256 / Ref: OIDC + MFA)`"]
+    LocalWorkstationTb1BrowserZone.FlutterHostFlutterApp@{ shape: rounded, label: "Flutter Web App" }
+  end
+  subgraph LocalWorkstationTb3Tb6External["`TB3 / TB6 · External Clinical & Sponsor Boundaries`"]
+    subgraph LocalWorkstationTb3Tb6External.HospitalSite["`Hospital Clinical Site (TB3 Read-Only Source)`"]
+      LocalWorkstationTb3Tb6External.HospitalSite.HospitalEhr@{ shape: rectangle, label: "Hospital EHR & Clinical Systems" }
+    end
+    subgraph LocalWorkstationTb3Tb6External.SponsorEdc["`Sponsor / External EDC (TB6 Export Target)`"]
+      LocalWorkstationTb3Tb6External.SponsorEdc.ExternalEdc@{ shape: rectangle, label: "Sponsor / External EDC" }
+    end
+  end
+  subgraph LocalWorkstationTb5AppZone["`Zone Z3 · Operational Application Boundary (Host Processes)`"]
+    LocalWorkstationTb5AppZone.UvicornHostBackendApi@{ shape: rectangle, label: "FastAPI Backend API" }
+  end
+  subgraph LocalWorkstationComposeNet["`Docker Compose Network: yammic-demo (TB5 · Least-Privilege DB + Pinned CORS)`"]
+    subgraph LocalWorkstationComposeNet.HapiContainer["`yammic-hapi (hapiproject/hapi R4 · 127.0.0.1:8090)`"]
+      LocalWorkstationComposeNet.HapiContainer.HapiFhir@{ shape: cylinder, label: "HAPI FHIR JPA R4" }
+    end
+    subgraph LocalWorkstationComposeNet.PostgresContainer["`yammic-postgres (postgres:16 · 127.0.0.1:5433)`"]
+      LocalWorkstationComposeNet.PostgresContainer.PostgresDb@{ shape: disk, label: "PostgreSQL 16" }
+    end
+  end
+  LocalWorkstationTb4AiZone.AiWorkerHost.AiWorker -. "`[...]`" .-> LocalWorkstationTb4AiZone.OllamaHost.OllamaRuntime
+  LocalWorkstationComposeNet.HapiContainer.HapiFhir -- "`[...]`" --> LocalWorkstationComposeNet.PostgresContainer.PostgresDb
+  LocalWorkstationTb1BrowserZone.FlutterHostFlutterApp -- "`[...]`" --> LocalWorkstationTb5AppZone.UvicornHostBackendApi
+  LocalWorkstationTb5AppZone.UvicornHostBackendApi -- "`[...]`" --> LocalWorkstationComposeNet.PostgresContainer.PostgresDb
+  LocalWorkstationTb5AppZone.UvicornHostBackendApi -- "`[...]`" --> LocalWorkstationComposeNet.HapiContainer.HapiFhir
+  LocalWorkstationTb5AppZone.UvicornHostBackendApi -- "`[...]`" --> LocalWorkstationTb3Tb6External.SponsorEdc.ExternalEdc
+  LocalWorkstationTb4AiZone.AiWorkerHost.AiWorker -. "`[...]`" .-> LocalWorkstationTb5AppZone.UvicornHostBackendApi
+  LocalWorkstationTb3Tb6External.HospitalSite.HospitalEhr -. "`Simulates hospital FHIR R4 source
+feed (fhir-seed/load.py, TB3)`" .-> LocalWorkstationComposeNet.HapiContainer.HapiFhir
+  classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
+  class LocalWorkstationTb4AiZone.AiWorkerHost.AiWorker amber
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class LocalWorkstationTb1BrowserZone.FlutterHostFlutterApp sky
+  classDef secondary fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class LocalWorkstationTb3Tb6External.HospitalSite.HospitalEhr,LocalWorkstationTb4AiZone.OllamaHost.OllamaRuntime,LocalWorkstationTb3Tb6External.SponsorEdc.ExternalEdc secondary
+  classDef blue fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class LocalWorkstationTb5AppZone.UvicornHostBackendApi blue
+  classDef green fill:#428a4f,stroke:#2d5d39,color:#f8fafc
+  class LocalWorkstationComposeNet.HapiContainer.HapiFhir green
+  classDef slate fill:#64748b,stroke:#475569,color:#f8fafc
+  class LocalWorkstationComposeNet.PostgresContainer.PostgresDb slate
+  linkStyle 0,6 stroke:#b45309,stroke-dasharray:8 4
+  linkStyle 1,3,5 stroke:#15803d
+  linkStyle 2 stroke:#3b82f6
+  linkStyle 4 stroke:#8D8D8D
+  linkStyle 7 stroke:#64748b

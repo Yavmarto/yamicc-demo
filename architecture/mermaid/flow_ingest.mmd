@@ -1,0 +1,48 @@
+---
+title: "Data Flow · 1. FHIR Ingest & Pseudonymisation"
+---
+graph LR
+  StudyAdmin@{ icon: "fa:user", shape: rounded, label: "Study / Platform Admin" }
+  YamiccFlutterAppIntegrationsScreen@{ shape: rounded, label: "Integrations Screen" }
+  YamiccFlutterAppApiClient@{ shape: rectangle, label: "API & SSE Client" }
+  YamiccBackendApiFhirIngest@{ shape: rectangle, label: "FHIR Ingest & Pseudonymizer" }
+  HospitalEhr@{ shape: rectangle, label: "Hospital EHR & Clinical Systems" }
+  YamiccHapiFhir@{ shape: cylinder, label: "HAPI FHIR JPA R4" }
+  YamiccPostgresDbIngestPseudoDb@{ shape: disk, label: "Ingest & Pseudonym Tables" }
+  YamiccPostgresDbYammicOperationalDb@{ shape: disk, label: "Operational & eCRF Tables" }
+  YamiccBackendApiAuditLedger@{ shape: rectangle, label: "Hash-Chained Audit Ledger" }
+  YamiccPostgresDbAuditChainStore@{ shape: disk, label: "Append-Only Audit Chain" }
+  YamiccBackendApiAiOrchestrator@{ shape: rectangle, label: "AI Run Queue & Span Validator" }
+  StudyAdmin -. "`1. Clicks Sync FHIR arrivals`" .-> YamiccFlutterAppIntegrationsScreen
+  YamiccFlutterAppIntegrationsScreen -- "`2. Triggers POST /integrations/fhir/sync`" --> YamiccFlutterAppApiClient
+  YamiccFlutterAppApiClient -. "`3. Authenticated sync request (Bearer 
+JWT)`" .-> YamiccBackendApiFhirIngest
+  HospitalEhr -. "`4. Clinical Patient, DocumentReference, 
+Observation & Condition seeded/exposed 
+(read-only)`" .-> YamiccHapiFhir
+  YamiccBackendApiFhirIngest -- "`5. Queries FHIR R4 resources (Patient, 
+DocumentReference, Condition, 
+Observation, Consent)`" --> YamiccHapiFhir
+  YamiccBackendApiFhirIngest -. "`6. Maps hospital IDs -> GBM-NL-00x in 
+pseudonym_map & stores fhir_fact / 
+fhir_sync_run`" .-> YamiccPostgresDbIngestPseudoDb
+  YamiccBackendApiFhirIngest -. "`7. Upserts participant & source_document 
+(with SHA-256 hash)`" .-> YamiccPostgresDbYammicOperationalDb
+  YamiccBackendApiFhirIngest -. "`8. Records fhir.sync audit event`" .-> YamiccBackendApiAuditLedger
+  YamiccBackendApiAuditLedger -- "`9. Appends hash-chained audit_event`" --> YamiccPostgresDbAuditChainStore
+  YamiccBackendApiFhirIngest -. "`10. Auto-queues extraction_run for new 
+documents`" .-> YamiccBackendApiAiOrchestrator
+  classDef sky fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class YamiccFlutterAppIntegrationsScreen,YamiccFlutterAppApiClient,YamiccBackendApiFhirIngest,YamiccBackendApiAuditLedger,YamiccBackendApiAiOrchestrator sky
+  classDef secondary fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class HospitalEhr secondary
+  classDef green fill:#428a4f,stroke:#2d5d39,color:#f8fafc
+  class YamiccHapiFhir green
+  classDef muted fill:#64748b,stroke:#475569,color:#f8fafc
+  class YamiccPostgresDbIngestPseudoDb,YamiccPostgresDbYammicOperationalDb,YamiccPostgresDbAuditChainStore muted
+  linkStyle 0,2,5,6 stroke:#8D8D8D,stroke-dasharray:8 4
+  linkStyle 1,4 stroke:#3b82f6
+  linkStyle 3 stroke:#64748b
+  linkStyle 7 stroke:#AC4D39,stroke-dasharray:8 4
+  linkStyle 8 stroke:#15803d
+  linkStyle 9 stroke:#b45309,stroke-dasharray:8 4

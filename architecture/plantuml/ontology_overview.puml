@@ -1,0 +1,230 @@
+@startuml
+title "Domain Ontology · Full Clinical Research & AI Verification Model"
+top to bottom direction
+
+hide stereotype
+skinparam ranksep 60
+skinparam nodesep 30
+skinparam {
+  arrowFontSize 10
+  defaultTextAlignment center
+  wrapWidth 200
+  maxMessageSize 100
+  shadowing false
+}
+
+skinparam rectangle<<OntologySite>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyStudy>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyAuditEvent>>{
+  BackgroundColor #AC4D39
+  FontColor #FBD3CB
+  BorderColor #853A2D
+}
+skinparam rectangle<<OntologyEvidenceSpan>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologySdv>>{
+  BackgroundColor #AC4D39
+  FontColor #FBD3CB
+  BorderColor #853A2D
+}
+skinparam rectangle<<OntologyDataQuery>>{
+  BackgroundColor #AC4D39
+  FontColor #FBD3CB
+  BorderColor #853A2D
+}
+skinparam rectangle<<OntologyProvenance>>{
+  BackgroundColor #AC4D39
+  FontColor #FBD3CB
+  BorderColor #853A2D
+}
+skinparam rectangle<<OntologyMappingSpec>>{
+  BackgroundColor #AC4D39
+  FontColor #FBD3CB
+  BorderColor #853A2D
+}
+skinparam rectangle<<OntologyPatient>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyVerificationDecision>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam rectangle<<OntologyConsent>>{
+  BackgroundColor #AC4D39
+  FontColor #FBD3CB
+  BorderColor #853A2D
+}
+skinparam rectangle<<OntologyCondition>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyMedicationAdmin>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyProcedure>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyObservation>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyEnrolment>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologySpecimen>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam database<<OntologyTerminologyStandard>>{
+  BackgroundColor #428a4f
+  FontColor #f8fafc
+  BorderColor #2d5d39
+}
+skinparam rectangle<<OntologyVisit>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologySourceDocument>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam rectangle<<OntologyExtractionRun>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam database<<OntologyFhirR4Standard>>{
+  BackgroundColor #428a4f
+  FontColor #f8fafc
+  BorderColor #2d5d39
+}
+skinparam rectangle<<OntologyAiProposal>>{
+  BackgroundColor #A35829
+  FontColor #FFE0C2
+  BorderColor #7E451D
+}
+skinparam database<<OntologyOmopCdmStandard>>{
+  BackgroundColor #428a4f
+  FontColor #f8fafc
+  BorderColor #2d5d39
+}
+skinparam rectangle<<OntologyEcrfField>>{
+  BackgroundColor #6366f1
+  FontColor #eef2ff
+  BorderColor #4f46e5
+}
+skinparam database<<OntologyCdiscStandard>>{
+  BackgroundColor #428a4f
+  FontColor #f8fafc
+  BorderColor #2d5d39
+}
+rectangle "Yamicc Clinical Research Domain Ontology" <<Ontology>> as Ontology {
+  skinparam RectangleBorderColor<<Ontology>> #3b82f6
+  skinparam RectangleFontColor<<Ontology>> #3b82f6
+  skinparam RectangleBorderStyle<<Ontology>> dashed
+
+  rectangle "==Site\n\nParticipating clinical institution or hospital node (e.g. Erasmus MC, UMC Utrecht, Amsterdam UMC)." <<OntologySite>> as OntologySite
+  rectangle "==Study\n\nClinical research protocol or registry study with versioned ODM-shaped form definitions, milestones, and target enrolment." <<OntologyStudy>> as OntologyStudy
+  rectangle "==AuditEvent\n\nAppend-only, SHA-256 hash-chained operational record of every creation, AI proposal, human decision, SDV, sync, and export." <<OntologyAuditEvent>> as OntologyAuditEvent
+  rectangle "==EvidenceSpan\n\nExact character offset [start, end] and verbatim quote verified against SourceDocument text (HTTP 422 if mismatched)." <<OntologyEvidenceSpan>> as OntologyEvidenceSpan
+  rectangle "==SourceDataVerification (SDV)\n\nMonitor-only verification attesting that a verified Observation matches primary hospital source documentation." <<OntologySdv>> as OntologySdv
+  rectangle "==DataQuery\n\nOpen or closed discrepancy query raised by PI or Monitor on a participant eCRF field." <<OntologyDataQuery>> as OntologyDataQuery
+  rectangle "==Provenance\n\nMandatory lineage record capturing source document, AI model/prompt version, evidence span, and human verifier for every derived value." <<OntologyProvenance>> as OntologyProvenance
+  rectangle "==MappingSpec\n\nSemver-versioned transformation specification (T1–T7) with pinned code-system versions and explicit information-loss class (LOSSLESS, LOSSY-DOCUMENTED, UNMAPPED, UNMAPPABLE-TERM)." <<OntologyMappingSpec>> as OntologyMappingSpec
+  rectangle "==Patient\n\nPseudonymised individual receiving care (e.g. GBM-NL-00x). Direct identifiers stay inside the hospital node (Zone Z1)." <<OntologyPatient>> as OntologyPatient
+  rectangle "==VerificationDecision\n\nHuman review action (Accept, Correct, Reject, Defer) by Nurse or PI that gates promotion of an AiProposal into a verified Observation." <<OntologyVerificationDecision>> as OntologyVerificationDecision
+  rectangle "==Consent\n\nGranular, revocable participant permission governing data sharing, purpose, and institutional access (enforced by policy engine)." <<OntologyConsent>> as OntologyConsent
+  rectangle "==Condition\n\nOncology diagnosis, histology, grade, and stage (mCODE PrimaryCancerCondition / ICD-O-3 / SNOMED CT)." <<OntologyCondition>> as OntologyCondition
+  rectangle "==MedicationAdministration\n\nRecorded clinical treatment exposure (chemotherapy, targeted therapy, dose/cycle) rather than self-reported medication." <<OntologyMedicationAdmin>> as OntologyMedicationAdmin
+  rectangle "==Procedure\n\nClinical intervention such as surgical resection or biopsy linked to study visits and specimens." <<OntologyProcedure>> as OntologyProcedure
+  rectangle "==Observation (Verified eCRF Value)\n\nHuman-verified clinical data point (labs, MGMT methylation, KPS, dates) linked to source document, coding, and provenance." <<OntologyObservation>> as OntologyObservation
+  rectangle "==Enrolment (ResearchSubject)\n\nAssociation linking a Patient to a Study at a Site, tracking screening, enrolment, active treatment, and follow-up lifecycle." <<OntologyEnrolment>> as OntologyEnrolment
+  rectangle "==Specimen\n\nBiological sample (tumour tissue, biobank material) linked to pathology documents and biomarker observations." <<OntologySpecimen>> as OntologySpecimen
+  database "==Terminology Systems\n\nPinned clinical vocabularies served via FHIR terminology operations: SNOMED CT, LOINC, ICD-10, ICD-O-3, NCIt, RxNorm/ATC, HGNC/HGVS." <<OntologyTerminologyStandard>> as OntologyTerminologyStandard
+  rectangle "==Visit\n\nScheduled or unscheduled clinical study encounter (e.g. Screening, Baseline, Follow-up) anchoring form capture." <<OntologyVisit>> as OntologyVisit
+  rectangle "==SourceDocument\n\nClinical free-text or structured report (pathology, radiology/MRI, surgery note) stored with SHA-256 content hash." <<OntologySourceDocument>> as OntologySourceDocument
+  rectangle "==ExtractionRun\n\nTracked execution of an AI provider (ollama or rules) over a participant or document with pinned model and prompt SHA-256 version." <<OntologyExtractionRun>> as OntologyExtractionRun
+  database "==HL7 FHIR R4 (+ mCODE / Nictiz zib)\n\nD9 Canonical Operational Model (DR-01): ResearchStudy, ResearchSubject, Patient, Questionnaire/Response, Observation, Condition, MedicationAdministration, Procedure, Specimen, DocumentReference, Consent, Provenance, AuditEvent." <<OntologyFhirR4Standard>> as OntologyFhirR4Standard
+  rectangle "==AiProposal (Extraction)\n\nUntrusted candidate value or abstention produced by AI with confidence score, proposed terminology code, and review state. Never exported unverified." <<OntologyAiProposal>> as OntologyAiProposal
+  database "==OMOP CDM (+ Oncology Ext)\n\nD9 Derived Observational/Federated View (T3/T6): PERSON, VISIT_OCCURRENCE, CONDITION_OCCURRENCE, MEASUREMENT, OBSERVATION, DRUG_EXPOSURE, PROCEDURE_OCCURRENCE, SPECIMEN. Never an operational input." <<OntologyOmopCdmStandard>> as OntologyOmopCdmStandard
+  rectangle "==EcrfField\n\nVersioned study data element definition carrying value type, terminology binding, and CDISC ODM/CDASH/SDTM metadata." <<OntologyEcrfField>> as OntologyEcrfField
+  database "==CDISC (ODM / CDASH / SDTM / ADaM)\n\nD9 Study Definition (ODM/CDASH) & Derived Regulatory Tabulation View (T5/T7: SDTM domains DM, AE, MH, LB, VS, DS, EX, TU/TR/RS; ADaM deferred to post-Phase 1)." <<OntologyCdiscStandard>> as OntologyCdiscStandard
+}
+
+OntologyPatient .[#AC4D39,thickness=2].> OntologyConsent : <color:#AC4D39>grants / revokes
+OntologyPatient .[#3b82f6,thickness=2].> OntologyEnrolment : <color:#3b82f6>enrolled via
+OntologyPatient .[#3b82f6,thickness=2].> OntologySourceDocument : <color:#3b82f6>described by
+OntologyPatient .[#3b82f6,thickness=2].> OntologyCondition : <color:#3b82f6>diagnosed with
+OntologyPatient .[#3b82f6,thickness=2].> OntologyMedicationAdmin : <color:#3b82f6>receives
+OntologyPatient .[#3b82f6,thickness=2].> OntologyProcedure : <color:#3b82f6>undergoes
+OntologyPatient .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>Patient (pseudonymised)
+OntologySite .[#3b82f6,thickness=2].> OntologyPatient : <color:#3b82f6>hosts pseudonymised\n<color:#3b82f6>identity (Zone Z1 key)
+OntologySite .[#3b82f6,thickness=2].> OntologyEnrolment : <color:#3b82f6>participates in
+OntologyStudy .[#3b82f6,thickness=2].> OntologyEnrolment : <color:#3b82f6>includes
+OntologyStudy .[#3b82f6,thickness=2].> OntologyEcrfField : <color:#3b82f6>defines versioned form items
+OntologyConsent .[#AC4D39,thickness=2].> OntologyEnrolment : <color:#AC4D39>scopes permitted data use
+OntologyConsent .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>Consent
+OntologyAuditEvent .[#AC4D39,thickness=2].> OntologyConsent : <color:#AC4D39>hash-chains consent\n<color:#AC4D39>& access events
+OntologyEnrolment .[#3b82f6,thickness=2].> OntologyVisit : <color:#3b82f6>schedules
+OntologyEnrolment .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>ResearchSubject + ResearchStudy
+OntologyVisit .[#3b82f6,thickness=2].> OntologySourceDocument : <color:#3b82f6>captures
+OntologySourceDocument .[#b45309,thickness=2].> OntologyExtractionRun : <color:#b45309>processed by
+OntologySourceDocument .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>DocumentReference
+OntologyObservation .[#6366f1,thickness=2].> OntologySourceDocument : <color:#6366f1>derivedFrom
+OntologySpecimen .[#6366f1,thickness=2].> OntologySourceDocument : <color:#6366f1>reported in pathology
+OntologyEvidenceSpan .[#6366f1,thickness=2].> OntologySourceDocument : <color:#6366f1>quotes exact offsets from
+OntologyEcrfField .[#15803d,thickness=2].> OntologyCdiscStandard : <color:#15803d>ODM ItemDef / CDASH\n<color:#15803d>/ Questionnaire.item
+OntologyObservation .[#3b82f6,thickness=2].> OntologyEcrfField : <color:#3b82f6>instantiates
+OntologyAiProposal .[#3b82f6,thickness=2].> OntologyEcrfField : <color:#3b82f6>targets
+OntologyObservation .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>Observation +\n<color:#15803d>QuestionnaireResponse
+OntologyObservation .[#15803d,thickness=2].> OntologyTerminologyStandard : <color:#15803d>coded with SNOMED CT\n<color:#15803d>/ LOINC / ICD-O-3 / NCIt
+OntologyVerificationDecision .[#15803d,thickness=2].> OntologyObservation : <color:#15803d>promotes verified value to
+OntologySdv .[#AC4D39,thickness=2].> OntologyObservation : <color:#AC4D39>verifies against primary source
+OntologyDataQuery .[#AC4D39,thickness=2].> OntologyObservation : <color:#AC4D39>flags discrepancy on
+OntologyProvenance .[#6366f1,thickness=2].> OntologyObservation : <color:#6366f1>records lineage of
+OntologyCondition .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>Condition (mCODE\n<color:#15803d>PrimaryCancerCondition)
+OntologyCondition .[#15803d,thickness=2].> OntologyTerminologyStandard : <color:#15803d>coded with ICD-O-3 /\n<color:#15803d>SNOMED CT / ICD-10
+OntologyMedicationAdmin .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>MedicationAdministration
+OntologyProcedure .[#3b82f6,thickness=2].> OntologySpecimen : <color:#3b82f6>collects
+OntologyProcedure .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>Procedure
+OntologySpecimen .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>Specimen
+OntologyExtractionRun .[#b45309,thickness=2].> OntologyAiProposal : <color:#b45309>produces
+OntologyAiProposal .[#6366f1,thickness=2].> OntologyEvidenceSpan : <color:#6366f1>grounded in
+OntologyVerificationDecision .[#AC4D39,thickness=2].> OntologyAiProposal : <color:#AC4D39>Accept / Correct / Reject / Defer
+OntologyProvenance .[#6366f1,thickness=2].> OntologyAiProposal : <color:#6366f1>captures model & prompt version
+OntologyAuditEvent .[#AC4D39,thickness=2].> OntologyAiProposal : <color:#AC4D39>hash-chains every AI proposal
+OntologyProvenance .[#6366f1,thickness=2].> OntologyVerificationDecision : <color:#6366f1>captures human verifier
+OntologyAuditEvent .[#AC4D39,thickness=2].> OntologyVerificationDecision : <color:#AC4D39>hash-chains every decision
+OntologyProvenance .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>Provenance (mandatory)
+OntologyAuditEvent .[#15803d,thickness=2].> OntologyFhirR4Standard : <color:#15803d>AuditEvent (export view)
+OntologyMappingSpec .[#AC4D39,thickness=2].> OntologyFhirR4Standard : <color:#AC4D39>versions T1 profile & IG mappings
+OntologyMappingSpec .[#AC4D39,thickness=2].> OntologyOmopCdmStandard : <color:#AC4D39>versions T3/T6 ETL &\n<color:#AC4D39>detects concept-0 loss
+OntologyMappingSpec .[#AC4D39,thickness=2].> OntologyCdiscStandard : <color:#AC4D39>versions T5/T7\n<color:#AC4D39>ODM/SDTM derivations
+OntologyFhirR4Standard .[#15803d,thickness=2].> OntologyOmopCdmStandard : <color:#15803d>T3/T6 derived ETL (loss tracked;\n<color:#15803d>never operational input)
+OntologyFhirR4Standard .[#15803d,thickness=2].> OntologyCdiscStandard : <color:#15803d>T5/T7 derived SDTM / ODM export
+@enduml

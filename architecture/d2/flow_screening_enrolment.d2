@@ -1,0 +1,40 @@
+direction: right
+
+"ResearchNurse": {
+  label: "Research Nurse / Coordinator"
+  shape: c4-person
+}
+"YamiccFlutterAppDashboardScreen": {
+  label: "Dashboard Screen"
+}
+"YamiccFlutterAppApiClient": {
+  label: "API & SSE Client"
+}
+"YamiccBackendApiStudyReviewRouter": {
+  label: "Study, Review & Query Router"
+}
+"YamiccPostgresDbYammicOperationalDb": {
+  label: "Operational & eCRF Tables"
+  shape: stored_data
+}
+"ClinicalMonitor": {
+  label: "Clinical Monitor (CRA)"
+  shape: c4-person
+}
+"YamiccFlutterAppParticipantScreen": {
+  label: "Participants & eCRF Screen"
+}
+"YamiccBackendApiAuditLedger": {
+  label: "Hash-Chained Audit Ledger"
+}
+
+"ResearchNurse" -> "YamiccFlutterAppDashboardScreen": "1. Opens study dashboard (enrolment vs \ntarget, completeness)"
+"YamiccFlutterAppDashboardScreen" -> "YamiccFlutterAppApiClient": "2. GET /studies/{study_id}/dashboard"
+"YamiccFlutterAppApiClient" -> "YamiccBackendApiStudyReviewRouter": "3. Fetches SQL-computed KPIs & alerts"
+"YamiccBackendApiStudyReviewRouter" -> "YamiccPostgresDbYammicOperationalDb": "4. Queries study, site, participant, \necrf_value & data_query"
+"ResearchNurse" -> "YamiccFlutterAppParticipantScreen": "5. Opens participant record (GBM-NL-00x) \nfor screening & visit status"
+"YamiccFlutterAppParticipantScreen" -> "YamiccFlutterAppApiClient": "6. GET /participants/{pid} & \n/participants/{pid}/ecrf"
+"YamiccFlutterAppApiClient" -> "YamiccBackendApiStudyReviewRouter": "7. Loads pseudonymised participant, \nvisits & eCRF state"
+"ClinicalMonitor" -> "YamiccFlutterAppParticipantScreen": "8. Performs Source Data Verification \n(SDV) on verified eCRF field"
+"YamiccFlutterAppParticipantScreen" -> "YamiccBackendApiStudyReviewRouter": "9. POST \n/participants/{pid}/ecrf/{field}/sdv \n(monitor-only RBAC)"
+"YamiccBackendApiStudyReviewRouter" -> "YamiccBackendApiAuditLedger": "10. Logs SDV verification in \nhash-chained audit ledger"

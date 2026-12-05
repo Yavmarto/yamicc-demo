@@ -1,0 +1,42 @@
+---
+title: "C4 Level 1 · System Context"
+---
+graph TB
+  ResearchNurse@{ icon: "fa:user", shape: rounded, label: "Research Nurse / Coordinator" }
+  PrincipalInvestigator@{ icon: "fa:user", shape: rounded, label: "Principal Investigator (PI)" }
+  ClinicalMonitor@{ icon: "fa:user", shape: rounded, label: "Clinical Monitor (CRA)" }
+  StudyAdmin@{ icon: "fa:user", shape: rounded, label: "Study / Platform Admin" }
+  HospitalEhr@{ shape: rectangle, label: "Hospital EHR & Clinical Systems" }
+  Yamicc@{ shape: rectangle, label: "Yamicc Clinical Research Platform" }
+  OllamaRuntime@{ shape: rectangle, label: "Local Ollama LLM Runtime" }
+  ExternalEdc@{ shape: rectangle, label: "Sponsor / External EDC" }
+  TerminologySources@{ shape: rectangle, label: "Standard Terminologies" }
+  ResearchNurse -- "`Reviews AI proposals,
+manages participants,
+triggers sync & exports`" --> Yamicc
+  PrincipalInvestigator -- "`Oversees study KPIs,
+reviews proposals, opens
+queries, exports data`" --> Yamicc
+  ClinicalMonitor -- "`Performs SDV, manages
+queries, verifies audit
+chain (read-only review)`" --> Yamicc
+  StudyAdmin -- "`Operates stack, seeds studies,
+monitors FHIR integrations`" --> Yamicc
+  HospitalEhr -. "`Provides clinical records
+& documents (FHIR R4 /
+HL7v2 / CSV, read-only)`" .-> Yamicc
+  Yamicc -. "`Requests local structured
+extraction (no external egress)`" .-> OllamaRuntime
+  Yamicc -- "`Exports verified CDISC ODM
+XML & FHIR R4 Bundles`" --> ExternalEdc
+  Yamicc -. "`Validates and maps coded
+clinical values (SNOMED,
+LOINC, ICD-O-3, NCIt)`" .-> TerminologySources
+  classDef secondary fill:#0284c7,stroke:#0369a1,color:#f0f9ff
+  class HospitalEhr,OllamaRuntime,ExternalEdc,TerminologySources secondary
+  classDef primary fill:#3b82f6,stroke:#2563eb,color:#eff6ff
+  class Yamicc primary
+  linkStyle 0,1,2,3 stroke:#3b82f6
+  linkStyle 4,7 stroke:#64748b
+  linkStyle 5 stroke:#b45309,stroke-dasharray:8 4
+  linkStyle 6 stroke:#15803d

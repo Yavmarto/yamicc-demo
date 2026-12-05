@@ -1,0 +1,30 @@
+direction: right
+
+"YamiccBackendApiStudyReviewRouter": {
+  label: "Study, Review & Query Router"
+}
+"YamiccBackendApiAuditLedger": {
+  label: "Hash-Chained Audit Ledger"
+}
+"YamiccPostgresDbAuditChainStore": {
+  label: "Append-Only Audit Chain"
+  shape: stored_data
+}
+"ClinicalMonitor": {
+  label: "Clinical Monitor (CRA)"
+  shape: c4-person
+}
+"YamiccFlutterAppAuditScreen": {
+  label: "Audit Trail Screen"
+}
+"YamiccFlutterAppApiClient": {
+  label: "API & SSE Client"
+}
+
+"YamiccBackendApiStudyReviewRouter" -> "YamiccBackendApiAuditLedger": "1. Emits mutation payload (actor, role, \naction, before/after, source, model, \npromptVersion)"
+"YamiccBackendApiAuditLedger" -> "YamiccPostgresDbAuditChainStore": "2. Acquires pg_advisory_xact_lock, \nhashes prev_hash + canonical JSON -> \nINSERT audit_event"
+"ClinicalMonitor" -> "YamiccFlutterAppAuditScreen": "3. Opens Audit Trail & clicks Verify \nChain"
+"YamiccFlutterAppAuditScreen" -> "YamiccFlutterAppApiClient": "4. GET /audit & GET /audit/verify"
+"YamiccFlutterAppApiClient" -> "YamiccBackendApiAuditLedger": "5. Requests full chain walk"
+"YamiccBackendApiAuditLedger" -> "YamiccPostgresDbAuditChainStore": "6. Recomputes SHA-256 links from genesis \n(64 zeros) to headHash"
+"YamiccBackendApiAuditLedger" -> "YamiccFlutterAppAuditScreen": "7. Returns {ok, count, brokenSeq, \nheadHash}"

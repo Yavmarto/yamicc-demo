@@ -1,0 +1,66 @@
+direction: down
+
+"ResearchNurse": {
+  label: "Research Nurse / Coordinator"
+  shape: c4-person
+}
+"PrincipalInvestigator": {
+  label: "Principal Investigator (PI)"
+  shape: c4-person
+}
+"ClinicalMonitor": {
+  label: "Clinical Monitor (CRA)"
+  shape: c4-person
+}
+"StudyAdmin": {
+  label: "Study / Platform Admin"
+  shape: c4-person
+}
+"HospitalEhr": {
+  label: "Hospital EHR & Clinical Systems"
+}
+"Yamicc": {
+  label: "Yamicc Clinical Research Platform"
+
+  "FlutterApp": {
+    label: "Flutter Web App"
+  }
+  "AiWorker": {
+    label: "AI Extraction Worker"
+    shape: queue
+  }
+  "BackendApi": {
+    label: "FastAPI Backend API"
+  }
+  "HapiFhir": {
+    label: "HAPI FHIR JPA R4"
+    shape: cylinder
+  }
+  "PostgresDb": {
+    label: "PostgreSQL 16"
+    shape: stored_data
+  }
+}
+"OllamaRuntime": {
+  label: "Local Ollama LLM Runtime"
+}
+"ExternalEdc": {
+  label: "Sponsor / External EDC"
+}
+"TerminologySources": {
+  label: "Standard Terminologies"
+}
+
+"ResearchNurse" -> "Yamicc"."FlutterApp": "Uses web workspace (:8080)"
+"PrincipalInvestigator" -> "Yamicc"."FlutterApp": "Uses web workspace (:8080)"
+"ClinicalMonitor" -> "Yamicc"."FlutterApp": "Uses web workspace\n(:8080, read-only review)"
+"StudyAdmin" -> "Yamicc"."FlutterApp": "Monitors integrations & AI quality"
+"HospitalEhr" -> "Yamicc"."HapiFhir": "Simulates hospital FHIR R4 source\nfeed (fhir-seed/load.py, TB3)"
+"Yamicc"."FlutterApp" -> "Yamicc"."BackendApi": "REST + SSE (Bearer JWT,\ncamelCase JSON, TB1)"
+"Yamicc"."BackendApi" -> "Yamicc"."PostgresDb": "Reads/writes operational,\ningest & append-only audit\ntables (psycopg, TB5)"
+"Yamicc"."BackendApi" -> "Yamicc"."HapiFhir": "Pulls clinical FHIR\nresources & pushes verified\nexport bundles (FHIR R4)"
+"Yamicc"."AiWorker" -> "Yamicc"."BackendApi": "Polls queued runs, reads\ndocs, posts span-checked\nproposals (service JWT, TB4)"
+"Yamicc"."HapiFhir" -> "Yamicc"."PostgresDb": "Persists FHIR R4\nresources (JDBC, db hapi)"
+"Yamicc"."BackendApi" -> "ExternalEdc": "Streams verified CDISC ODM 1.3.2\nXML & FHIR R4 Bundles (TB6)"
+"Yamicc"."BackendApi" -> "TerminologySources": "Maps and validates\nfield terminologies"
+"Yamicc"."AiWorker" -> "OllamaRuntime": "POST /api/chat (qwen2.5:7b-\ninstruct, JSON schema, local only)"

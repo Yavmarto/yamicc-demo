@@ -1,0 +1,107 @@
+---
+title: "Domain Ontology · Full Clinical Research & AI Verification Model"
+---
+graph TB
+  subgraph Ontology["`Yamicc Clinical Research Domain Ontology`"]
+    Ontology.Site@{ shape: rectangle, label: "Site" }
+    Ontology.Study@{ shape: rectangle, label: "Study" }
+    Ontology.AuditEvent@{ shape: rectangle, label: "AuditEvent" }
+    Ontology.EvidenceSpan@{ shape: rectangle, label: "EvidenceSpan" }
+    Ontology.Sdv@{ shape: rectangle, label: "SourceDataVerification (SDV)" }
+    Ontology.DataQuery@{ shape: rectangle, label: "DataQuery" }
+    Ontology.Provenance@{ shape: rectangle, label: "Provenance" }
+    Ontology.MappingSpec@{ shape: rectangle, label: "MappingSpec" }
+    Ontology.Patient@{ shape: rectangle, label: "Patient" }
+    Ontology.VerificationDecision@{ shape: rectangle, label: "VerificationDecision" }
+    Ontology.Consent@{ shape: rectangle, label: "Consent" }
+    Ontology.Condition@{ shape: rectangle, label: "Condition" }
+    Ontology.MedicationAdmin@{ shape: rectangle, label: "MedicationAdministration" }
+    Ontology.Procedure@{ shape: rectangle, label: "Procedure" }
+    Ontology.Observation@{ shape: rectangle, label: "Observation (Verified eCRF Value)" }
+    Ontology.Enrolment@{ shape: rectangle, label: "Enrolment (ResearchSubject)" }
+    Ontology.Specimen@{ shape: rectangle, label: "Specimen" }
+    Ontology.TerminologyStandard@{ shape: cylinder, label: "Terminology Systems" }
+    Ontology.Visit@{ shape: rectangle, label: "Visit" }
+    Ontology.SourceDocument@{ shape: rectangle, label: "SourceDocument" }
+    Ontology.ExtractionRun@{ shape: rectangle, label: "ExtractionRun" }
+    Ontology.FhirR4Standard@{ shape: cylinder, label: "HL7 FHIR R4 (+ mCODE / Nictiz zib)" }
+    Ontology.AiProposal@{ shape: rectangle, label: "AiProposal (Extraction)" }
+    Ontology.OmopCdmStandard@{ shape: cylinder, label: "OMOP CDM (+ Oncology Ext)" }
+    Ontology.EcrfField@{ shape: rectangle, label: "EcrfField" }
+    Ontology.CdiscStandard@{ shape: cylinder, label: "CDISC (ODM / CDASH / SDTM / ADaM)" }
+  end
+  Ontology.Patient -. "`grants / revokes`" .-> Ontology.Consent
+  Ontology.Patient -- "`enrolled via`" --> Ontology.Enrolment
+  Ontology.Patient -- "`described by`" --> Ontology.SourceDocument
+  Ontology.Patient -- "`diagnosed with`" --> Ontology.Condition
+  Ontology.Patient -- "`receives`" --> Ontology.MedicationAdmin
+  Ontology.Patient -- "`undergoes`" --> Ontology.Procedure
+  Ontology.Patient -. "`Patient (pseudonymised)`" .-> Ontology.FhirR4Standard
+  Ontology.Site -- "`hosts pseudonymised
+identity (Zone Z1 key)`" --> Ontology.Patient
+  Ontology.Site -- "`participates in`" --> Ontology.Enrolment
+  Ontology.Study -- "`includes`" --> Ontology.Enrolment
+  Ontology.Study -- "`defines versioned form items`" --> Ontology.EcrfField
+  Ontology.Consent -. "`scopes permitted data use`" .-> Ontology.Enrolment
+  Ontology.Consent -. "`Consent`" .-> Ontology.FhirR4Standard
+  Ontology.AuditEvent -. "`hash-chains consent
+& access events`" .-> Ontology.Consent
+  Ontology.Enrolment -- "`schedules`" --> Ontology.Visit
+  Ontology.Enrolment -. "`ResearchSubject + ResearchStudy`" .-> Ontology.FhirR4Standard
+  Ontology.Visit -- "`captures`" --> Ontology.SourceDocument
+  Ontology.SourceDocument -. "`processed by`" .-> Ontology.ExtractionRun
+  Ontology.SourceDocument -. "`DocumentReference`" .-> Ontology.FhirR4Standard
+  Ontology.Observation -. "`derivedFrom`" .-> Ontology.SourceDocument
+  Ontology.Specimen -. "`reported in pathology`" .-> Ontology.SourceDocument
+  Ontology.EvidenceSpan -. "`quotes exact offsets from`" .-> Ontology.SourceDocument
+  Ontology.EcrfField -. "`ODM ItemDef / CDASH
+/ Questionnaire.item`" .-> Ontology.CdiscStandard
+  Ontology.Observation -- "`instantiates`" --> Ontology.EcrfField
+  Ontology.AiProposal -- "`targets`" --> Ontology.EcrfField
+  Ontology.Observation -. "`Observation +
+QuestionnaireResponse`" .-> Ontology.FhirR4Standard
+  Ontology.Observation -. "`coded with SNOMED CT
+/ LOINC / ICD-O-3 / NCIt`" .-> Ontology.TerminologyStandard
+  Ontology.VerificationDecision -- "`promotes verified value to`" --> Ontology.Observation
+  Ontology.Sdv -. "`verifies against primary source`" .-> Ontology.Observation
+  Ontology.DataQuery -. "`flags discrepancy on`" .-> Ontology.Observation
+  Ontology.Provenance -. "`records lineage of`" .-> Ontology.Observation
+  Ontology.Condition -. "`Condition (mCODE
+PrimaryCancerCondition)`" .-> Ontology.FhirR4Standard
+  Ontology.Condition -. "`coded with ICD-O-3 /
+SNOMED CT / ICD-10`" .-> Ontology.TerminologyStandard
+  Ontology.MedicationAdmin -. "`MedicationAdministration`" .-> Ontology.FhirR4Standard
+  Ontology.Procedure -- "`collects`" --> Ontology.Specimen
+  Ontology.Procedure -. "`Procedure`" .-> Ontology.FhirR4Standard
+  Ontology.Specimen -. "`Specimen`" .-> Ontology.FhirR4Standard
+  Ontology.ExtractionRun -. "`produces`" .-> Ontology.AiProposal
+  Ontology.AiProposal -. "`grounded in`" .-> Ontology.EvidenceSpan
+  Ontology.VerificationDecision -. "`Accept / Correct / Reject / Defer`" .-> Ontology.AiProposal
+  Ontology.Provenance -. "`captures model & prompt version`" .-> Ontology.AiProposal
+  Ontology.AuditEvent -. "`hash-chains every AI proposal`" .-> Ontology.AiProposal
+  Ontology.Provenance -. "`captures human verifier`" .-> Ontology.VerificationDecision
+  Ontology.AuditEvent -. "`hash-chains every decision`" .-> Ontology.VerificationDecision
+  Ontology.Provenance -. "`Provenance (mandatory)`" .-> Ontology.FhirR4Standard
+  Ontology.AuditEvent -. "`AuditEvent (export view)`" .-> Ontology.FhirR4Standard
+  Ontology.MappingSpec -. "`versions T1 profile & IG mappings`" .-> Ontology.FhirR4Standard
+  Ontology.MappingSpec -. "`versions T3/T6 ETL &
+detects concept-0 loss`" .-> Ontology.OmopCdmStandard
+  Ontology.MappingSpec -. "`versions T5/T7
+ODM/SDTM derivations`" .-> Ontology.CdiscStandard
+  Ontology.FhirR4Standard -. "`T3/T6 derived ETL (loss tracked;
+never operational input)`" .-> Ontology.OmopCdmStandard
+  Ontology.FhirR4Standard -. "`T5/T7 derived SDTM / ODM export`" .-> Ontology.CdiscStandard
+  classDef indigo fill:#6366f1,stroke:#4f46e5,color:#eef2ff
+  class Ontology.Site,Ontology.Study,Ontology.Patient,Ontology.Condition,Ontology.MedicationAdmin,Ontology.Procedure,Ontology.Observation,Ontology.Enrolment,Ontology.Specimen,Ontology.Visit,Ontology.SourceDocument,Ontology.EcrfField indigo
+  classDef red fill:#AC4D39,stroke:#853A2D,color:#FBD3CB
+  class Ontology.AuditEvent,Ontology.Sdv,Ontology.DataQuery,Ontology.Provenance,Ontology.MappingSpec,Ontology.Consent red
+  classDef amber fill:#A35829,stroke:#7E451D,color:#FFE0C2
+  class Ontology.EvidenceSpan,Ontology.VerificationDecision,Ontology.ExtractionRun,Ontology.AiProposal amber
+  classDef green fill:#428a4f,stroke:#2d5d39,color:#f8fafc
+  class Ontology.TerminologyStandard,Ontology.FhirR4Standard,Ontology.OmopCdmStandard,Ontology.CdiscStandard green
+  linkStyle 0,11,13,28,29,39,41,43,46,47,48 stroke:#AC4D39,stroke-dasharray:8 4
+  linkStyle 1,2,3,4,5,7,8,9,10,14,16,23,24,34 stroke:#3b82f6
+  linkStyle 6,12,15,18,22,25,26,31,32,33,35,36,44,45,49,50 stroke:#15803d,stroke-dasharray:8 4
+  linkStyle 17,37 stroke:#b45309,stroke-dasharray:8 4
+  linkStyle 19,20,21,30,38,40,42 stroke:#6366f1
+  linkStyle 27 stroke:#15803d

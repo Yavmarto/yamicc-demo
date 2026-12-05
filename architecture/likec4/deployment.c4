@@ -1,0 +1,64 @@
+deployment {
+  environment localWorkstation 'Local Demo Workstation (Synthetic Only — Zero Cloud Egress)' {
+    description 'Single-machine Docker Compose + local host processes (Makefile: make demo). Mirrors D8 trust boundaries TB1–TB6 and data separation zones Z1–Z3 on synthetic data.'
+
+    trustZone tb1BrowserZone 'TB1 · User & Browser Boundary (JWT HS256 / Ref: OIDC + MFA)' {
+      #trust-boundary #security
+      description 'All user interaction enters via Flutter Web on 127.0.0.1:8080. Roles (nurse, pi, monitor) are enforced server-side in FastAPI, never trusted from the client.'
+
+      localProcess flutterHost 'Flutter Web Server (:8080)' {
+        instanceOf yamicc.flutterApp
+      }
+    }
+
+    trustZone tb5AppZone 'Zone Z3 · Operational Application Boundary (Host Processes)' {
+      #trust-boundary #security
+      description 'FastAPI backend owns all state, RBAC, evidence-span validation, pseudonymization, and hash-chained audit writes. Holds the only database credentials (yammic_app).'
+
+      localProcess uvicornHost 'FastAPI / uvicorn (:8000)' {
+        instanceOf yamicc.backendApi
+      }
+    }
+
+    trustZone tb4AiZone 'TB4 · Untrusted AI Execution Boundary (Role: service, No DB Creds)' {
+      #trust-boundary #ai #security
+      description 'AI worker is untrusted for correctness: holds only a service JWT, cannot access Postgres directly, and can only submit proposals checked for exact span match (HTTP 422 on mismatch).'
+
+      localProcess aiWorkerHost 'AI Extraction Worker (python -m app.ai)' {
+        instanceOf yamicc.aiWorker
+      }
+
+      localProcess ollamaHost 'Ollama Runtime (localhost:11434)' {
+        instanceOf ollamaRuntime
+      }
+    }
+
+    dockerNetwork composeNet 'Docker Compose Network: yammic-demo (TB5 · Least-Privilege DB + Pinned CORS)' {
+      #trust-boundary #security
+      description 'Pinned digest containers on 127.0.0.1. Postgres enforces least-privilege yammic_app role and append-only audit triggers; HAPI pins CORS to http://127.0.0.1:8080.'
+
+      dockerContainer postgresContainer 'yammic-postgres (postgres:16 · 127.0.0.1:5433)' {
+        description 'Zone Z3 operational DB (yammic) + append-only audit_event table + Zone Z1/Z2 pseudonym_map & hapi DB.'
+        instanceOf yamicc.postgresDb
+      }
+
+      dockerContainer hapiContainer 'yammic-hapi (hapiproject/hapi R4 · 127.0.0.1:8090)' {
+        description 'Zone Z1/Z2 simulated hospital FHIR R4 store & canonical FHIR exchange endpoint.'
+        instanceOf yamicc.hapiFhir
+      }
+    }
+
+    trustZone tb3Tb6External 'TB3 / TB6 · External Clinical & Sponsor Boundaries' {
+      #trust-boundary #reference
+      description 'TB3: Hospital EHR is strictly read-only (no write-back). TB6: External EDC receives verified-only CDISC ODM / FHIR R4 exports over a clean service boundary.'
+
+      host hospitalSite 'Hospital Clinical Site (TB3 Read-Only Source)' {
+        instanceOf hospitalEhr
+      }
+
+      host sponsorEdc 'Sponsor / External EDC (TB6 Export Target)' {
+        instanceOf externalEdc
+      }
+    }
+  }
+}

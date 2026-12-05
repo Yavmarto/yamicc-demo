@@ -1,0 +1,90 @@
+direction: right
+
+"OntologyPatient": {
+  label: "Patient"
+}
+"OntologyProvenance": {
+  label: "Provenance"
+}
+"OntologyAuditEvent": {
+  label: "AuditEvent"
+}
+"OntologyMappingSpec": {
+  label: "MappingSpec"
+}
+"OntologyCondition": {
+  label: "Condition"
+}
+"OntologyMedicationAdmin": {
+  label: "MedicationAdministration"
+}
+"OntologyProcedure": {
+  label: "Procedure"
+}
+"OntologyObservation": {
+  label: "Observation (Verified eCRF Value)"
+}
+"OntologyConsent": {
+  label: "Consent"
+}
+"OntologySpecimen": {
+  label: "Specimen"
+}
+"OntologyEcrfField": {
+  label: "EcrfField"
+}
+"OntologyTerminologyStandard": {
+  label: "Terminology Systems"
+  shape: cylinder
+}
+"OntologyEnrolment": {
+  label: "Enrolment (ResearchSubject)"
+}
+"OntologySourceDocument": {
+  label: "SourceDocument"
+}
+"OntologyFhirR4Standard": {
+  label: "HL7 FHIR R4 (+ mCODE / Nictiz zib)"
+  shape: cylinder
+}
+"OntologyOmopCdmStandard": {
+  label: "OMOP CDM (+ Oncology Ext)"
+  shape: cylinder
+}
+"OntologyCdiscStandard": {
+  label: "CDISC (ODM / CDASH / SDTM / ADaM)"
+  shape: cylinder
+}
+
+"OntologyPatient" -> "OntologyEnrolment": "enrolled via"
+"OntologyPatient" -> "OntologyConsent": "grants / revokes"
+"OntologyConsent" -> "OntologyEnrolment": "scopes permitted data use"
+"OntologyPatient" -> "OntologySourceDocument": "described by"
+"OntologyObservation" -> "OntologySourceDocument": "derivedFrom"
+"OntologyObservation" -> "OntologyEcrfField": "instantiates"
+"OntologyPatient" -> "OntologyCondition": "diagnosed with"
+"OntologyPatient" -> "OntologyMedicationAdmin": "receives"
+"OntologyPatient" -> "OntologyProcedure": "undergoes"
+"OntologyProcedure" -> "OntologySpecimen": "collects"
+"OntologySpecimen" -> "OntologySourceDocument": "reported in pathology"
+"OntologyProvenance" -> "OntologyObservation": "records lineage of"
+"OntologyAuditEvent" -> "OntologyConsent": "hash-chains consent\n& access events"
+"OntologyPatient" -> "OntologyFhirR4Standard": "Patient (pseudonymised)"
+"OntologyEnrolment" -> "OntologyFhirR4Standard": "ResearchSubject + ResearchStudy"
+"OntologyConsent" -> "OntologyFhirR4Standard": "Consent"
+"OntologySourceDocument" -> "OntologyFhirR4Standard": "DocumentReference"
+"OntologyObservation" -> "OntologyFhirR4Standard": "Observation +\nQuestionnaireResponse"
+"OntologyCondition" -> "OntologyFhirR4Standard": "Condition (mCODE\nPrimaryCancerCondition)"
+"OntologyMedicationAdmin" -> "OntologyFhirR4Standard": "MedicationAdministration"
+"OntologyProcedure" -> "OntologyFhirR4Standard": "Procedure"
+"OntologySpecimen" -> "OntologyFhirR4Standard": "Specimen"
+"OntologyProvenance" -> "OntologyFhirR4Standard": "Provenance (mandatory)"
+"OntologyAuditEvent" -> "OntologyFhirR4Standard": "AuditEvent (export view)"
+"OntologyMappingSpec" -> "OntologyFhirR4Standard": "versions T1 profile & IG mappings"
+"OntologyMappingSpec" -> "OntologyOmopCdmStandard": "versions T3/T6 ETL &\ndetects concept-0 loss"
+"OntologyFhirR4Standard" -> "OntologyOmopCdmStandard": "T3/T6 derived ETL (loss tracked;\nnever operational input)"
+"OntologyEcrfField" -> "OntologyCdiscStandard": "ODM ItemDef / CDASH\n/ Questionnaire.item"
+"OntologyMappingSpec" -> "OntologyCdiscStandard": "versions T5/T7\nODM/SDTM derivations"
+"OntologyFhirR4Standard" -> "OntologyCdiscStandard": "T5/T7 derived SDTM / ODM export"
+"OntologyObservation" -> "OntologyTerminologyStandard": "coded with SNOMED CT\n/ LOINC / ICD-O-3 / NCIt"
+"OntologyCondition" -> "OntologyTerminologyStandard": "coded with ICD-O-3 /\nSNOMED CT / ICD-10"
