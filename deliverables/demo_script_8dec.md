@@ -19,7 +19,7 @@ Data: **synthetic only**, everything local. Not a medical device.
 | 0:30 | **Hidden start:** press **Sync now** in the app (tab B), so the AI queue runs while you talk | app `/integrations` | skip; use GBM-NL-002 in §4 |
 | 2:00–7:30 | 2. LikeC4 architecture | LikeC4 site | PNG exports (§2.6) |
 | 7:30–10:00 | 3. Repowise | Repowise web UI | screenshots (§3.4) |
-| 10:00–14:00 | 4. Live app | `http://127.0.0.1:8080` | recording + PNG (§4.5) |
+| 10:00–14:00 | 4. Live app | `http://127.0.0.1:8083` | recording + PNG (§4.5) |
 | 14:00–15:00 | 5. Is / is not, ask | Slide | none |
 | 15:00+ | Q&A | — | Q&A section |
 
@@ -42,7 +42,7 @@ repowise serve --no-open                            # only if the shared server 
 
 | # | Check | Pass |
 |---|---|---|
-| 1 | Tab A `http://127.0.0.1:8080`, PI login (role card → **Use demo account**) | dashboard, "Connected · N ms" |
+| 1 | Tab A `http://127.0.0.1:8083`, PI login (role card → **Use demo account**) | dashboard, "Connected · N ms" |
 | 2 | Tab B same URL, **Integrations**, "Last sync **never**", participants **8** | ready to sync |
 | 3 | Tab C LikeC4 viewer (or `architecture/site/index.html` via `likec4 preview`, below) | views load |
 | 4 | Tab D `https://macbook-pro-m2-pro.tailedb64d.ts.net:7338/` (Tailscale on) | Repowise lists **yamicc-demo** |
